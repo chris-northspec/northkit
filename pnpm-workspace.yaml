@@ -23,3 +23,7 @@ auditConfig:
 # read-excel-file; `pnpm licences:check` fails if a newer graceful-fs slips in.
 overrides:
   graceful-fs: 4.2.11
+  # cross-spawn command injection and argument injection on Windows (GHSA-ghv9-86vm-4v8m, critical;
+  # GHSA-m6qr-m48x-3xhh, high), reached only through ESLint, a development tool that never ships.
+  # 7.1.2 is the patched 7.x (MIT), the same pin as NorthCore.
+  cross-spawn: ^7.1.2
