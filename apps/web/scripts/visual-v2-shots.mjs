@@ -17,9 +17,11 @@ const email = process.env.SCREENS_EMAIL ?? 'demo.kitmanager@northkit.test';
 const operative = process.env.SCREENS_OPERATIVE ?? 'demo.operative1@northkit.test';
 const password = process.env.SCREENS_PASSWORD;
 const set = process.env.SHOTS_SET ?? 'after';
+// SHOTS_DIR names the set's folder under docs/screens (default visual-v2): industrial/pr-a and so on.
+const dirName = process.env.SHOTS_DIR ?? 'visual-v2';
 if (!password) throw new Error('Set SCREENS_PASSWORD to the NorthKit demo password.');
 const root = path.join(import.meta.dirname, '..', '..', '..', 'docs', 'screens');
-const out = path.join(root, 'visual-v2', set);
+const out = path.join(root, ...dirName.split('/'), set);
 mkdirSync(out, { recursive: true });
 
 const SIZES = [
