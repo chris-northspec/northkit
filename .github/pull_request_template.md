@@ -21,3 +21,12 @@
 - [ ] Checked at 1440, 1280, 1024, 768 and 360 px
 - [ ] Light and dark
 - [ ] No generic copy
+
+## Update everywhere (CLAUDE.md; tick what this PR changed, or say "none")
+- [ ] App screens, empty states and emails
+- [ ] README, `docs/02-spec.md`, the install and user guides
+- [ ] Screenshots in `docs/screens/` (retaken, not edited)
+- [ ] BrandCentre `northkit/` (tokens, screens, README)
+- [ ] The website page for NorthKit (none until K3 buys the domain: say so)
+- [ ] `docs/01-status-and-gates.md` decisions and `CHANGELOG.md`
+- Also needs updating outside the repo: 

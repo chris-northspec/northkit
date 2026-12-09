@@ -22,7 +22,7 @@ Font files and the stylesheets that declare them; no code. Not modified. Served 
 
 | Package | Licence | What it is | Credit |
 | --- | --- | --- | --- |
-| `@fontsource/inter` | [SIL Open Font Licence 1.1](https://openfontlicense.org/open-font-license-official-text/) | The Inter typeface (weights 400, 500 and 600) for every product screen, and (400 and 600, Latin) embedded in report PDFs | Inter, Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter). Packaged by Fontsource (https://fontsource.org). Licensed under the SIL Open Font License, Version 1.1. |
+| `@fontsource/figtree` | [SIL Open Font Licence 1.1](https://openfontlicense.org/open-font-license-official-text/) | The Figtree typeface (weights 400, 500 and 600) for every product screen and heading | Figtree, Copyright 2021 The Figtree Project Authors (https://github.com/erikdkennedy/figtree). Packaged by Fontsource (https://fontsource.org). Licensed under the SIL Open Font License, Version 1.1. |
 | `@fontsource/space-grotesk` | [SIL Open Font Licence 1.1](https://openfontlicense.org/open-font-license-official-text/) | The Space Grotesk typeface (weights 500 and 600) for page titles, the wordmark and big figures | Space Grotesk, Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk). Packaged by Fontsource (https://fontsource.org). Licensed under the SIL Open Font License, Version 1.1. |
 
 ## Build and test tools only, not shipped (MPL-2.0, BlueOak-1.0.0)
