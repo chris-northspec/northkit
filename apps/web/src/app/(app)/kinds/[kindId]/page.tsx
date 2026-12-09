@@ -10,6 +10,7 @@ import {
 } from '@northkit/core';
 import { ActionForm, CheckField, Field, SelectField } from '@/components/form/action-form';
 import { InUsePill, StatusPill } from '@/components/badges';
+import { RecordHeader } from '@/components/record-header';
 import { orDash } from '@/components/states';
 import { db } from '@/lib/server/db';
 import { orNotFound, routeId } from '@/lib/server/load';
@@ -42,16 +43,27 @@ export default async function KindPage({ params }: { params: Promise<{ kindId: s
       <p className="breadcrumbs">
         <Link href="/kinds">Kinds</Link>
       </p>
-      <div className="page-head">
-        <div className="page-head-text">
-          <p className="page-head-meta">Kind</p>
-          <h1>{kind.name}</h1>
-          <p>{kind.active ? <InUsePill /> : <StatusPill label="Deactivated" />}</p>
-        </div>
-        <Link className="button" href={`/items?kind=${kind.id}`}>
-          Items of this kind ({kind.itemCount.toLocaleString('en-GB')})
-        </Link>
-      </div>
+      <RecordHeader
+        context="Kind"
+        title={kind.name}
+        actions={
+          <Link className="button button-primary" href={`/items?kind=${kind.id}`}>
+            Items of this kind ({kind.itemCount.toLocaleString('en-GB')})
+          </Link>
+        }
+        flags={kind.active ? <InUsePill /> : <StatusPill label="Deactivated" />}
+        facts={[
+          {
+            label: 'Items',
+            value: <span className="num">{kind.itemCount.toLocaleString('en-GB')}</span>,
+          },
+          {
+            label: 'Asset prefix',
+            value: kind.asset_prefix ? <span className="code">{kind.asset_prefix}</span> : '—',
+          },
+          { label: 'Inspection rules', value: <span className="num">{kind.rules.length}</span> },
+        ]}
+      />
 
       <section className="card" aria-labelledby="rules-heading">
         <h2 id="rules-heading">Inspection rules</h2>
@@ -70,6 +82,7 @@ export default async function KindPage({ params }: { params: Promise<{ kindId: s
                       {r.required ? ' · required' : ''}
                     </summary>
                     <ActionForm
+                      submitClassName="button"
                       action={updateRuleAction.bind(null, kind.id, r.id, r.row_version)}
                       submitLabel="Save rule"
                     >
@@ -132,6 +145,7 @@ export default async function KindPage({ params }: { params: Promise<{ kindId: s
         <section className="card" aria-labelledby="add-rule-heading">
           <h2 id="add-rule-heading">Add a rule</h2>
           <ActionForm
+            submitClassName="button"
             action={addRuleAction.bind(null, kind.id)}
             submitLabel="Add rule"
             pendingLabel="Adding…"
@@ -174,6 +188,7 @@ export default async function KindPage({ params }: { params: Promise<{ kindId: s
         <h2 id="details-heading">Details</h2>
         {edit ? (
           <ActionForm
+            submitClassName="button"
             action={updateKindAction.bind(null, kind.id, kind.row_version)}
             submitLabel="Save kind"
           >

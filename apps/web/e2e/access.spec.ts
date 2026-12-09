@@ -119,7 +119,8 @@ test('switching a role’s switch on and off changes what its holder can do', as
   await viewerPage.getByLabel('Depot reference').fill(code);
   await viewerPage.getByLabel('Depot name').fill('Viewer made this');
   await viewerPage.getByRole('button', { name: 'Add depot' }).click();
-  await expect(viewerPage.getByRole('heading', { level: 1 })).toContainText(code);
+  await expect(viewerPage.getByRole('heading', { level: 1 })).toHaveText('Viewer made this');
+  await expect(viewerPage.locator('.record-code')).toContainText(code);
 
   // And off again: the button goes.
   await openRole();
