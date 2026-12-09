@@ -1,6 +1,6 @@
 # Sprint 4 handover: Safe to use
 
-Branch `sprint-4/inspections`, cut from `industrial-d/everywhere` after PR #10, so Sprint 4 is built in the Industrial look from the start. Written for Chris and for whoever starts Sprint 5.
+Branch `sprint-4/inspections` (PR #11), cut from `industrial-d/everywhere` after PR #10, so Sprint 4 is built in the Industrial look from the start. Written for Chris and for whoever starts Sprint 5.
 
 ## Done
 
