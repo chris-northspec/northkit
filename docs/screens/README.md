@@ -1,6 +1,6 @@
 # Screens
 
-**The current look** is standard 16 Industrial: the product shots are `industrial/pr-c/after/` (45, the demo company) and `quality-bar/pr-c/` (one screen of each type at four widths). The earlier sets below are the record of their own sprint, kept as taken and not retaken (K48): each shows what the product looked like when that sprint's PR was reviewed.
+**The current look** is standard 16 Industrial: the product shots are `sprint-4/after/` (the demo company, with Safe to use: the Inspections list, the record form, a quarantined item’s page, the kind page’s checklist and the pre-use step on the scanner) and `quality-bar/sprint-4/` (one screen of each type at four widths). `sprint-4/before/` is the same set from the Industrial D build, for the before-and-after. `industrial/pr-c/after/` and `quality-bar/pr-c/` are the look before Sprint 4. The earlier sets below are the record of their own sprint, kept as taken and not retaken (K48): each shows what the product looked like when that sprint's PR was reviewed.
 
 ## `house-style-check/` (Sprint 2, S2-8)
 

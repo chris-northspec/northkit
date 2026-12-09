@@ -8,7 +8,7 @@ A NorthSpec product (banner Construction & Trades). Route A: the customer instal
 
 ## Status
 
-**In development.** Built so far: the foundation (Sprint 1), the item register (Sprint 2: kinds of item with their inspection rules, items with photos, kit sets and hired-in kit, QR labels you print, a spreadsheet import, and the item list with search, filters and a CSV) and movements (Sprint 3: check out and in, who has what, transfers between depots, stocktake, all usable offline on a phone), in the NorthSpec standard 16 "Industrial" look (December 2026). **Not built yet:** inspections and quarantine, reports (Sprints 4 to 6, `prompts/roadmap.md`). See `docs/01-status-and-gates.md` and `CHANGELOG.md`.
+**In development.** Built so far: the foundation (Sprint 1), the item register (Sprint 2: kinds of item with their inspection rules, items with photos, kit sets and hired-in kit, QR labels you print, a spreadsheet import, and the item list with search, filters and a CSV) movements (Sprint 3: check out and in, who has what, transfers between depots, stocktake, all usable offline on a phone) and Safe to use (Sprint 4: inspection schedules and records, quarantine enforced in the database, pre-use checks at check-out, certificates with expiry, reminders by your own email), in the NorthSpec standard 16 "Industrial" look (December 2026). **Not built yet:** reports and the no-login fault report (Sprints 5 and 6, `prompts/roadmap.md`). See `docs/01-status-and-gates.md` and `CHANGELOG.md`.
 
 ## Install on a server (Docker)
 
@@ -41,12 +41,14 @@ On Windows with Docker Desktop, if `up --build` stops with *additional privilege
 
 Set `NORTHKIT_PUBLIC_URL` in `deploy/.env` to the address people use (for example `https://kit.example.co.uk`): label QR codes and email links point there.
 
+For reminder emails, set `NORTHKIT_SMTP_URL` (your own mail server, for example `smtp://user:password@mail.example.co.uk:587`) and `NORTHKIT_MAIL_FROM` in `deploy/.env` and restart the worker. With neither set, each reminder is written as a `.eml` file to `outbox/` on the files volume instead, and **Settings → Email** says so. NorthKit never sends mail through anyone else's server.
+
 ### Roles
 
 | Role | What it is for |
 | --- | --- |
 | Administrator | Everything, including settings, roles, the licence and exports. Two-factor sign-in required; at least one must exist. |
-| Kit Manager | Runs the register: items, kinds and their rules, locations, imports, and (from later releases) check-out and in and inspections. Retires items. |
+| Kit Manager | Runs the register: items, kinds and their rules, locations, imports, check-out and in, inspection results and certificates. Retires items. |
 | Supervisor | Runs a depot, crew or job: issues and receives kit, records inspections and pre-use checks. |
 | Operative | Checks kit out and in and does pre-use checks. Nothing else. |
 | Viewer | Read-only. |
@@ -60,6 +62,15 @@ Each person works at every depot or only the depots listed, and the database ref
 - **Photos**: up to 10 per item, JPEG, PNG or WebP (checked by content), 10 MB each; where and when a photo was taken is removed before it is stored. They live on the files volume and are served only to signed-in people with access to the depot.
 - **Labels**: print a single 100 × 50 mm label, or A4 sheets of **21** (63.5 × 38.1 mm) or **65** (38.1 × 21.2 mm) labels, for one item or for everything the item list's filters match. Print at 100% (no "fit to page"). Labels print in the documents style: charcoal text on white, the asset number in a monospace, the QR black, nothing that depends on colour, so a photocopy reads the same. The QR holds an opaque signed token, never the item's id. Signed in, a scan opens the item; with no login it shows only the kind and asset number. Replace a lost or copied label on the item page and every older print stops working.
 - **Import**: a CSV or Excel template; every problem is listed by row and column before anything is stored, and the import is all or nothing. Kinds and depots are matched by name; kit sets use a `parent_asset_number` column.
+
+### Safe to use
+
+- **Schedules** come from the kind's rules: each scheduled rule (thorough examination, inspection, PAT test, calibration, other) gives every item of that kind a due date, from its purchase date or from when it was added. A recorded passed result moves the date on by the interval. **Inspections** lists what is due this month, overdue, due in 30 days, quarantined and everything scheduled, with a CSV.
+- **Records** say what was found, by whom (you, or an external competent person with their company), when, with the report attached. They are never edited: a correction is a new record linked to the first. NorthKit records; the competent person decides.
+- **Quarantine** is a database rule: a failed result quarantines the item and it cannot be checked out, by any screen or by a direct insert, until a passed inspection is recorded by a person. The item page says what the defect is and who reported it.
+- **Pre-use checks**: a kind's pre-use rule carries a short checklist (your own wording). Check-out asks it for each item; a Problem on any line records a failed check, quarantines the item and leaves it behind while the rest go. Works offline.
+- **Certificates**: a PDF or photo kept against the item with issuer, reference and expiry; an expired one shows Expired, and a setting (off by default) can stop a check-out until the new one is recorded.
+- **Reminders**: the worker emails each depot's Kit Managers what falls due or expires in 30, 14 and 3 days (a setting), and the holder of kit on the day it falls overdue, through your own mail server. Each reminder is sent once.
 
 ### Browser support
 

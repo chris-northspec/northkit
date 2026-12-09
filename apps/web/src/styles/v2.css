@@ -206,7 +206,7 @@ a.card-link:hover,
 .summary-strip li + li {
   border-left: 1px solid var(--hairline);
 }
-.summary-strip li > a {
+.summary-strip li > .summary-item {
   display: contents;
   color: inherit;
   text-decoration: none;
@@ -604,7 +604,7 @@ a.card-link:hover,
   width: 100%;
   min-height: 56px;
   padding: 0 var(--space-5);
-  border: 2px solid var(--colour-border-strong);
+  border: 2px solid var(--border-strong);
   border-radius: var(--radius-lg);
   background: var(--surface-1);
   color: var(--colour-text);
@@ -1058,4 +1058,167 @@ a.card-link:hover,
 .stack > .card + .card,
 .stack > section + section {
   margin-top: var(--space-4);
+}
+
+/* ---- Safe to use (S4) ------------------------------------------------------------------ */
+/* The item page's Safe to use card: the rail, then the due table, the certificates and the
+   records, each under a small sub-heading. Everything on the one card surface. */
+.safe-card .stage-rail {
+  margin-block: var(--space-3) var(--space-4);
+}
+.card-subtitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-5) 0 var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--colour-text-muted);
+}
+.cert-list > li {
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--hairline);
+}
+.cert-list > li:last-child {
+  border-bottom: 0;
+}
+.checklist-lines {
+  margin: var(--space-1) 0 0;
+  padding-left: var(--space-5);
+}
+
+/* Two or three large choices in a form (Passed or Failed; me or an external person), each a
+   44 px target with the radio inside it, never the radio alone. */
+.choice-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.choice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+  min-width: 0;
+  min-height: var(--target-min);
+  padding: var(--space-2) var(--space-4);
+  overflow-wrap: anywhere;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  cursor: pointer;
+}
+.choice:has(input:checked) {
+  border-color: var(--interactive);
+  background: var(--interactive-weak);
+}
+.choice:has(input:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.choice input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--interactive);
+}
+fieldset.field {
+  border: 0;
+  padding: 0;
+  margin: 0 0 var(--space-4);
+  min-width: 0;
+}
+fieldset.field > legend {
+  padding: 0;
+  margin-bottom: var(--space-2);
+  font-weight: var(--weight-semibold);
+}
+
+/* The pre-use check on the scanner surface (IN-5): each line of the kind's checklist as a row
+   with two 56 px answers, OK and Problem; the chosen one is filled. Everything OK ticks the
+   lot in one tap. The words carry the answer; the fill only repeats it. */
+.check-item {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  box-shadow: var(--shadow-1);
+}
+.check-item-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.check-item-head .grow {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.check-lines {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.check-line {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 56px;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--hairline);
+}
+.check-line:last-child {
+  border-bottom: 0;
+}
+.check-line-text {
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+}
+.check-answer {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: 72px;
+  min-height: 56px;
+  padding: 0 var(--space-3);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--colour-text);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+.check-answer[aria-pressed='true'] {
+  border-color: var(--success);
+  background: var(--success-bg);
+  color: var(--success);
+}
+.check-answer-no[aria-pressed='true'] {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+.check-all {
+  justify-self: start;
+}
+@media (max-width: 420px) {
+  .check-line {
+    grid-template-columns: 1fr;
+  }
+  .check-line > .check-answers {
+    display: flex;
+    gap: var(--space-2);
+  }
+  .check-answer {
+    flex: 1 1 0;
+  }
 }

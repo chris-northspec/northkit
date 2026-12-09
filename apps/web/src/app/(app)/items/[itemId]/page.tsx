@@ -24,6 +24,7 @@ import {
   itemHistory,
   itemLabelCode,
   itemLabelUrl,
+  itemSafety,
   KIND_RULES_NOTICE,
   listKits,
   penceToPounds,
@@ -33,6 +34,7 @@ import {
 import { ActionForm, SelectField } from '@/components/form/action-form';
 import { ItemStatusPill, StatusPill } from '@/components/badges';
 import { RecordHeader } from '@/components/record-header';
+import { SafeToUse } from '@/components/safe-to-use';
 import { StageRail } from '@/components/stage-rail';
 import { TimeChip } from '@/components/time-chip';
 import { custodyStages } from '@/lib/record-stages';
@@ -87,7 +89,8 @@ export default async function ItemPage({ params }: { params: Promise<{ itemId: s
   const url = itemLabelUrl(code, host ? `${proto}://${host}` : undefined);
   const canMove = can(session.actor, 'checkouts.create') && !retired;
   const canSend = can(session.actor, 'checkouts.edit') && !retired;
-  const [kind, history, movements, kits, incoming, depots, choices] = await Promise.all([
+  const canRecord = can(session.actor, 'inspections.edit');
+  const [kind, history, movements, kits, incoming, depots, choices, safety] = await Promise.all([
     getKind(db(), session.actor, item.kind_id),
     itemHistory(db(), session.actor, item.id, 20),
     can(session.actor, 'checkouts.view')
@@ -104,6 +107,9 @@ export default async function ItemPage({ params }: { params: Promise<{ itemId: s
       : Promise.resolve([]),
     canSend && (item.status === 'missing' || item.status === 'in_transit')
       ? movementChoices(db(), session.actor)
+      : Promise.resolve(null),
+    can(session.actor, 'inspections.view')
+      ? itemSafety(db(), session.actor, item.id, new Date())
       : Promise.resolve(null),
   ]);
   const places = (choices?.places ?? []).filter((x) => x.siteId === item.site_id);
@@ -145,6 +151,14 @@ export default async function ItemPage({ params }: { params: Promise<{ itemId: s
                 href={`/items/${item.id}/edit`}
               >
                 Edit
+              </Link>
+            ) : null}
+            {canRecord && !retired ? (
+              <Link
+                className={`button${item.status === 'quarantined' ? ' button-primary' : ''}`}
+                href={`/inspections/record?item=${item.id}`}
+              >
+                Record inspection
               </Link>
             ) : null}
             {canMove && (item.status === 'available' || item.status === 'out') ? (
@@ -233,7 +247,8 @@ export default async function ItemPage({ params }: { params: Promise<{ itemId: s
           {item.status === 'quarantined' ? (
             <p>
               <TriangleAlert size={16} className="icon" aria-hidden="true" /> Quarantined: it can’t
-              be checked out until a passed inspection is recorded.
+              be checked out until a passed inspection is recorded.{' '}
+              <a href="#safe-heading">See the defect</a>
             </p>
           ) : null}
         </div>
@@ -274,6 +289,17 @@ export default async function ItemPage({ params }: { params: Promise<{ itemId: s
           </ActionForm>
         ) : null}
       </section>
+
+      {safety ? (
+        <SafeToUse
+          safety={safety}
+          itemId={item.id}
+          assetNumber={item.asset_number}
+          canRecord={canRecord}
+          retired={retired}
+          now={now}
+        />
+      ) : null}
 
       {canSend && item.status === 'available' && depots.some((d) => d.id !== item.site_id) ? (
         <section className="card" aria-labelledby="send-heading">
@@ -545,7 +571,8 @@ export default async function ItemPage({ params }: { params: Promise<{ itemId: s
           </ul>
         )}
         <p className="muted small">
-          {KIND_RULES_NOTICE} Schedules and records arrive in a later release.
+          {KIND_RULES_NOTICE} Each scheduled rule gives this item a due date, shown under Safe to
+          use.
         </p>
       </section>
 

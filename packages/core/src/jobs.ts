@@ -2,7 +2,7 @@ import { sql, type Db } from '@northkit/db';
 
 // Scheduled housekeeping, run by the worker (copied from NorthCore WMS).
 
-/** Keeps the audit and movement partitions three months ahead of today. Returns how many it created. */
+/** Keeps the audit, movement and inspection-record partitions three months ahead of today. Returns how many it created. */
 export async function rollAuditPartitions(db: Db): Promise<number> {
   const { rows } = await sql<{
     created: number;
@@ -10,7 +10,14 @@ export async function rollAuditPartitions(db: Db): Promise<number> {
   const movements = await sql<{
     created: number;
   }>`SELECT movements.ensure_partitions(6, 3) AS created`.execute(db);
-  return (rows[0]?.created ?? 0) + (movements.rows[0]?.created ?? 0);
+  const inspections = await sql<{
+    created: number;
+  }>`SELECT inspections.ensure_partitions(6, 3) AS created`.execute(db);
+  return (
+    (rows[0]?.created ?? 0) +
+    (movements.rows[0]?.created ?? 0) +
+    (inspections.rows[0]?.created ?? 0)
+  );
 }
 
 /** Deletes sessions that ended more than a week ago; recent ones stay for investigation. */

@@ -5,10 +5,11 @@ import {
   getOrganisation,
   PRODUCT_VERSION,
   listSettings,
+  mailStatus,
   trustedProxies,
 } from '@northkit/core';
 import { ukDate } from '@northkit/licence';
-import { ActionForm, Field, SelectField } from '@/components/form/action-form';
+import { ActionForm, CheckField, Field, SelectField } from '@/components/form/action-form';
 import { StatusPill } from '@/components/badges';
 import { orDash } from '@/components/states';
 import { Described } from '@/components/described';
@@ -42,6 +43,7 @@ export default async function SettingsPage() {
   const edit = can(session.actor, 'settings.edit');
   const proxies = await trustedProxies(db());
   const rules = await listSettings(db(), session.actor);
+  const mail = mailStatus();
 
   return (
     <>
@@ -112,22 +114,63 @@ export default async function SettingsPage() {
                   submitLabel={`Save: ${r.label}`}
                 >
                   <input type="hidden" name="key" value={r.key} />
-                  <Field
-                    name="value"
-                    label={r.label}
-                    defaultValue={Array.isArray(r.value) ? r.value.join(', ') : String(r.value)}
-                    hint={r.description}
-                  />
+                  {typeof r.value === 'boolean' ? (
+                    <CheckField
+                      name="value"
+                      label={r.label}
+                      defaultChecked={r.value}
+                      hint={r.description}
+                    />
+                  ) : (
+                    <Field
+                      name="value"
+                      label={r.label}
+                      defaultValue={Array.isArray(r.value) ? r.value.join(', ') : String(r.value)}
+                      hint={r.description}
+                    />
+                  )}
                 </ActionForm>
               ) : (
                 <p>
                   <strong>{r.label}:</strong>{' '}
-                  {Array.isArray(r.value) ? r.value.join(', ') : String(r.value)}
+                  {typeof r.value === 'boolean'
+                    ? r.value
+                      ? 'On'
+                      : 'Off'
+                    : Array.isArray(r.value)
+                      ? r.value.join(', ')
+                      : String(r.value)}
                 </p>
               )}
             </li>
           ))}
         </ul>
+      </Described>
+
+      <Described
+        id="email"
+        headingId="email-heading"
+        title="Email"
+        about="Reminders (inspections and certificates at 30, 14 and 3 days; overdue returns) go through your own mail server, set in the server’s environment. Nothing is ever sent to NorthSpec."
+      >
+        {mail.mode === 'smtp' ? (
+          <p>
+            <StatusPill label="Mail server set" tone="success" /> Sending through{' '}
+            <span className="code">{mail.host}</span> as {mail.from}.
+          </p>
+        ) : (
+          <>
+            <p>
+              <StatusPill label="No mail server" tone="warning" /> Reminders are written to the
+              outbox folder on the files volume instead, one file per message, so none is lost.
+            </p>
+            <p className="muted small">
+              To send them, set <span className="code">NORTHKIT_SMTP_URL</span> and{' '}
+              <span className="code">NORTHKIT_MAIL_FROM</span> for the worker and restart it. See
+              the install guide.
+            </p>
+          </>
+        )}
       </Described>
 
       <Described

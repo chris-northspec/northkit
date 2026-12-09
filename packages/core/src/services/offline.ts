@@ -1,6 +1,7 @@
 import { sql, withScope, type Db, type ItemStatus } from '@northkit/db';
 import { signItemCode } from '../barcodes/item-codes';
 import { can, requirePermission, scopeOf, type ActorContext } from '../context';
+import { preUseChecklistsByKind } from './inspections';
 import { getSetting } from './settings';
 import type { MovementChoices } from './movements';
 import { movementChoices } from './movements';
@@ -46,6 +47,8 @@ export interface OfflineSnapshot {
   places: MovementChoices['places'];
   people: MovementChoices['people'];
   homeStores: MovementChoices['homeStores'];
+  /** The pre-use checklist each kind asks for at check-out (IN-5), by kind name. */
+  checklists: Record<string, { lines: string[]; required: boolean }>;
   truncated: boolean;
 }
 
@@ -83,6 +86,7 @@ export async function offlineSnapshot(
       .limit(SNAPSHOT_ITEM_LIMIT + 1)
       .execute();
     const zones = await tx.selectFrom('core.sites').select(['id', 'time_zone']).execute();
+    const checklists = await preUseChecklistsByKind(tx);
     const truncated = rows.length > SNAPSHOT_ITEM_LIMIT;
     return {
       version: 1 as const,
@@ -105,6 +109,7 @@ export async function offlineSnapshot(
       places: choices.places,
       people: choices.people,
       homeStores: choices.homeStores,
+      checklists,
       truncated,
     };
   });

@@ -126,6 +126,62 @@ function areas(o: Overview, now: Date): Area[] {
       ],
     });
   }
+  const s = o.inspections;
+  if (s) {
+    out.push({
+      key: 'safe',
+      title: 'Safe to use',
+      metrics: [
+        {
+          key: 'insp-overdue',
+          label: 'Inspections overdue',
+          value: s.overdue,
+          href: '/inspections?tab=overdue',
+          tone: 'action',
+          named: s.overdueNamed.map((r) => ({
+            key: r.scheduleId,
+            href: `/items/${r.itemId}`,
+            code: r.assetNumber,
+            label: r.title.toLowerCase(),
+            context: `due ${ukDay(r.dueOn)}, ${plural(-r.daysLeft, 'day')} overdue`,
+          })),
+        },
+        {
+          key: 'quarantined',
+          label: 'Quarantined',
+          value: s.quarantined,
+          href: '/inspections?tab=quarantined',
+          tone: 'action',
+          named: s.quarantinedNamed.map((r) => ({
+            key: r.itemId,
+            href: `/items/${r.itemId}`,
+            code: r.assetNumber,
+            label: r.defectNotes,
+            context: `reported by ${r.reportedBy} ${relativeDays(r.openedAt, now)}`,
+          })),
+        },
+        {
+          key: 'insp-month',
+          label: 'Due this month',
+          value: s.dueThisMonth,
+          href: '/inspections?tab=month',
+        },
+        {
+          key: 'insp-soon',
+          label: 'Due in the next 30 days',
+          value: s.dueSoon,
+          href: '/inspections?tab=soon',
+        },
+        {
+          key: 'certs',
+          label: 'Certificates expired',
+          value: s.certificatesExpired,
+          href: '/inspections',
+          tone: 'attention',
+        },
+      ],
+    });
+  }
   out.push({
     key: 'stocktake',
     title: 'Stocktake',
@@ -257,8 +313,8 @@ export function OverviewBody({ o, now }: { o: Overview; now: Date }) {
           })
         ) : (
           <p className="all-clear" role="status">
-            All clear: nothing is overdue, missing or late, every location has been counted lately,
-            and nobody is locked out.
+            All clear: nothing is overdue, missing, quarantined or late, every location has been
+            counted lately, and nobody is locked out.
           </p>
         )}
       </section>

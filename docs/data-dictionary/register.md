@@ -119,6 +119,7 @@ The inspection rules a kind carries: the customer's own schedule settings, edita
 | `updated_at` | timestamp with time zone | no | `now()` |  | When the row last changed (UTC). Set by trigger. |
 | `updated_by` | uuid | yes |  | `core.users` | User who last changed the row; null for system jobs. Set by trigger. |
 | `row_version` | integer | no | `1` |  | Starts at 1 and goes up by one on every update. Office edits send it back for optimistic locking. |
+| `checklist` | text[] | no | `'{}'::text[]` |  | For a pre_use rule: the lines of the quick check asked at check-out, one per entry, up to 20. The customer's own wording. |
 
 ## `register.kinds`
 

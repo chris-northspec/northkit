@@ -1,0 +1,80 @@
+[
+  {
+    "type": "dashboard",
+    "path": "/",
+    "checks": 51,
+    "problems": []
+  },
+  {
+    "type": "work-list",
+    "path": "/items",
+    "checks": 51,
+    "problems": []
+  },
+  {
+    "type": "record",
+    "path": "/items/01a25c19-016e-7e60-910c-e8ed76631f7b",
+    "checks": 51,
+    "problems": []
+  },
+  {
+    "type": "who-has-what",
+    "path": "/who-has-what",
+    "checks": 51,
+    "problems": []
+  },
+  {
+    "type": "inspections",
+    "path": "/inspections",
+    "checks": 51,
+    "problems": []
+  },
+  {
+    "type": "inspection-form",
+    "path": "/inspections/record?item=01a25c19-a3cb-735e-93a1-0968f92e4a0c",
+    "checks": 51,
+    "problems": []
+  },
+  {
+    "type": "stocktake",
+    "path": "/stocktake",
+    "checks": 51,
+    "problems": []
+  },
+  {
+    "type": "settings",
+    "path": "/settings",
+    "checks": 51,
+    "problems": []
+  },
+  {
+    "type": "form",
+    "path": "/items/new",
+    "checks": 51,
+    "problems": []
+  },
+  {
+    "type": "floor-hub",
+    "path": "/move",
+    "checks": 21,
+    "problems": []
+  },
+  {
+    "type": "scanner",
+    "path": "/move/out",
+    "checks": 21,
+    "problems": []
+  },
+  {
+    "type": "portal",
+    "path": "/i/mTmYfA56RNLajAibN1nv68rLoy4NoJ4Vdq3MSLuCM6DtdGHFCipf9dwGIV8eIg",
+    "checks": 51,
+    "problems": []
+  },
+  {
+    "type": "sign-in",
+    "path": "/login",
+    "checks": 51,
+    "problems": []
+  }
+]

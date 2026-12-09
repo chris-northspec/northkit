@@ -39,6 +39,11 @@ export const SETTING_DEFINITIONS = {
     label: 'Days before a location needs counting again',
     schema: z.number().int().min(1, 'Use 1 day or more.').max(730, 'Use 730 days or fewer.'),
   },
+  'inspections.block_expired_certificate': {
+    label:
+      'Refuse a check-out while the item’s current certificate has expired (a person still records the new one)',
+    schema: z.boolean(),
+  },
   'session.timeout_warning_minutes': {
     label: 'Minutes of warning before an idle session ends',
     schema: z.number().int().min(1, 'Use 1 minute or more.').max(30, 'Use 30 minutes or fewer.'),

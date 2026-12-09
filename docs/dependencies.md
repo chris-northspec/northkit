@@ -27,11 +27,12 @@ Fonts, icons and images: the mark, app icons (rounded and maskable), favicon and
 | lucide-react | 1.69.0 | ISC | web | The icon set (House style v2, standard 13, K32): one stroke width, sizes 16, 20 and 24, always beside text where meaning matters. Tree-shaken, so only the icons used ship |
 | jsqr | 1.4.0 | Apache-2.0 | web | Reads a QR label from the phone camera in the browser where it has no BarcodeDetector (S3-2). The frame never leaves the phone. Also used in the label tests |
 | webp-wasm | 1.0.6 | MIT (its WebAssembly is libwebp from Squoosh, Apache-2.0) | core (worker) | Decodes WebP item photos for thumbnails in the worker (K22, Chris 19 Nov 2026). No native binary; loaded on first use |
+| nodemailer | 10.6.5 | MIT-0 | core (worker) | Sends reminder emails through the CUSTOMER'S OWN mail server named by `NORTHKIT_SMTP_URL` (IN-4, K52). No dependencies. Never a NorthSpec relay; with no server named, messages go to the outbox folder on the files volume instead |
 | tsx | 4.23 | MIT | worker, migrate | Runs the worker and the migration and CLI tools from TypeScript source in the `tools` Docker image |
 
 The licence module (`packages/licence`) uses only Node's built-in `crypto` (Ed25519): no licensing library.
 
-Added in Sprint 3: lucide-react, jsqr (now in the app too) and webp-wasm (above). Added in Sprint 2: pdfkit, jpeg-js, pngjs, read-excel-file and write-excel-file (above). Not carried over from NorthKeep yet, and added back with the sprint that needs it: nodemailer (MIT-0, email reminders, Sprint 4) and the spreadsheet report writers (Sprint 5).
+Added in Sprint 4: nodemailer (above, as planned). Added in Sprint 3: lucide-react, jsqr (now in the app too) and webp-wasm (above). Added in Sprint 2: pdfkit, jpeg-js, pngjs, read-excel-file and write-excel-file (above). Not carried over from NorthKeep yet, and added back with the sprint that needs it: nodemailer (MIT-0, email reminders, Sprint 4) and the spreadsheet report writers (Sprint 5).
 
 ## Development and CI only (not shipped)
 

@@ -125,6 +125,54 @@ const FIXTURES: Record<string, Fixture> = {
     ],
     touch: 'reason = reason',
   },
+  // Sprint 4: schedules come from the kind's rules by trigger when an item is made, so the
+  // probe row is the one the fixture item already has (the first active one).
+  'inspections.schedules': {
+    insert: (s) => [
+      `INSERT INTO inspections.schedules (site_id, item_id, rule_type, title, interval_value, interval_unit, due_on)
+       VALUES ($1, $2::uuid, 'other', 'Probe inspection', 6, 'months', current_date + 30) RETURNING id`,
+      [s.siteId, s.itemId],
+    ],
+    touch: 'title = title',
+  },
+  // Evidence: insert only. A passed check by a named external person.
+  'inspections.records': {
+    insert: (s) => [
+      `INSERT INTO inspections.records (site_id, item_id, rule_type, title, result, inspected_on, inspector_name, inspector_company)
+       VALUES ($1, $2::uuid, 'other', 'Probe inspection', 'passed', current_date, 'Probe Person', 'Probe Ltd') RETURNING id`,
+      [s.siteId, s.itemId],
+    ],
+    touch: null,
+  },
+  // Opened only by the record trigger (a direct insert is refused): a failed record on a fresh
+  // item opens one. The trigger's row isn't visible to the statement that made it, so a
+  // volatile helper (made in beforeAll) reads it with a fresh snapshot.
+  'inspections.quarantines': {
+    insert: (s, sh, n) => [
+      `WITH it AS (INSERT INTO register.items (site_id, kind_id, asset_number) VALUES ($1, $2::uuid, $3) RETURNING id),
+            r AS (INSERT INTO inspections.records (site_id, item_id, rule_type, title, result, inspected_on, inspector_name, defect_notes)
+                  SELECT $1, it.id, 'other', 'Probe inspection', 'failed', current_date, 'Probe Person', 'Cracked' FROM it RETURNING item_id)
+       SELECT public.test_open_quarantine(r.item_id) AS id FROM r`,
+      [s.siteId, sh.kindId, `ISQ${n}${t}`],
+    ],
+    touch: null,
+  },
+  'inspections.certificates': {
+    insert: (s) => [
+      `INSERT INTO inspections.certificates (site_id, item_id, title, issued_on, content_type, byte_size, sha256, storage_key)
+       VALUES ($1, $2::uuid, 'Probe certificate', current_date, 'application/pdf', 100, repeat('a', 64), 'certificates/' || $2::text || '/' || public.uuid_v7() || '.pdf') RETURNING id`,
+      [s.siteId, s.itemId],
+    ],
+    touch: null,
+  },
+  'inspections.reminders': {
+    insert: (s, sh, n) => [
+      `INSERT INTO inspections.reminders (site_id, subject, subject_id, due_on, days_before, channel, to_user_id)
+       VALUES ($1, 'inspection', public.uuid_v7(), current_date + 30, 30, 'email', $2) RETURNING id`,
+      [s.siteId, sh.users[n]],
+    ],
+    touch: null,
+  },
   'audit.audit_events': {
     insert: (s) => [
       `INSERT INTO audit.audit_events (action, entity_type, site_id)
@@ -210,6 +258,10 @@ beforeAll(async () => {
   ).rows[0]!.id;
   siteA = await siteRefs(`A${t}`);
   siteB = await siteRefs(`B${t}`);
+  await admin.query(`CREATE OR REPLACE FUNCTION public.test_open_quarantine(p_item uuid) RETURNS uuid
+    LANGUAGE plpgsql VOLATILE AS $$ BEGIN
+      RETURN (SELECT id FROM inspections.quarantines WHERE item_id = p_item AND cleared_at IS NULL);
+    END $$`);
   for (const [table, fixture] of Object.entries(FIXTURES)) {
     if (table === 'core.sites') {
       rowIds[table] = { a: siteA.siteId, b: siteB.siteId };

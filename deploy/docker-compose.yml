@@ -14,6 +14,9 @@ x-app-env: &app-env
   NORTHKIT_COOKIE_SECURE: ${NORTHKIT_COOKIE_SECURE:-true}
   NORTHKIT_SETUP_CODE: ${NORTHKIT_SETUP_CODE:-}
   NORTHKIT_PUBLIC_URL: ${NORTHKIT_PUBLIC_URL:-}
+  # The customer's own mail server for reminders (the worker); blank means the outbox folder.
+  NORTHKIT_SMTP_URL: ${NORTHKIT_SMTP_URL:-}
+  NORTHKIT_MAIL_FROM: ${NORTHKIT_MAIL_FROM:-}
   # Passed through only so the web container refuses to start if it is set: the demo
   # link works under `pnpm dev` only (docs/demo-link.md).
   NORTHKIT_DEMO_ORIGIN: ${NORTHKIT_DEMO_ORIGIN:-}

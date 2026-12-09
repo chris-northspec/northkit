@@ -9,7 +9,8 @@
 const DB_NAME = 'northkit-offline';
 const DB_VERSION = 1;
 
-export type OpKind = 'check_out' | 'check_in' | 'missing' | 'stocktake_start' | 'stocktake_scan';
+export type OpKind =
+  'check_out' | 'check_in' | 'missing' | 'stocktake_start' | 'stocktake_scan' | 'pre_use_check';
 
 export interface QueuedOp {
   /** Set by IndexedDB: the queue order. */

@@ -1,5 +1,6 @@
 import { sql, withScope, type Db } from '@northkit/db';
 import { can, requirePermission, scopeOf, type ActorContext } from '../context';
+import { inspectionFigures, type InspectionFigures } from './inspections';
 import { missingItems, overdueItems, type HeldItem, type MissingItem } from './movements';
 import { countableLocations, type CountableLocation } from './stocktakes';
 import { listTransfers, type TransferRow } from './transfers';
@@ -42,6 +43,8 @@ export interface KitFigures {
 
 export interface Overview {
   kit: KitFigures | null;
+  /** Safe to use (S4): due, overdue, quarantined; null for a role that can't see inspections. */
+  inspections: InspectionFigures | null;
   depots: DepotRow[];
   totals: {
     depots: number;
@@ -75,6 +78,7 @@ export async function overview(
   requirePermission(actor, 'overview.view');
   const wanted = siteIds ? actor.siteIds.filter((id) => siteIds.includes(id)) : actor.siteIds;
   const kit = can(actor, 'checkouts.view') ? await kitFigures(db, actor, wanted, now) : null;
+  const inspections = await inspectionFigures(db, actor, wanted, now);
   const lists = kit
     ? await Promise.all([
         overdueItems(db, actor, { siteIds: wanted, limit: 5, now }),
@@ -123,6 +127,7 @@ export async function overview(
     }
     return {
       kit,
+      inspections,
       depots,
       totals: {
         depots: depots.length,
