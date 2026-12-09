@@ -1,16 +1,17 @@
-import { connectionSettings, createDb, createPool } from '@northkit/db';
+import { connectionSettings, createDb, createPool, optionalEnv } from '@northkit/db';
 import {
   deleteOldSessions,
   makePendingThumbnails,
   rollAuditPartitions,
   runItemImports,
+  sendDailyReminders,
 } from '@northkit/core';
 import { PgBoss } from 'pg-boss';
 import { log } from './log';
 
 // Scheduled jobs (copied from NorthKeep main, 944121d). The queue lives in PostgreSQL
 // (schema pgboss), so there is nothing else to install. Times are UTC. Later sprints add
-// their jobs here: overdue returns, inspection and certificate reminders.
+// their jobs here.
 const pool = createPool('app', { max: 3 });
 const db = createDb(pool);
 
@@ -21,6 +22,13 @@ const JOBS = [
   { name: 'photo-thumbnails', cron: '* * * * *', run: () => makePendingThumbnails(db) },
   // S2-5: spreadsheet imports of items: checks the queued ones, stores the ones asked for.
   { name: 'item-imports', cron: '* * * * *', run: () => runItemImports(db) },
+  // S4, IN-4: inspection and certificate reminders at 30, 14 and 3 days, and overdue returns,
+  // through the customer's own mail server (or the outbox on the files volume). Each goes once.
+  {
+    name: 'reminders-daily',
+    cron: '0 7 * * *',
+    run: () => sendDailyReminders(db, optionalEnv('NORTHKIT_PUBLIC_URL') ?? null),
+  },
 ] as const;
 
 const boss = new PgBoss({
