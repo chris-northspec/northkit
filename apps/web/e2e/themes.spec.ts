@@ -1,9 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { expectAccessible, expectNoSideways, ready } from './helpers';
 
-// The brand release (K9, K31): Hi-Vis Yellow is a light accent with Ink text on it. Axe
-// (WCAG 2.2 AA, including colour contrast) runs on the main screens in BOTH colour schemes
-// at both sizes, and the primary button really is Ink on yellow.
+// Standard 16 (K39): the one interactive colour is muted teal with white words on it;
+// Hi-Vis Yellow is identity only (the logo tile and the wordmark). Axe (WCAG 2.2 AA,
+// including colour contrast) runs on the main screens in BOTH colour schemes at both sizes,
+// and the primary button really is white on teal, never yellow.
 
 for (const scheme of ['light', 'dark'] as const) {
   test(`the main screens pass axe in ${scheme} mode`, async ({ page }) => {
@@ -27,7 +28,7 @@ for (const scheme of ['light', 'dark'] as const) {
   });
 }
 
-test('the primary button is Ink on Hi-Vis Yellow, never white', async ({ page }) => {
+test('the primary button is white on teal, never Hi-Vis Yellow', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/items');
   const button = page.getByRole('link', { name: 'Add an item' });
@@ -35,7 +36,7 @@ test('the primary button is Ink on Hi-Vis Yellow, never white', async ({ page })
     const s = getComputedStyle(el);
     return { color: s.color, background: s.backgroundColor };
   });
-  expect(style).toEqual({ color: 'rgb(27, 31, 36)', background: 'rgb(242, 194, 0)' });
+  expect(style).toEqual({ color: 'rgb(255, 255, 255)', background: 'rgb(57, 124, 118)' });
 });
 
 test('the sign-in page and the scan page pass axe in dark mode', async ({ browser }) => {

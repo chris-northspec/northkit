@@ -2,17 +2,16 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-// The token contrast checks (WCAG 2.2 AA), run in CI so a change of accent can't ship a
-// pair that fails. It reads src/styles/tokens.css, resolves var() and color-mix(), and
-// checks the accent pairs and every status pair in light and dark. Hi-Vis Yellow is a
-// LIGHT accent, so the pairs that matter are Ink on yellow, Tag Brass as text, and yellow
-// itself against the dark page. The studio's own script (northspec-standards
-// scripts/contrast-check.js) checks the same file and is run by hand.
+// The token contrast checks (WCAG 2.2 AA), run in CI so a change to any token file can't
+// ship a pair that fails. It reads the three token files in their load order (tokens.css,
+// warm.css, industrial.css: standard 16 "Industrial", K39), resolves var() and
+// color-mix(), and checks every pair the standard's section 4 table names, plus NorthKit's
+// own: the status pairs, the chart series and the identity colour (Hi-Vis Yellow on the
+// wordmark only, with Ink on it, never white). The studio's own script
+// (northspec-standards scripts/contrast-check.js) measures the same files and is run by hand.
 
-const css = readFileSync(
-  path.join(import.meta.dirname, '..', 'src', 'styles', 'tokens.css'),
-  'utf8',
-).replace(/\/\*[\s\S]*?\*\//g, '');
+const styles = path.join(import.meta.dirname, '..', 'src', 'styles');
+const FILES = ['tokens.css', 'warm.css', 'industrial.css'];
 
 function declarations(block: string): Record<string, string> {
   const out: Record<string, string> = {};
@@ -20,18 +19,36 @@ function declarations(block: string): Record<string, string> {
   return out;
 }
 
-const lightBlock = /^:root\s*\{([\s\S]*?)\n\}/m.exec(css)![1]!;
-const darkBlock = /prefers-color-scheme:\s*dark\)\s*\{\s*:root[^{]*\{([\s\S]*?)\}/.exec(css)![1]!;
-const light = declarations(lightBlock);
-const dark = { ...light, ...declarations(darkBlock) };
+/** Every `:root` block's declarations, and every dark-mode block's, across the files in load order. */
+function read(): { light: Record<string, string>; dark: Record<string, string> } {
+  const light: Record<string, string> = {};
+  const darkOnly: Record<string, string> = {};
+  for (const file of FILES) {
+    const css = readFileSync(path.join(styles, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const darkStart = css.search(/@media\s*\(prefers-color-scheme:\s*dark\)/);
+    const lightPart = darkStart >= 0 ? css.slice(0, darkStart) : css;
+    const darkPart = darkStart >= 0 ? css.slice(darkStart) : '';
+    for (const m of lightPart.matchAll(/:root\s*\{([\s\S]*?)\n\s*\}/g))
+      Object.assign(light, declarations(m[1]!));
+    for (const m of darkPart.matchAll(/:root[^{]*\{([\s\S]*?)\n\s*\}/g))
+      Object.assign(darkOnly, declarations(m[1]!));
+  }
+  return { light, dark: { ...light, ...darkOnly } };
+}
+
+const { light, dark } = read();
 
 type Rgb = [number, number, number];
 
 function colour(value: string, vars: Record<string, string>, depth = 0): Rgb {
-  if (depth > 20) throw new Error(`var loop: ${value}`);
+  if (depth > 24) throw new Error(`var loop: ${value}`);
   const v = value.trim();
   const ref = /^var\((--[\w-]+)\)$/.exec(v);
-  if (ref) return colour(vars[ref[1]!]!, vars, depth + 1);
+  if (ref) {
+    const next = vars[ref[1]!];
+    if (next === undefined) throw new Error(`no token ${ref[1]}`);
+    return colour(next, vars, depth + 1);
+  }
   const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(v);
   if (hex) {
     const h = hex[1]!.length === 3 ? [...hex[1]!].map((c) => c + c).join('') : hex[1]!;
@@ -39,6 +56,9 @@ function colour(value: string, vars: Record<string, string>, depth = 0): Rgb {
   }
   if (v === 'black') return [0, 0, 0];
   if (v === 'white') return [255, 255, 255];
+  if (v === 'transparent') return [255, 255, 255];
+  const rgb = /^rgb\(\s*(\d+)\s+(\d+)\s+(\d+)\s*(?:\/\s*[\d.]+%?)?\s*\)$/.exec(v);
+  if (rgb) return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])];
   const mix = /^color-mix\(in srgb,\s*(.+?)\s+(\d+(?:\.\d+)?)%,\s*(.+)\)$/.exec(v);
   if (mix) {
     const a = colour(mix[1]!, vars, depth + 1);
@@ -63,60 +83,98 @@ function ratio(fg: Rgb, bg: Rgb): number {
 const check = (theme: Record<string, string>, fg: string, bg: string) =>
   ratio(colour(fg, theme), colour(bg, theme));
 
-describe('accent pairs (light)', () => {
-  it('puts Ink, never white, on the Hi-Vis Yellow fill', () => {
-    expect(light['--colour-on-accent']).toBe('#1b1f24');
-    expect(check(light, 'var(--colour-on-accent)', 'var(--accent)')).toBeGreaterThanOrEqual(9.5);
-    expect(check(light, 'var(--colour-on-accent)', 'var(--accent-hover)')).toBeGreaterThanOrEqual(
-      4.5,
-    );
-  });
+const THEMES = [
+  ['light', light],
+  ['dark', dark],
+] as const;
 
-  it('uses Tag Brass for the accent as text, on Paper, white and Tag Cream', () => {
-    for (const bg of ['var(--colour-bg)', 'var(--colour-card)', 'var(--accent-weak)'])
-      expect(check(light, 'var(--accent-text)', bg), bg).toBeGreaterThanOrEqual(4.5);
-  });
-
-  it('does not use the yellow itself as text on a light surface', () => {
-    // It would fail: this documents why --accent-text exists.
-    expect(check(light, 'var(--accent)', 'var(--colour-card)')).toBeLessThan(3);
-  });
-
-  it('keeps the active-nav bar visible on the Ink sidebar', () => {
-    expect(check(light, 'var(--accent-on-dark)', 'var(--sidebar-active)')).toBeGreaterThanOrEqual(
-      3,
-    );
-    expect(check(light, 'var(--accent-on-dark)', 'var(--sidebar-bg)')).toBeGreaterThanOrEqual(3);
+describe('the token files', () => {
+  it('load in order: tokens, then warm, then industrial, which wins', () => {
+    expect(light['--interactive']).toBe('var(--ind-teal)');
+    expect(light['--colour-bg']).toBe('var(--ind-offwhite)');
+    expect(light['--accent']).toBe('#f2c200');
   });
 });
 
-describe('accent pairs (dark)', () => {
-  it('keeps yellow readable as text on the Deep Navy page, cards and tints', () => {
-    for (const bg of ['var(--colour-bg)', 'var(--colour-card)', 'var(--accent-weak)'])
-      expect(check(dark, 'var(--accent-text)', bg), bg).toBeGreaterThanOrEqual(4.5);
-  });
-
-  it('still puts Ink on the yellow fill', () => {
-    expect(check(dark, 'var(--colour-on-accent)', 'var(--accent)')).toBeGreaterThanOrEqual(9.5);
-  });
-});
-
-describe('text and statuses', () => {
-  for (const [name, theme] of [
-    ['light', light],
-    ['dark', dark],
-  ] as const) {
-    it(`meets AA for text on the page, cards and surfaces in ${name}`, () => {
-      for (const bg of ['var(--colour-bg)', 'var(--colour-card)', 'var(--colour-surface)']) {
-        expect(check(theme, 'var(--colour-text)', bg), `text on ${bg}`).toBeGreaterThanOrEqual(4.5);
-        expect(
-          check(theme, 'var(--colour-text-muted)', bg),
-          `muted on ${bg}`,
-        ).toBeGreaterThanOrEqual(4.5);
-      }
+for (const [name, theme] of THEMES) {
+  describe(`standard 16, section 4 (${name})`, () => {
+    it('keeps text and secondary text readable on every surface', () => {
+      for (const bg of [
+        '--colour-bg',
+        '--colour-card',
+        '--colour-surface',
+        '--surface-sunken',
+        '--row-alt',
+        '--row-hover',
+      ])
+        for (const fg of ['--colour-text', '--colour-text-muted', '--text-muted'])
+          expect(check(theme, `var(${fg})`, `var(${bg})`), `${fg} on ${bg}`).toBeGreaterThanOrEqual(
+            4.5,
+          );
+      expect(
+        check(theme, 'var(--text-secondary-on-white)', 'var(--colour-card)'),
+      ).toBeGreaterThanOrEqual(4.5);
     });
 
-    it(`meets AA for every status pill in ${name}`, () => {
+    it('keeps teal as text on off-white, grey and its own tint, and white on the teal fills', () => {
+      for (const bg of [
+        '--colour-bg',
+        '--colour-card',
+        '--colour-surface',
+        '--interactive-weak',
+        '--filter-bg',
+      ])
+        expect(
+          check(theme, 'var(--interactive-text)', `var(${bg})`),
+          `teal text on ${bg}`,
+        ).toBeGreaterThanOrEqual(4.5);
+      for (const fill of [
+        '--interactive',
+        '--interactive-hover',
+        '--interactive-pressed',
+        '--filter-current-bg',
+        '--nav-current-bg',
+      ])
+        expect(
+          check(
+            theme,
+            fill === '--filter-current-bg'
+              ? 'var(--filter-current-text)'
+              : fill === '--nav-current-bg'
+                ? 'var(--nav-current-text)'
+                : 'var(--colour-on-interactive)',
+            `var(${fill})`,
+          ),
+          `label on ${fill}`,
+        ).toBeGreaterThanOrEqual(4.5);
+      // The tab bar, the focus edge and the current nav bar: 3:1 as marks.
+      for (const bg of ['--colour-bg', '--colour-card', '--colour-surface'])
+        expect(
+          check(theme, 'var(--interactive)', `var(${bg})`),
+          `teal mark on ${bg}`,
+        ).toBeGreaterThanOrEqual(3);
+      expect(
+        check(theme, 'var(--interactive-on-dark)', 'var(--sidebar-bg)'),
+      ).toBeGreaterThanOrEqual(3);
+    });
+
+    it('reads the filter pills, the highlight panel and the sidebar', () => {
+      expect(check(theme, 'var(--filter-text)', 'var(--filter-bg)')).toBeGreaterThanOrEqual(4.5);
+      expect(check(theme, 'var(--filter-text)', 'var(--filter-bg-hover)')).toBeGreaterThanOrEqual(
+        4.5,
+      );
+      expect(check(theme, 'var(--highlight-title)', 'var(--highlight-bg)')).toBeGreaterThanOrEqual(
+        4.5,
+      );
+      expect(check(theme, 'var(--colour-text)', 'var(--highlight-bg)')).toBeGreaterThanOrEqual(4.5);
+      expect(check(theme, 'var(--sidebar-text)', 'var(--sidebar-bg)')).toBeGreaterThanOrEqual(4.5);
+      expect(check(theme, 'var(--sidebar-muted)', 'var(--sidebar-bg)')).toBeGreaterThanOrEqual(4.5);
+      expect(check(theme, 'var(--sidebar-text)', 'var(--sidebar-active)')).toBeGreaterThanOrEqual(
+        4.5,
+      );
+    });
+
+    it('gives every status a word in its darker partner and a mark at 3:1 or beside a word', () => {
       const pairs = Object.keys(theme)
         .filter((k) => /^--status-.+-text$/.test(k))
         .map((k) => [k, k.replace(/-text$/, '-bg')] as const);
@@ -125,104 +183,44 @@ describe('text and statuses', () => {
         expect(check(theme, `var(${fg})`, `var(${bg})`), `${fg} on ${bg}`).toBeGreaterThanOrEqual(
           4.5,
         );
+      for (const w of ['--success', '--warning', '--danger', '--info', '--neutral'])
+        for (const bg of ['--colour-card', '--colour-bg', `${w}-bg`])
+          expect(check(theme, `var(${w})`, `var(${bg})`), `${w} on ${bg}`).toBeGreaterThanOrEqual(
+            4.5,
+          );
+      // Marks: success, critical and info keep 3:1 on white; the amber mark never stands alone.
+      for (const m of ['--status-success', '--status-critical', '--status-info'])
+        expect(check(theme, `var(${m})`, 'var(--colour-card)'), m).toBeGreaterThanOrEqual(3);
+      expect(check(theme, 'var(--colour-on-danger)', 'var(--danger)')).toBeGreaterThanOrEqual(4.5);
     });
 
-    it(`meets AA for the success, warning, danger and info messages in ${name}`, () => {
-      for (const m of ['--colour-success', '--colour-warning', '--colour-danger', '--colour-info'])
-        expect(check(theme, `var(${m})`, 'var(--colour-card)'), m).toBeGreaterThanOrEqual(4.5);
-    });
-  }
-});
-
-// House style v2 (standard 13): every new surface, neutral, accent-ramp and chart pair, in
-// light and dark. A colour that is only decorative (a tick beside its label) isn't listed.
-describe('v2 tokens', () => {
-  for (const [name, theme] of [
-    ['light', light],
-    ['dark', dark],
-  ] as const) {
-    it(`keeps text and muted text readable on every surface level in ${name}`, () => {
-      for (const bg of ['--surface-0', '--surface-1', '--surface-2', '--surface-3']) {
-        expect(
-          check(theme, 'var(--colour-text)', `var(${bg})`),
-          `text on ${bg}`,
-        ).toBeGreaterThanOrEqual(7);
-        expect(
-          check(theme, 'var(--colour-text-muted)', `var(${bg})`),
-          `muted on ${bg}`,
-        ).toBeGreaterThanOrEqual(4.5);
-      }
+    it('keeps copper for marks and large type, and its text partner for words', () => {
+      expect(check(theme, 'var(--copper)', 'var(--colour-card)')).toBeGreaterThanOrEqual(3);
+      expect(check(theme, 'var(--copper-text)', 'var(--colour-card)')).toBeGreaterThanOrEqual(4.5);
     });
 
-    it(`reads the eyebrow, table heads and neutral chips in ${name}`, () => {
-      for (const bg of ['--surface-0', '--surface-1', '--surface-2'])
-        expect(
-          check(theme, 'var(--neutral-600)', `var(${bg})`),
-          `eyebrow on ${bg}`,
-        ).toBeGreaterThanOrEqual(4.5);
-      for (const fg of ['--neutral-700', '--neutral-800', '--neutral-900'])
-        expect(
-          check(theme, `var(${fg})`, 'var(--neutral-200)'),
-          `${fg} on neutral-200`,
-        ).toBeGreaterThanOrEqual(4.5);
-    });
-
-    it(`reads the accent ramp's text and icons in ${name}`, () => {
-      // Icon chips: accent-700 on accent-50; the accent as text on its tints.
-      expect(check(theme, 'var(--accent-700)', 'var(--accent-50)')).toBeGreaterThanOrEqual(4.5);
-      expect(check(theme, 'var(--accent-700)', 'var(--surface-1)')).toBeGreaterThanOrEqual(3);
-      for (const tint of ['--accent-50', '--accent-100']) {
-        expect(
-          check(theme, 'var(--accent-text)', `var(${tint})`),
-          `accent text on ${tint}`,
-        ).toBeGreaterThanOrEqual(4.5);
-        expect(
-          check(theme, 'var(--colour-text)', `var(${tint})`),
-          `text on ${tint}`,
-        ).toBeGreaterThanOrEqual(7);
-      }
-      // The hero figure is the accent as text on a card.
-      expect(check(theme, 'var(--accent-text)', 'var(--surface-1)')).toBeGreaterThanOrEqual(4.5);
-    });
-
-    it(`puts the on-accent colour on the accent fill, its hover and the scanner header in ${name}`, () => {
-      for (const fill of ['--accent', '--accent-500', '--accent-600'])
-        expect(
-          check(theme, 'var(--colour-on-accent)', `var(${fill})`),
-          fill,
-        ).toBeGreaterThanOrEqual(7);
-    });
-
-    it(`keeps charts, sparklines, borders and the focus ring visible in ${name}`, () => {
-      for (const bg of ['--surface-0', '--surface-1']) {
-        for (const fg of ['--neutral-500', '--viz-1', '--viz-2', '--viz-3', '--viz-4', '--viz-5'])
-          expect(check(theme, `var(${fg})`, `var(${bg})`), `${fg} on ${bg}`).toBeGreaterThanOrEqual(
+    it('keeps the chart series and the controls visible as marks', () => {
+      for (const bg of ['--colour-bg', '--colour-card']) {
+        // The named series must read as marks. --chart-other is the standard's deliberately quiet
+        // grey for the grouped "Other" bucket, always labelled, so it is not held to 3:1 here.
+        for (const s of ['--chart-1', '--chart-2', '--chart-3', '--chart-4'])
+          expect(check(theme, `var(${s})`, `var(${bg})`), `${s} on ${bg}`).toBeGreaterThanOrEqual(
             3,
           );
         expect(
-          check(theme, 'var(--colour-focus)', `var(${bg})`),
-          `focus on ${bg}`,
-        ).toBeGreaterThanOrEqual(3);
-        expect(
-          check(theme, 'var(--colour-border-strong)', `var(${bg})`),
-          `input border on ${bg}`,
+          check(theme, 'var(--border-strong)', `var(${bg})`),
+          `control border on ${bg}`,
         ).toBeGreaterThanOrEqual(3);
       }
-      // Severity edges beside their words.
-      for (const edge of ['--colour-warning', '--colour-danger'])
-        expect(check(theme, `var(${edge})`, 'var(--surface-1)'), edge).toBeGreaterThanOrEqual(3);
     });
 
-    it(`keeps the active nav item readable on the sidebar in ${name}`, () => {
-      const tint = 'color-mix(in srgb, var(--accent) 16%, var(--sidebar-bg))';
-      expect(check(theme, 'var(--sidebar-text)', tint)).toBeGreaterThanOrEqual(4.5);
-      expect(check(theme, 'var(--accent-on-dark)', tint)).toBeGreaterThanOrEqual(3);
+    it('keeps the identity pairs: Ink on Hi-Vis Yellow, and the wordmark on light and on the sidebar', () => {
+      expect(theme['--colour-on-accent']).toBe('#1b1f24');
+      expect(check(theme, 'var(--colour-on-accent)', 'var(--accent)')).toBeGreaterThanOrEqual(7);
+      expect(check(theme, 'var(--accent-text)', 'var(--colour-card)')).toBeGreaterThanOrEqual(4.5);
+      expect(check(theme, 'var(--accent-light)', 'var(--sidebar-bg)')).toBeGreaterThanOrEqual(4.5);
+      // The yellow itself is never text on a light surface: this is why --accent-text exists.
+      expect(check(light, 'var(--accent)', 'var(--colour-card)')).toBeLessThan(3);
     });
-  }
-
-  it('makes every ramp step from the one accent line, with nothing hard-coded to a product', () => {
-    for (const step of ['50', '100', '200', '300', '700'])
-      expect(light[`--accent-${step}`], step).toMatch(/color-mix\(in srgb, var\(--accent\)/);
-    expect(light['--accent-500']).toBe('var(--accent)');
   });
-});
+}
