@@ -1,0 +1,216 @@
+/* NorthSpec standard 16 "Industrial" (docs/standards/16-industrial.md), Chris, 3 Dec 2026.
+   Import AFTER tokens.css and warm.css. It replaces visual v2's colour, radius, shadow and
+   component values; standard 15's words and states still hold.
+
+   The accent model changes here:
+   - --interactive (muted teal) is the ONE interactive colour in each product: primary
+     buttons, links, the current tab and nav item, and focus. A product never overrides it
+     token by token; it keeps teal, or adopts its own brand colour whole (standard 16,
+     section 3.1) with a file imported after this one, such as industrial-core-blue.css.
+   - --accent (the product's own colour) is identity only: the logo, the wordmark and small
+     marks. A product still sets that one line, and it is never a button, link or focus.
+   - Teal and secondary text are for white surfaces; on off-white or soft grey use the
+     -text variants. Copper is for accents and large type only. Every status has a fill
+     colour for marks and a darker -text partner for words.
+   Measured by scripts/contrast-check.js (light and dark); the table is in standard 16. */
+:root {
+  /* ---- The Industrial palette ---- */
+  --ind-charcoal:  #252D32;   /* text, the sidebar, headings */
+  --ind-offwhite:  #F4F3EF;   /* the page */
+  --ind-white:     #FFFFFF;   /* cards, tables, panels, inputs */
+  --ind-teal:      #397C76;   /* interactive, on white */
+  --ind-copper:    #C47C45;   /* accents and large type only (3.3:1 on white) */
+  --ind-grey:      #E8E8E3;   /* soft grey: quiet fills, table heads, hairlines */
+  --ind-secondary: #697477;   /* secondary text, on white */
+  --ind-success:   #27845A;
+  --ind-warning:   #D69A36;   /* a mark colour; never text (2.5:1) */
+  --ind-critical:  #D65345;   /* a mark colour; text uses its partner */
+  --ind-info:      #6686A5;   /* a mark colour; text uses its partner */
+
+  /* ---- Interactive: suite-wide, never overridden by a product ---- */
+  --interactive:          var(--ind-teal);   /* buttons, links on white, current tab and nav, focus */
+  --interactive-hover:    #2F6762;
+  --interactive-pressed:  #285854;
+  --interactive-text:     #34726D;   /* teal as text on off-white, soft grey or its own tint */
+  --interactive-weak:     color-mix(in srgb, var(--ind-teal) 12%, white);   /* current tab, selected row */
+  --interactive-on-dark:  #7FB3AC;   /* the current nav item's bar and focus on the charcoal sidebar */
+  --colour-on-interactive: #FFFFFF;
+
+  /* ---- Product identity: a product sets --accent only, for its logo, wordmark and marks ---- */
+  --copper:      var(--ind-copper);
+  --copper-text: #915C33;   /* copper as words at body size, when it must be copper */
+
+  /* ---- Neutrals (tokens.css names) ---- */
+  --colour-bg:         var(--ind-offwhite);
+  --colour-card:       var(--ind-white);
+  --colour-surface:    var(--ind-grey);
+  --colour-border:     #D9D9D2;
+  --colour-text:       var(--ind-charcoal);
+  --colour-text-muted: #5A6568;   /* secondary text, anywhere (freshness revision: darker, 5.41:1 on off-white) */
+  --colour-skeleton:   #E2E2DC;
+  --colour-link:       var(--interactive-text);
+  --colour-focus:      var(--interactive);
+
+  /* ---- Neutrals (warm.css names) ---- */
+  --surface-0: var(--ind-offwhite);  --surface-1: var(--ind-white);  --surface-2: var(--ind-white);
+  --surface-3: var(--ind-white);     --surface-sunken: var(--ind-grey);
+  --text: var(--ind-charcoal);  --text-muted: #5A6568;  --text-subtle: #5A6568;
+  --text-secondary-on-white: var(--ind-secondary);
+  --hairline: rgb(37 45 50 / 0.12);  --border-strong: #757D80;
+  --focus-ring: var(--interactive);
+  --accent-ring: color-mix(in srgb, var(--ind-teal) 30%, transparent);
+
+  /* ---- Sidebar: charcoal ---- */
+  --sidebar-bg:     var(--ind-charcoal);
+  --sidebar-text:   #E9EAEB;   /* 90% white */
+  --sidebar-muted:  #A9B2B4;
+  --sidebar-active: #323C42;
+  --nav-current-bg:   #2F6762;  /* the current item: a filled teal-tinted pill (freshness revision) */
+  --nav-current-text: #FFFFFF;  /* 6.49:1 */
+  --sidebar-focus:  var(--interactive-on-dark);
+  --accent-on-dark: var(--interactive-on-dark);   /* the current item's bar is teal, not the product accent */
+
+  /* ---- Statuses: a fill for dots, edges and bars; a darker -text partner for words ---- */
+  --status-success: var(--ind-success);   --success: #237550;  --success-bg: #E5F0EB;
+  --status-warning: var(--ind-warning);   --warning: #876122;  --warning-bg: #FAF3E7;
+  --status-critical: var(--ind-critical); --danger:  #AF4439;  --danger-bg:  #FAEAE9;
+  --status-info:    var(--ind-info);      --info:    #526B84;  --info-bg:    #EDF0F4;
+  --neutral: #4F585B;  --neutral-bg: #EFEFEB;
+  --colour-success: var(--success);  --colour-warning: var(--warning);
+  --colour-danger:  var(--danger);   --colour-info:    var(--info);
+  --tone-neutral-text:  #4F585B;  --tone-neutral-bg:  #EFEFEB;
+  --tone-info-text:     #526B84;  --tone-info-bg:     #EDF0F4;
+  --tone-progress-text: #876122;  --tone-progress-bg: #FAF3E7;
+  --tone-done-text:     #237550;  --tone-done-bg:     #E5F0EB;
+  --tone-problem-text:  #AF4439;  --tone-problem-bg:  #FAEAE9;
+  --tone-inactive-text: #5A6568;  --tone-inactive-bg: #EFEFEB;
+  --colour-on-danger: #FFFFFF;   /* a danger button fills with --danger, not the mark colour */
+
+  /* ---- Radius (freshness revision, 9 Dec 2026): rounded, friendly, still engineered ---- */
+  --radius-sm: 6px;    /* checkboxes, small marks */
+  --radius-md: 10px;   /* buttons, inputs, menu items, toasts */
+  --radius-lg: 14px;   /* cards, tables, panels */
+  --radius-xl: 16px;   /* side panels, modals, the sign-in card */
+  --radius-pill: 999px; /* chips, filters, toggles, row actions */
+
+  /* ---- Shadows: a hairline and a low, tight shadow; depth from tone first ---- */
+  --shadow-1: 0 0 0 1px var(--hairline), 0 1px 2px rgb(37 45 50 / 0.06);
+  --shadow-2: 0 0 0 1px var(--hairline), 0 2px 4px rgb(37 45 50 / 0.06), 0 6px 16px rgb(37 45 50 / 0.08);
+  --shadow-3: 0 0 0 1px var(--hairline), 0 12px 32px rgb(37 45 50 / 0.16);
+  --shadow-card: var(--shadow-1);
+  --shadow-sm: var(--shadow-1);
+  --shadow-md: var(--shadow-2);
+
+  /* ---- Type (freshness revision, 9 Dec 2026): Figtree for UI text and headings, Space Grotesk
+     for the wordmark and big figures, the tabular monospace for codes. Nothing below 13 px. ---- */
+  --font-sans: 'Figtree', 'Inter', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+  --font-heading: var(--font-sans);
+  --text-body: 16px;  --text-form: 16px;  --lh-body: 1.5;  --text-ui: 15px;  --text-small: 13px;
+  --text-label: 14px;  --text-table: 15px;  --text-table-head: 12.5px;
+  --text-title: 28px;  --text-section: 18px;
+  --text-eyebrow: 13px;  --tracking-eyebrow: 0.06em;
+  --text-figure: 32px;   --tracking-figure: -0.02em;
+
+  /* ---- Components ---- */
+  --tab-height: 40px;  --tab-bar: 3px;   /* the one tab: a 3px teal bar under the current tab */
+  --row-h: 52px;  --control-h: 40px;  --control-h-form: 44px;  --target-min: 44px;
+  --button-outline: 1.5px;                 /* a secondary button's outline */
+  --filter-h: 36px;                        /* filter pills and segmented choices */
+  --filter-bg: #E8F2F1;  --filter-bg-hover: #D7E9E6;  --filter-text: #24504C;   /* teal-800, 7.91:1 */
+  --filter-current-bg: var(--ind-teal);  --filter-current-text: #FFFFFF;
+  --row-alt: #F8F8F6;  --row-hover: #EDF4F3;  /* a very light alternate row, a clear hover */
+  --panel-border: #E6E6E1;  --panel-pad: 24px;  --section-gap: 24px;
+  --highlight-bg: #EEF5F4;  --highlight-border: #B9D6D2;  --highlight-title: #24504C;  /* teal-50, -200, -800 */
+  --nav-item-h: 40px;  --nav-label-size: 15px;
+  --focus-ring-soft: color-mix(in srgb, var(--ind-teal) 40%, transparent);  /* 3 px, beside a 1 px solid edge */
+
+  /* ---- Patterns (standard 16, sections 9 to 17). Added 4 Dec 2026 for the pattern library. ---- */
+  --font-code: var(--font-mono);          /* codes: order, SKU, location, SSCC */
+  --row-h-list: 52px;  --row-h-dense: 40px;   /* a work-list row: comfortable and compact (freshness revision) */
+  --subtab-height: 32px;
+  --chip-h: 24px;                          /* time chips and flags (filter tokens are --filter-h) */
+  --measure-h: 6px;                        /* the inline measure's bar */
+  --rail-step: 8px;                        /* a stage rail's marker */
+  --panel-w: 480px;                        /* the side panel on a wide screen */
+  --palette-w: 640px;                      /* the command palette */
+  --bulkbar-h: 56px;
+  --toast-life: 8s;                        /* the Undo window; paused on hover and focus */
+  --z-bulkbar: 20;  --z-panel: 30;  --z-toast: 40;  --z-palette: 50;
+  /* Chart series, in this order (standard 16, section 12.4; Chris, 4 Dec 2026). Chart marks only:
+     never a button, link, focus or status. At most four named series; the rest are grouped as
+     "Other" in grey. Violet sits between teal and copper and blue comes last, the order that
+     passes the colour-blind check (blue next to violet fails it). scripts/contrast-check.js checks
+     each series against the status colours. */
+  --chart-1: #397C76;   /* teal: the brand's own value, so a chart matches the buttons */
+  --chart-2: #8A62B0;   /* violet */
+  --chart-3: #C2763A;   /* copper */
+  --chart-4: #4C72B5;   /* blue */
+  --chart-other: #AEB5B6;  /* "Other": every series after the fourth, grouped. Lighter than muted text,
+                              which sat too close to teal for colour-blind readers. */
+  --chart-target: var(--text);         /* a target line: charcoal, dotted */
+  --chart-previous: var(--text-muted); /* last period: grey, dashed */
+  --chart-grid: var(--hairline);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --interactive:          #6FAAA3;
+    --interactive-hover:    #86BAB4;
+    --interactive-pressed:  #9CC7C2;
+    --interactive-text:     #8BC0B9;
+    --interactive-weak:     color-mix(in srgb, #6FAAA3 18%, #1F2629);
+    --interactive-on-dark:  #7FB3AC;
+    --colour-on-interactive: #14191C;
+    --copper-text: #E0A577;
+
+    --colour-bg:         #171C1F;
+    --colour-card:       #1F2629;
+    --colour-surface:    #283034;
+    --colour-border:     #3A4448;
+    --colour-text:       #ECEDEA;
+    --colour-text-muted: #A9B2B4;
+    --colour-skeleton:   #2C3539;
+    --colour-link:       var(--interactive-text);
+    --colour-focus:      var(--interactive);
+
+    --surface-0: #171C1F;  --surface-1: #1F2629;  --surface-2: #283034;  --surface-3: #2F383C;
+    --surface-sunken: #12171A;
+    --text: #ECEDEA;  --text-muted: #A9B2B4;  --text-subtle: #A9B2B4;  --text-secondary-on-white: #A9B2B4;
+    --hairline: rgb(236 237 234 / 0.10);  --border-strong: #7D8789;
+    --focus-ring: var(--interactive);
+
+    --sidebar-bg:     #12171A;
+    --sidebar-text:   #ECEDEA;
+    --sidebar-muted:  #A9B2B4;
+    --sidebar-active: #252D32;
+    --nav-current-bg: #2F6762;  --nav-current-text: #FFFFFF;
+    --filter-bg: #203533;  --filter-bg-hover: #284441;  --filter-text: #A9D6D0;
+    --filter-current-bg: #7FB3AC;  --filter-current-text: #171C1F;
+    --row-alt: #232B2E;  --row-hover: #26393A;  --panel-border: #343E42;
+    --highlight-bg: #1D302F;  --highlight-border: #2F5A56;  --highlight-title: #A9D6D0;
+    --focus-ring-soft: color-mix(in srgb, #6FAAA3 45%, transparent);
+
+    --success: #7CCBA4;  --success-bg: #18332A;
+    --warning: #E8BC72;  --warning-bg: #3A2E17;
+    --danger:  #F0A097;  --danger-bg:  #3D211E;
+    --info:    #A7BED6;  --info-bg:    #1F2C3A;
+    --neutral: #C6CCCD;  --neutral-bg: #283034;
+    --tone-neutral-text:  #C6CCCD;  --tone-neutral-bg:  #283034;
+    --tone-info-text:     #A7BED6;  --tone-info-bg:     #1F2C3A;
+    --tone-progress-text: #E8BC72;  --tone-progress-bg: #3A2E17;
+    --tone-done-text:     #7CCBA4;  --tone-done-bg:     #18332A;
+    --tone-problem-text:  #F0A097;  --tone-problem-bg:  #3D211E;
+    --tone-inactive-text: #A9B2B4;  --tone-inactive-bg: #283034;
+    --colour-on-danger: #14191C;
+    /* tokens.css's dark block sets these on a more specific selector, so set them again here. */
+    --colour-success: var(--success);  --colour-warning: var(--warning);
+    --colour-danger:  var(--danger);   --colour-info:    var(--info);
+    --shadow-card: var(--shadow-1);
+
+    --chart-1: #3FB3A6;  --chart-2: #A982D6;  --chart-3: #D0864C;  --chart-4: #6F95DB;  --chart-other: #6B7476;
+
+    --shadow-1: 0 0 0 1px var(--hairline), inset 0 1px 0 rgb(255 255 255 / 0.03);
+    --shadow-2: 0 0 0 1px var(--hairline), inset 0 1px 0 rgb(255 255 255 / 0.05), 0 8px 20px rgb(0 0 0 / 0.30);
+    --shadow-3: 0 0 0 1px var(--hairline), 0 16px 40px rgb(0 0 0 / 0.45);
+  }
+}
