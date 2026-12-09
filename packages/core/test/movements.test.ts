@@ -152,7 +152,11 @@ describe('check-out and check-in in two taps (A10)', () => {
       checkOut(f.db, supervisor, { itemId: item.id, destination: to('me') }),
     ).rejects.toThrow(/reported missing/);
     const q = await newItem();
-    await f.admin.query(`UPDATE register.items SET status = 'quarantined' WHERE id = $1`, [q.id]);
+    await f.admin.query(
+      `INSERT INTO inspections.records (site_id, item_id, rule_type, title, result, inspected_on, inspector_name, defect_notes)
+        SELECT site_id, id, 'other', 'Inspection', 'failed', current_date, 'A Person', 'Cracked' FROM register.items WHERE id = $1`,
+      [q.id],
+    );
     await expect(
       checkOut(f.db, supervisor, { itemId: q.id, destination: to('me') }),
     ).rejects.toThrow(/quarantined and can't be checked out until a passed inspection is recorded/);

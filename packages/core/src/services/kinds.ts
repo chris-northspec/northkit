@@ -81,6 +81,19 @@ export const ruleInputSchema = z.object({
     .max(1200, 'Use 1,200 or fewer.'),
   intervalUnit: z.enum(['days', 'months'], { message: 'Choose days or months.' }),
   required: z.boolean().default(false),
+  /** For a pre-use rule: the lines of the quick check, one per line, up to 20 (IN-5). */
+  checklist: z
+    .string()
+    .max(4000, 'Use 4,000 characters or fewer.')
+    .transform((v) =>
+      v
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean),
+    )
+    .refine((lines) => lines.length <= 20, 'Use 20 lines or fewer.')
+    .refine((lines) => lines.every((l) => l.length <= 200), 'Keep each line to 200 characters.')
+    .prefault(''),
   note: z
     .string()
     .trim()
@@ -272,6 +285,7 @@ export async function addKindRule(
         interval_value: v.intervalValue,
         interval_unit: v.intervalUnit,
         required: v.required,
+        checklist: v.ruleType === 'pre_use' ? v.checklist : [],
         note: v.note,
         sort_order: last.n + 1,
       })
@@ -298,6 +312,7 @@ export async function updateKindRule(
         interval_value: v.intervalValue,
         interval_unit: v.intervalUnit,
         required: v.required,
+        checklist: v.ruleType === 'pre_use' ? v.checklist : [],
         note: v.note,
       })
       .where('id', '=', ruleId)
