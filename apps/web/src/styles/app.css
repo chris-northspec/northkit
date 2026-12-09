@@ -163,6 +163,7 @@ a:hover {
   color: var(--sidebar-text);
 }
 .sidebar .nav-list a {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -562,29 +563,6 @@ a:hover {
   }
 }
 
-/* ---------------------------------------------------------------- notices */
-
-.notice {
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--colour-border);
-  border-left-width: 6px;
-  background: var(--colour-card);
-}
-.notice-info {
-  border-left-color: var(--status-info);
-}
-.notice-warning {
-  border-left-color: var(--colour-warning);
-}
-.notice-critical {
-  border-left-color: var(--colour-danger);
-}
-.licence-banner {
-  margin: 0 0 var(--space-5);
-  box-shadow: var(--shadow-card);
-}
-
 /* ---------------------------------------------------------------- buttons and forms */
 
 .button {
@@ -834,197 +812,9 @@ a.tile:hover {
   color: var(--colour-text-muted);
 }
 
-.table-wrap {
-  box-shadow: var(--shadow-card);
-  overflow-x: auto;
-  background: var(--colour-card);
-  border: 1px solid var(--colour-border);
-  border-radius: var(--radius-lg);
-}
-table.table {
-  width: 100%;
-  border-collapse: collapse;
-}
-.table th,
-.table td {
-  text-align: left;
-  padding: var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--colour-border);
-  vertical-align: top;
-}
-.table th {
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-  color: var(--colour-text-muted);
-  background: var(--colour-surface);
-}
-.table tr:last-child td {
-  border-bottom: 0;
-}
-.table td a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--target-min);
-  min-width: var(--target-min);
-}
-.table td.num a {
-  justify-content: flex-end;
-}
 .num {
   text-align: right;
   font-variant-numeric: tabular-nums;
-}
-
-/* Phone: tables become stacked cards; each cell shows its column name. */
-@media (max-width: 40rem) {
-  .table-cards thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-  }
-  .table-cards tr {
-    display: block;
-    padding: var(--space-3) var(--space-4);
-    border-bottom: 1px solid var(--colour-border);
-  }
-  .table-cards td {
-    display: flex;
-    gap: var(--space-3);
-    padding: var(--space-1) 0;
-    border: 0;
-    overflow-wrap: anywhere;
-  }
-  .table-cards td.num {
-    text-align: left;
-  }
-  .table-cards td::before {
-    content: attr(data-label);
-    flex: 0 0 7rem;
-    color: var(--colour-text-muted);
-    font-size: var(--text-sm);
-  }
-}
-
-.details {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: var(--space-2) var(--space-5);
-  margin: 0 0 var(--space-4);
-}
-.details dt {
-  color: var(--colour-text-muted);
-}
-.details dd {
-  margin: 0;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-@media (max-width: 40rem) {
-  .details {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-  }
-  .details dd {
-    margin-bottom: var(--space-3);
-  }
-}
-
-/* Status badges: a word and a shape, never colour alone. */
-/* Status pills (house style): the word carries the meaning; the tint and the dot are a
-   second cue, never the only one. Each tone is one of NorthKit's status pairs. */
-.badge {
-  --status-text: var(--status-neutral-text);
-  --status-bg: var(--status-neutral-bg);
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: 0.125rem var(--space-3);
-  border: 1px solid transparent;
-  border-radius: var(--radius-pill);
-  background: var(--status-bg);
-  color: var(--status-text);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
-  line-height: var(--leading-tight);
-  white-space: nowrap;
-}
-.badge::before {
-  content: '';
-  flex: none;
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: currentColor;
-}
-.badge-info {
-  --status-text: var(--status-info-text);
-  --status-bg: var(--status-info-bg);
-}
-.badge-warning {
-  --status-text: var(--status-attention-text);
-  --status-bg: var(--status-attention-bg);
-}
-.badge-success {
-  --status-text: var(--status-good-text);
-  --status-bg: var(--status-good-bg);
-}
-.badge-danger {
-  --status-text: var(--status-problem-text);
-  --status-bg: var(--status-problem-bg);
-}
-/* Closed and cancelled: dashed and hollow-dotted, so finished work reads as set aside. */
-.badge-closed {
-  --status-text: var(--status-closed-text);
-  --status-bg: var(--status-closed-bg);
-  border-style: dashed;
-  border-color: currentColor;
-}
-.badge-closed::before {
-  background: transparent;
-  border: 1.5px solid currentColor;
-}
-
-/* Empty and error states: say why and what to do (studio standard 02). */
-.empty,
-.state-error {
-  text-align: center;
-  padding: var(--space-6) var(--space-4);
-  background: var(--colour-card);
-  border: 1px dashed var(--colour-border-strong);
-  border-radius: var(--radius-lg);
-}
-.state-error {
-  border-style: solid;
-  border-color: var(--colour-danger);
-}
-.empty .form-actions,
-.state-error .form-actions {
-  justify-content: center;
-}
-
-/* Loading: skeletons shaped like the content, no full-page spinner. */
-.skeleton {
-  display: block;
-  background: var(--colour-skeleton);
-  border-radius: var(--radius-sm);
-  height: 1.25rem;
-  margin-bottom: var(--space-3);
-  animation: pulse 1.6s ease-in-out infinite;
-}
-.skeleton-title {
-  height: 2rem;
-  width: 40%;
-}
-.skeleton-tile {
-  height: 6rem;
-  border-radius: var(--radius-lg);
-}
-@keyframes pulse {
-  50% {
-    opacity: 0.55;
-  }
 }
 
 /* Roles: the switch matrix (area x View, Create, Edit, Approve). */
@@ -1537,88 +1327,6 @@ pre.code-block {
   color: var(--colour-warning);
 }
 
-.health {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-5);
-  align-items: flex-start;
-}
-.health-text {
-  flex: 1 1 18rem;
-  min-width: 0;
-}
-.health-text h2 {
-  margin-top: 0;
-  margin-bottom: var(--space-2);
-}
-.health-band {
-  font-size: var(--text-lg);
-  margin-bottom: var(--space-2);
-}
-.ring {
-  flex: none;
-}
-.ring-large {
-  width: 9rem;
-  height: 9rem;
-}
-.ring-small {
-  width: 2.75rem;
-  height: 2.75rem;
-}
-.ring-track {
-  fill: none;
-  stroke: var(--colour-border);
-  stroke-width: 12;
-}
-.ring-value {
-  fill: none;
-  stroke-width: 12;
-  stroke-linecap: round;
-}
-.ring-number {
-  font-family: var(--font-display);
-  fill: var(--colour-text);
-  font-size: 2.4rem;
-  font-weight: var(--weight-semibold);
-  font-variant-numeric: tabular-nums;
-}
-.ring-small .ring-number {
-  font-size: 2.9rem;
-}
-.ring-of {
-  fill: var(--colour-text-muted);
-  font-size: 0.8rem;
-}
-.band {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-weight: var(--weight-semibold);
-}
-.band-success {
-  color: var(--colour-success);
-}
-.band-warning {
-  color: var(--colour-warning);
-}
-.band-danger {
-  color: var(--colour-danger);
-}
-.band-icon {
-  flex: none;
-}
-.band-icon .icon-stroke {
-  fill: none;
-  stroke: var(--colour-card);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.band-icon .icon-dot {
-  fill: var(--colour-card);
-}
-
 .how {
   margin-top: var(--space-2);
 }
@@ -1822,40 +1530,8 @@ pre.code-block {
   font-weight: var(--weight-semibold);
   font-variant-numeric: tabular-nums;
 }
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--target-min);
-  padding: 0 var(--space-3);
-  border: 1px solid var(--filter-bg);
-  border-radius: var(--radius-pill);
-  background: var(--filter-bg);
-  color: var(--filter-text);
-  text-decoration: none;
-  font-weight: var(--weight-medium);
-}
-.chip-x {
-  font-size: var(--text-lg);
-  line-height: 1;
-}
 
 @media (max-width: 40rem) {
-  .health {
-    gap: var(--space-3);
-  }
-  .ring-large {
-    width: 7.5rem;
-    height: 7.5rem;
-  }
   .card-figure {
     font-size: var(--text-2xl);
   }
@@ -2219,9 +1895,9 @@ a.mx-cell:focus-visible {
 }
 .link-copy {
   width: 100%;
-  font-family: ui-monospace, monospace;
-  font-size: 0.875rem;
-  min-height: var(--target-min, 44px);
+  font-family: var(--font-code);
+  font-size: var(--text-sm);
+  min-height: var(--target-min);
 }
 
 /* ---------------------------------------------------------------- reports (S7-1, S7-2) */
@@ -2376,16 +2052,6 @@ a.mx-cell:focus-visible {
   }
 }
 
-/* Selected rows and the current choice: the teal tint, with a teal bar as a second cue. */
-.table tr[aria-current='true'] td,
-.table tr[aria-selected='true'] td {
-  background: var(--interactive-weak);
-}
-.table tr[aria-current='true'] td:first-child,
-.table tr[aria-selected='true'] td:first-child {
-  box-shadow: inset 3px 0 0 var(--interactive);
-}
-
 /* Quick actions (X-2, S7-6): a disclosure in the top bar. */
 .quick-actions {
   position: relative;
@@ -2450,4 +2116,22 @@ a.mx-cell:focus-visible {
   background: var(--colour-surface);
   color: var(--colour-text);
   border-bottom: 1px solid var(--colour-border-strong);
+}
+
+/* A menu item whose page is loading (nav-link.tsx): a moving bar along its foot. */
+.nav-pending {
+  position: absolute;
+  left: var(--space-3);
+  right: var(--space-3);
+  bottom: var(--space-1);
+  height: 2px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--interactive-on-dark) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1s linear infinite;
 }
