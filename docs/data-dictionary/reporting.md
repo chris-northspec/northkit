@@ -4,6 +4,64 @@
 
 Documented read-only views for Power BI and Excel (DB-10).
 
+## `reporting.certificates`
+
+Certificates and reports kept against items, with their dates, for Power BI and Excel. _(view)_
+
+| Column | Type | Null | Default | References | Description |
+| --- | --- | --- | --- | --- | --- |
+| `certificate_id` | uuid | yes |  |  | Certificate id. |
+| `site_code` | text | yes |  |  | The item's depot. |
+| `asset_number` | text | yes |  |  | The item's asset number. |
+| `title` | text | yes |  |  | What it is. |
+| `issuer` | text | yes |  |  | Who issued it. |
+| `reference` | text | yes |  |  | The issuer's reference. |
+| `issued_on` | date | yes |  |  | The date on the certificate. |
+| `expires_on` | date | yes |  |  | When it runs out, if it does. |
+| `current` | boolean | yes |  |  | True unless a newer certificate replaced it. |
+
+## `reporting.inspection_schedules`
+
+When each item's next inspection of each kind falls due, for Power BI and Excel. _(view)_
+
+| Column | Type | Null | Default | References | Description |
+| --- | --- | --- | --- | --- | --- |
+| `schedule_id` | uuid | yes |  |  | Schedule id. |
+| `site_code` | text | yes |  |  | The item's depot. |
+| `asset_number` | text | yes |  |  | The item's asset number. |
+| `kind_name` | text | yes |  |  | The item's kind. |
+| `rule_type` | text | yes |  |  | loler, puwer, pat, calibration or other. |
+| `title` | text | yes |  |  | What the inspection is called. |
+| `interval_value` | integer | yes |  |  | How many days or months between occurrences. |
+| `interval_unit` | text | yes |  |  | days or months. |
+| `required` | boolean | yes |  |  | Whether the customer treats it as required. |
+| `due_on` | date | yes |  |  | The next due date. |
+| `basis` | text | yes |  |  | record, purchase or registered: what the due date is counted from. |
+| `last_inspected_on` | date | yes |  |  | The date of the last passed inspection, if any. |
+| `active` | boolean | yes |  |  | False once the rule is removed or the item retired. |
+
+## `reporting.inspections`
+
+Every inspection, examination, test and pre-use check recorded, with its result and who inspected, for Power BI and Excel. _(view)_
+
+| Column | Type | Null | Default | References | Description |
+| --- | --- | --- | --- | --- | --- |
+| `record_id` | uuid | yes |  |  | Record id (inspections.records.id). |
+| `site_code` | text | yes |  |  | The depot it was recorded at. |
+| `asset_number` | text | yes |  |  | The item's asset number. |
+| `rule_type` | text | yes |  |  | loler, puwer, pat, calibration, pre_use or other. |
+| `title` | text | yes |  |  | What the inspection is called. |
+| `result` | text | yes |  |  | passed or failed. |
+| `inspected_on` | date | yes |  |  | The date of the inspection. |
+| `inspector_user_id` | uuid | yes |  |  | [personal] The organisation's own inspector (a user id), if one. |
+| `inspector_name` | text | yes |  |  | [personal] The external competent person's name, if one. |
+| `inspector_company` | text | yes |  |  | The external competent person's company. |
+| `notes` | text | yes |  |  | What was found or done. |
+| `defect_notes` | text | yes |  |  | For a failed result: the defect. |
+| `corrects_record_id` | uuid | yes |  |  | The earlier record this one corrects, if any. |
+| `recorded_at` | timestamp with time zone | yes |  |  | When it was recorded (UTC). |
+| `recorded_by` | uuid | yes |  |  | [personal] Who recorded it (a user id). |
+
 ## `reporting.items`
 
 One row per item with its depot, kind, location and kit, for Power BI and Excel. _(view)_
@@ -76,6 +134,19 @@ Every check-out, check-in, move, missing report, found and transfer step, for Po
 | `occurred_at` | timestamp with time zone | yes |  |  | When it happened (UTC). |
 | `recorded_at` | timestamp with time zone | yes |  |  | When it reached the server (UTC). |
 | `recorded_by` | uuid | yes |  |  | [personal] Who recorded it (a user id). |
+
+## `reporting.quarantines`
+
+Each time an item was quarantined by a defect and when it was cleared, for Power BI and Excel. _(view)_
+
+| Column | Type | Null | Default | References | Description |
+| --- | --- | --- | --- | --- | --- |
+| `quarantine_id` | uuid | yes |  |  | Quarantine id. |
+| `site_code` | text | yes |  |  | The item's depot. |
+| `asset_number` | text | yes |  |  | The item's asset number. |
+| `opened_at` | timestamp with time zone | yes |  |  | When the defect was recorded (UTC). |
+| `defect_notes` | text | yes |  |  | The defect. |
+| `cleared_at` | timestamp with time zone | yes |  |  | When a passed inspection cleared it (UTC); null while it stands. |
 
 ## `reporting.sites`
 

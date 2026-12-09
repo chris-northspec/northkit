@@ -295,7 +295,13 @@ describe('only an available item can be checked out', () => {
     const id = await item();
     if (status === 'out') await moveA({ item: id, type: 'check_out', toUser: userA });
     else if (status === 'missing') await moveA({ item: id, type: 'missing' });
-    else await admin.query(`UPDATE register.items SET status = 'quarantined' WHERE id = $1`, [id]);
+    // Quarantine is entered only by a failed inspection record (Sprint 4).
+    else
+      await admin.query(
+        `INSERT INTO inspections.records (site_id, item_id, rule_type, title, result, inspected_on, inspector_name, defect_notes)
+           SELECT site_id, id, 'other', 'Inspection', 'failed', current_date, 'A Person', 'Cracked' FROM register.items WHERE id = $1`,
+        [id],
+      );
     await expect(moveA({ item: id, type: 'check_out', toUser: userB })).rejects.toMatchObject({
       constraint: 'movements_check_out_available',
       message: expect.stringContaining(why.replace('’', "'")),

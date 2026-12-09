@@ -177,6 +177,8 @@ export interface KindRulesTable extends StandardColumns {
   required: Defaulted<boolean>;
   note: Defaulted<string | null>;
   sort_order: Defaulted<number>;
+  /** For a pre_use rule: the lines of the quick check asked at check-out (Sprint 4). */
+  checklist: Defaulted<string[]>;
 }
 
 export interface AssetCountersTable {
@@ -345,6 +347,11 @@ export interface Database {
   'movements.transfers': TransfersTable;
   'movements.stocktakes': StocktakesTable;
   'movements.stocktake_lines': StocktakeLinesTable;
+  'inspections.schedules': SchedulesTable;
+  'inspections.records': InspectionRecordsTable;
+  'inspections.quarantines': QuarantinesTable;
+  'inspections.certificates': CertificatesTable;
+  'inspections.reminders': RemindersTable;
   'core.users': UsersTable;
   'core.organisations': OrganisationsTable;
   'core.sites': SitesTable;
@@ -376,4 +383,96 @@ export type StocktakeLine = Selectable<StocktakeLinesTable>;
 export type ItemImport = Selectable<ImportsTable>;
 export type Role = Selectable<RolesTable>;
 export type Licence = Selectable<LicencesTable>;
-export type AuditEvent = Selectable<AuditEventsTable>;
+export type AuditEvent = Selectable<AuditEventsTable>; // ---------------------------------------------------------------- inspections (Sprint 4)
+export const SCHEDULE_RULE_TYPES = ['loler', 'puwer', 'pat', 'calibration', 'other'] as const;
+export type ScheduleRuleType = (typeof SCHEDULE_RULE_TYPES)[number];
+export const INSPECTION_RESULTS = ['passed', 'failed'] as const;
+export type InspectionResult = (typeof INSPECTION_RESULTS)[number];
+export type ScheduleBasis = 'record' | 'purchase' | 'registered';
+export type CertificateContentType = 'application/pdf' | 'image/jpeg' | 'image/png' | 'image/webp';
+export type ReminderSubject = 'inspection' | 'certificate' | 'overdue_return';
+
+export interface SchedulesTable extends StandardColumns {
+  site_id: string;
+  item_id: string;
+  rule_id: Defaulted<string | null>;
+  rule_type: ScheduleRuleType;
+  title: string;
+  interval_value: number;
+  interval_unit: 'days' | 'months';
+  required: Defaulted<boolean>;
+  due_on: ColumnType<string, string, string>;
+  basis: Defaulted<ScheduleBasis>;
+  last_record_id: Defaulted<string | null>;
+  last_inspected_on: Defaulted<string | null>;
+  active: Defaulted<boolean>;
+}
+
+/** One line of a pre-use check and its answer. */
+export interface ChecklistAnswer {
+  line: string;
+  ok: boolean;
+}
+
+export interface InspectionRecordsTable {
+  id: Defaulted<string>;
+  site_id: string;
+  item_id: string;
+  schedule_id: Defaulted<string | null>;
+  rule_type: RuleType;
+  title: string;
+  result: InspectionResult;
+  inspected_on: ColumnType<string, string, string>;
+  inspector_user_id: Defaulted<string | null>;
+  inspector_name: Defaulted<string | null>;
+  inspector_company: Defaulted<string | null>;
+  notes: Defaulted<string | null>;
+  defect_notes: Defaulted<string | null>;
+  checklist: ColumnType<ChecklistAnswer[] | null, string | null | undefined, never>;
+  movement_id: Defaulted<string | null>;
+  corrects_record_id: Defaulted<string | null>;
+  /** Filled in by the trigger. */
+  item_status_before: Defaulted<ItemStatus>;
+  created_at: TriggerSet<Date>;
+  created_by: TriggerSet<string | null>;
+  updated_at: TriggerSet<Date>;
+  updated_by: TriggerSet<string | null>;
+  row_version: TriggerSet<number>;
+}
+
+export interface QuarantinesTable extends StandardColumns {
+  site_id: string;
+  item_id: string;
+  opened_by_record_id: string;
+  opened_at: Defaulted<Date>;
+  defect_notes: string;
+  cleared_by_record_id: Defaulted<string | null>;
+  cleared_at: Defaulted<Date | null>;
+}
+
+export interface CertificatesTable extends StandardColumns {
+  site_id: string;
+  item_id: string;
+  record_id: Defaulted<string | null>;
+  title: string;
+  issuer: Defaulted<string | null>;
+  reference: Defaulted<string | null>;
+  issued_on: ColumnType<string, string, string>;
+  expires_on: ColumnType<string | null, string | null | undefined, string | null>;
+  content_type: CertificateContentType;
+  byte_size: number;
+  sha256: string;
+  storage_key: string;
+  replaced_by_id: Defaulted<string | null>;
+}
+
+export interface RemindersTable extends StandardColumns {
+  site_id: string;
+  subject: ReminderSubject;
+  subject_id: string;
+  due_on: ColumnType<string, string, string>;
+  days_before: number;
+  channel: 'email';
+  to_user_id: string;
+  sent_at: Defaulted<Date>;
+}

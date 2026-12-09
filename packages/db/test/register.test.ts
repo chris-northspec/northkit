@@ -130,9 +130,26 @@ describe('items', () => {
     const id = await item();
     const set = (status: string, extra = '') =>
       admin.query(`UPDATE register.items SET status = $2 ${extra} WHERE id = $1`, [id, status]);
-    await set('quarantined');
+    // Quarantine is entered by a failed inspection record and left by a passed one (Sprint 4):
+    // setting the status by hand is refused both ways.
+    await expect(set('quarantined')).rejects.toMatchObject({
+      constraint: 'items_quarantine_by_record',
+    });
+    const record = (result: string, defect: string | null) =>
+      admin.query(
+        `INSERT INTO inspections.records (site_id, item_id, rule_type, title, result, inspected_on, inspector_name, defect_notes)
+         SELECT site_id, id, 'other', 'Inspection', $2, current_date, 'A Person', $3 FROM register.items WHERE id = $1`,
+        [id, result, defect],
+      );
+    await record('failed', 'Cracked rung');
     await expect(set('out')).rejects.toMatchObject({ constraint: 'items_status_transition' });
-    await set('available');
+    await expect(set('available')).rejects.toMatchObject({
+      constraint: 'items_quarantine_by_record',
+    });
+    await record('passed', null);
+    expect(
+      (await admin.query('SELECT status FROM register.items WHERE id = $1', [id])).rows[0]!.status,
+    ).toBe('available');
     await set('retired', `, retired_at = now(), retired_reason = 'Scrapped'`);
     await expect(
       set('available', `, retired_at = NULL, retired_reason = NULL`),

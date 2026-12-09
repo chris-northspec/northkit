@@ -7,6 +7,7 @@ export const DOCUMENTED_SCHEMAS = [
   'core',
   'register',
   'movements',
+  'inspections',
   'audit',
   'reporting',
 ] as const;
