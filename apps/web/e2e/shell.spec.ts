@@ -30,26 +30,31 @@ test('depot pages are accessible: details, locations', async ({ page }) => {
   await expectNoSideways(page);
 });
 
-// The overview, in the house style: four stat cards, then the depots table beside a Needs
-// action panel. Other tests add depots, so the figures are only checked to be there; depot C (empty
-// in global-setup) must be listed as needing action.
-test('the overview shows the stat cards, the depots table and what needs action', async ({
+// The overview (standard 16, 10.5): one focal point, Needs action now, then each area's other
+// figures as rows, then the depots table. Other tests add depots and kit, so the figures are
+// only checked to be there; depot C (empty in global-setup) must be named as needing attention.
+test('the overview shows what needs action now, the figures and the depots table', async ({
   page,
 }) => {
   await page.goto('/');
-  // Four stat cards (S3-1): each is one link to the list behind its figure.
-  const cards = page.locator('.stats');
-  await expect(cards.getByRole('link', { name: /^Items out\s*\d+/ })).toBeVisible();
-  await expect(cards.getByRole('link', { name: /^Overdue returns\s*\d+/ })).toBeVisible();
-  await expect(cards.getByRole('link', { name: /^Missing\s*\d+/ })).toBeVisible();
-  await expect(cards.getByRole('link', { name: /^In transit\s*\d+/ })).toBeVisible();
-  await expect(cards.locator('.card-hero')).toHaveCount(1);
+  const now = page.getByRole('region', { name: 'Needs action now' });
+  await expect(now).toBeVisible();
+  // The one copper spine on the screen is the focal point's.
+  await expect(page.locator('main .card-hero')).toHaveCount(1);
+  await expect(now.getByRole('heading', { name: 'Needs attention' })).toBeVisible();
+  await expect(
+    now.getByRole('link', { name: /^Depots with no locations yet\s*\d+/ }),
+  ).toBeVisible();
+  await expect(now.getByRole('link', { name: /E2E-C Cedarfield depot/ })).toBeVisible();
+  await expect(now).toContainText('It has no stores, vans or yards yet');
+  // Every other figure is a row, one link each, in its area.
+  const areas = page.getByRole('region', { name: 'Everything else' });
+  await expect(areas.getByRole('link', { name: /^Items on the register\s*\d+/ })).toBeVisible();
+  await expect(areas.getByRole('link', { name: /^Items out\s*\d+/ })).toBeVisible();
+  await expect(areas.getByRole('link', { name: /^In transit between depots\s*\d+/ })).toBeVisible();
+  // A figure that needs action isn't shown twice.
+  await expect(areas.getByRole('link', { name: /^Depots with no locations yet/ })).toHaveCount(0);
   await expect(page.locator('.table-wrap')).toContainText('E2E-C');
-  const needs = page
-    .getByRole('region', { name: 'Needs action' })
-    .or(page.locator('section.needs-action'));
-  await expect(needs).toContainText('Set up E2E-C · Cedarfield depot');
-  await expect(needs).toContainText('It has no stores, vans or yards yet');
   await expectAccessible(page);
 });
 
