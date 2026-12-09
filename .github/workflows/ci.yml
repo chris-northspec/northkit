@@ -67,6 +67,8 @@ jobs:
 
       - name: No source file is git-ignored
         run: pnpm check:ignored-source
+      - name: Every colour and font size comes from the tokens
+        run: pnpm check:tokens
 
       - name: Lint
         run: pnpm lint
