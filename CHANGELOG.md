@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Industrial D: everywhere else (standard 16; branch `industrial-d/everywhere`, on top of C)
+- **Labels:** the QR label PDFs follow the documents surface (standard 16, section 16): charcoal text on white, the asset number in Courier-Bold (code type, a standard PDF font, nothing embedded), the organisation name in the secondary grey, the QR black (K47). A test checks the fonts and that no font file is embedded.
+- **Docs:** the README's status paragraph says what Sprint 3 built and names the Industrial look; the labels line says how they print. `docs/02-spec.md`: A34 (the quality bar in CI) and A33 reworded for white on teal. `docs/screens/README.md` names the current sets; earlier sets stay as the record of their sprint (K48).
+- **Outside the repo** (listed in the PR for Chris): BrandCentre `northkit/` (the screens folder and its README colour table: Hi-Vis Yellow identity only, muted teal interactive, copper for time), the adoption plan's Today section in `northspec-standards`, and what the website page will need when K3 buys the domain.
+- **Not in this PR:** the `/settings/appearance/preview` page the freshness revision asks for (every part in the live tokens) is a follow-up; the screens were judged on the before-and-after sets instead.
+
 ### Industrial C: the screens and the quality bar (standard 16; branch `industrial-c/screens`, on top of B)
 - **Overview:** one focal point, **Needs action now**, with the screen's one copper spine: what needs action (overdue returns, missing kit) and attention (late transfers, locations due a count, depots with no locations, locked accounts), each figure a link with the oldest records named under it in code type, or All clear. Every other figure is a row in its area (Kit, Transfers, Stocktake, Depots); the depots table stays as the site chooser. The stat cards, sparkline, KPI band and delta chip are deleted with their rules (K45).
 - **Item record:** the record header from PR B (the asset number as the title, kind · depot, one primary action, the custody stage rail, the status pill and due-back time chip as flags, four facts); the "Where it is now" card keeps the found, receive and send forms, and every panel form's button is outlined, so the screen has one primary (K43). The same header on kinds and depots.

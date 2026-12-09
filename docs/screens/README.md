@@ -1,5 +1,7 @@
 # Screens
 
+**The current look** is standard 16 Industrial: the product shots are `industrial/pr-c/after/` (45, the demo company) and `quality-bar/pr-c/` (one screen of each type at four widths). The earlier sets below are the record of their own sprint, kept as taken and not retaken (K48): each shows what the product looked like when that sprint's PR was reviewed.
+
 ## `house-style-check/` (Sprint 2, S2-8)
 
 NorthKit's screens beside NorthSlot's, at **1280** wide and **390 × 844**, in **light and dark**, as the NorthSpec visual standard (section 6) asks. All from made-up data: the demo company (`pnpm db:seed-demo`), plus an empty database for the empty-register screen.

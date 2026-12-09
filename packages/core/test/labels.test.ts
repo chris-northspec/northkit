@@ -182,6 +182,13 @@ describe('label PDFs', () => {
     });
   }
 
+  it('is set in the standard PDF fonts, the asset number in the monospace, with nothing embedded (standard 16, section 16)', async () => {
+    const pdf = (await renderLabels(ITEMS.slice(0, 1), { layout: 'a4-21' })).toString('latin1');
+    expect(pdf).toContain('/BaseFont /Courier-Bold');
+    expect(pdf).toContain('/BaseFont /Helvetica');
+    expect(pdf).not.toContain('/FontFile');
+  });
+
   it('refuses an unknown layout', async () => {
     await expect(renderLabels(ITEMS, { layout: 'a3' as never })).rejects.toThrow(RangeError);
   });
