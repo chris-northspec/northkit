@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { can, intervalText, KIND_RULES_NOTICE, listKinds } from '@northkit/core';
 import { InUsePill, StatusPill } from '@/components/badges';
 import { EmptyState, orDash } from '@/components/states';
+import { SummaryStrip } from '@/components/summary-strip';
 import { DensityToggle } from '@/components/ui/density-toggle';
 import { KindChip } from '@/components/ui/kind-icon';
 import { n } from '@/lib/format';
@@ -31,16 +32,13 @@ export default async function KindsPage() {
           </div>
         ) : null}
       </div>
-      <ul className="summary-strip" aria-label="Summary">
-        <li>
-          <span className="eyebrow">Kinds</span>
-          <span className="figure">{n(kinds.length)}</span>
-        </li>
-        <li>
-          <span className="eyebrow">Items of these kinds</span>
-          <span className="figure">{n(total)}</span>
-        </li>
-      </ul>
+      <SummaryStrip
+        label="Summary"
+        figures={[
+          { label: 'Kinds', figure: n(kinds.length) },
+          { label: 'Items of these kinds', figure: n(total) },
+        ]}
+      />
       <p className="muted">{KIND_RULES_NOTICE}</p>
       {kinds.length === 0 ? (
         <EmptyState

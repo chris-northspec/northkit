@@ -40,3 +40,54 @@ export function stagesAt(
     note: j === i ? note : undefined,
   }));
 }
+
+const CUSTODY = {
+  store: { key: 'store', label: 'In store' },
+  out: { key: 'out', label: 'Out' },
+  due: { key: 'due', label: 'Due back' },
+  back: { key: 'back', label: 'Returned' },
+  missing: { key: 'missing', label: 'Missing' },
+  found: { key: 'found', label: 'Found' },
+  transit: { key: 'transit', label: 'In transit' },
+  received: { key: 'received', label: 'Received' },
+  retired: { key: 'retired', label: 'Retired' },
+} as const;
+
+/**
+ * An item's custody rail (the adoption file: In store, Out, Overdue, Missing, Found). The
+ * stages shown depend on where the item is, so the rail never carries a stage that can't
+ * happen from here: a loan runs In store, Out, Due back, Returned; missing kit runs to Found;
+ * a transfer to Received. The words are the status pill's, so the two never disagree.
+ */
+export function custodyStages(
+  status: 'available' | 'out' | 'in_transit' | 'quarantined' | 'missing' | 'retired',
+  { overdue = false, holder }: { overdue?: boolean; holder?: string | null } = {},
+): Stage[] {
+  switch (status) {
+    case 'out':
+      return overdue
+        ? stagesAt([CUSTODY.store, CUSTODY.out, CUSTODY.due, CUSTODY.back], 'due', {
+            problem: true,
+            note: 'overdue',
+          })
+        : stagesAt([CUSTODY.store, CUSTODY.out, CUSTODY.due, CUSTODY.back], 'out', {
+            note: holder ? `with ${holder}` : undefined,
+          });
+    case 'missing':
+      return stagesAt([CUSTODY.store, CUSTODY.out, CUSTODY.missing, CUSTODY.found], 'missing', {
+        problem: true,
+        note: 'reported',
+      });
+    case 'in_transit':
+      return stagesAt([CUSTODY.store, CUSTODY.transit, CUSTODY.received], 'transit');
+    case 'quarantined':
+      return stagesAt([CUSTODY.store, CUSTODY.out, CUSTODY.back], 'store', {
+        problem: true,
+        note: 'quarantined',
+      });
+    case 'retired':
+      return stagesAt([CUSTODY.store, CUSTODY.retired], 'retired', { finished: true });
+    default:
+      return stagesAt([CUSTODY.store, CUSTODY.out, CUSTODY.due, CUSTODY.back], 'store');
+  }
+}

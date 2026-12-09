@@ -101,6 +101,7 @@ export default async function UserPage({
                   action={setAccessAction.bind(null, user.id)}
                   submitLabel="Save access"
                   className="stack"
+                  submitClassName="button"
                 >
                   <AccessFields
                     roles={roles.map((r) => ({

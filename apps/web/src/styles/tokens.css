@@ -126,6 +126,10 @@
   --content-max: 90rem;
   --topbar-height: 3.75rem;
 
+  /* ---- The scanner's High contrast choice (standard 16, 16): ink on paper, kept on the device ---- */
+  --hc-ink: var(--ind-charcoal);
+  --hc-paper: var(--ind-white);
+
   /* ---- Motion: all of it stops under prefers-reduced-motion (app.css) ---- */
   --duration-fast: 120ms;
   --duration-base: 180ms;

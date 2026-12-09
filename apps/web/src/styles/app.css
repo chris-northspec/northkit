@@ -1348,15 +1348,6 @@ pre.code-block {
   font-size: var(--text-base);
 }
 
-.dash-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
-  gap: var(--space-4);
-  margin: 0 0 var(--space-5);
-}
-.dash-cards > li {
-  display: flex;
-}
 .card {
   box-shadow: var(--shadow-card);
   display: flex;
@@ -1382,77 +1373,6 @@ pre.code-block {
   font-size: var(--text-base);
   font-weight: var(--weight-semibold);
   color: var(--colour-text-muted);
-}
-.card-figure,
-.stat-figure {
-  font-family: var(--font-display);
-  font-size: var(--text-3xl);
-  font-weight: var(--weight-semibold);
-  line-height: var(--leading-tight);
-  font-variant-numeric: tabular-nums;
-}
-/* The Compliance card names what needs attention first, overdue safety requirements first (D44). */
-.card-attention {
-  margin-top: var(--space-3);
-  padding-top: var(--space-2);
-  border-top: 1px solid var(--colour-border);
-}
-
-.card-stats {
-  display: grid;
-  gap: var(--space-2);
-}
-.stat-link {
-  display: grid;
-  grid-template-columns: 4.5rem minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: var(--target-min);
-  padding: var(--space-1) var(--space-2);
-  margin: 0 calc(-1 * var(--space-2));
-  border-radius: var(--radius-md);
-  color: var(--colour-text);
-  text-decoration: none;
-}
-.stat-link:hover {
-  background: var(--colour-surface);
-  color: var(--colour-text);
-}
-.stat-link .stat-figure {
-  grid-row: 1;
-  grid-column: 1;
-  font-size: var(--text-2xl);
-}
-.stat-link .stat-label {
-  grid-row: 1;
-  grid-column: 2;
-}
-.stat-label {
-  text-decoration: underline;
-  text-decoration-color: var(--colour-border-strong);
-  text-underline-offset: 0.2em;
-}
-.stat-flag {
-  display: inline-grid;
-  place-items: center;
-  width: 1.25rem;
-  height: 1.25rem;
-  border-radius: 50%;
-  color: var(--colour-card);
-  font-weight: var(--weight-semibold);
-  font-size: var(--text-sm);
-}
-.stat-danger .stat-figure {
-  color: var(--colour-danger);
-}
-.stat-danger .stat-flag {
-  background: var(--colour-danger);
-}
-.stat-warning .stat-figure {
-  color: var(--colour-warning);
-}
-.stat-warning .stat-flag {
-  background: var(--colour-warning);
 }
 
 .priority-bar svg {
@@ -1529,15 +1449,6 @@ pre.code-block {
   margin: 0;
   font-weight: var(--weight-semibold);
   font-variant-numeric: tabular-nums;
-}
-
-@media (max-width: 40rem) {
-  .card-figure {
-    font-size: var(--text-2xl);
-  }
-  .dash-cards {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 /* ---------------------------------------------------------------- Sprint 4: assets, PPM, calendar */
@@ -2021,37 +1932,6 @@ a.mx-cell:focus-visible {
     inset 0 3px 0 var(--colour-warning);
 }
 
-/* A wide column beside a narrower panel; stacked on smaller screens. */
-.split {
-  display: grid;
-  gap: var(--space-5);
-  align-items: start;
-}
-.split-main {
-  min-width: 0;
-}
-.split-main > .dash-cards {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
-}
-.needs-action {
-  min-width: 0;
-}
-.needs-action > h2 {
-  margin-top: 0;
-}
-.needs-action-list {
-  display: grid;
-  gap: var(--space-4);
-}
-.needs-action-list > li {
-  display: flex;
-}
-@media (min-width: 80rem) {
-  .split {
-    grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
-  }
-}
-
 /* Quick actions (X-2, S7-6): a disclosure in the top bar. */
 .quick-actions {
   position: relative;
@@ -2134,4 +2014,25 @@ a.mx-cell:focus-visible {
   );
   background-size: 200% 100%;
   animation: shimmer 1s linear infinite;
+}
+
+/* ---------------------------------------------------------------- the scanner surface (standard 16, 16) */
+/* A scanner screen has no sidebar: the shell drops it while one is open (MoveShell marks its
+   root data-surface="scanner"), and the top bar carries the identity as it does on a phone. */
+@media (min-width: 64rem) {
+  .shell:has([data-surface='scanner']) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'demo'
+      'top'
+      'main'
+      'foot';
+    background: var(--surface-0);
+  }
+  .shell:has([data-surface='scanner']) .sidebar {
+    display: none;
+  }
+  .shell:has([data-surface='scanner']) .topbar-brand {
+    display: block;
+  }
 }

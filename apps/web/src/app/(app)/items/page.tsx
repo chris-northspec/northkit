@@ -13,6 +13,7 @@ import {
 import { FilterTokens } from '@/components/filter-tokens';
 import { RowMenu } from '@/components/row-menu';
 import { SidePanel } from '@/components/side-panel';
+import { SummaryStrip } from '@/components/summary-strip';
 import { ItemStatusPill } from '@/components/badges';
 import { EmptyState, orDash } from '@/components/states';
 import { CardHead, Person } from '@/components/ui/primitives';
@@ -80,32 +81,26 @@ export default async function ItemsPage({
         </div>
       </div>
 
-      <ul className="summary-strip" aria-label="Summary of the items in this list">
-        <li>
-          <span className="eyebrow">In this list</span>
-          <span className="figure">
-            {n(counts.total)}{' '}
-            <span className="figure-unit">{counts.total === 1 ? 'item' : 'items'}</span>
-          </span>
-        </li>
-        <li>
-          <span className="eyebrow">Available</span>
-          <span className="figure">{n(counts.byStatus.available)}</span>
-        </li>
-        <li>
-          <span className="eyebrow">Out</span>
-          <span className="figure">
-            {n(counts.byStatus.out)}
-            {counts.overdue > 0 ? (
-              <span className="figure-unit"> · {n(counts.overdue)} overdue</span>
-            ) : null}
-          </span>
-        </li>
-        <li>
-          <span className="eyebrow">Missing or in transit</span>
-          <span className="figure">{n(counts.byStatus.missing + counts.byStatus.in_transit)}</span>
-        </li>
-      </ul>
+      <SummaryStrip
+        label="Summary of the items in this list"
+        figures={[
+          {
+            label: 'In this list',
+            figure: n(counts.total),
+            note: counts.total === 1 ? 'item' : 'items',
+          },
+          { label: 'Available', figure: n(counts.byStatus.available) },
+          {
+            label: 'Out',
+            figure: n(counts.byStatus.out),
+            attention: counts.overdue > 0 ? `${n(counts.overdue)} overdue` : undefined,
+          },
+          {
+            label: 'Missing or in transit',
+            figure: n(counts.byStatus.missing + counts.byStatus.in_transit),
+          },
+        ]}
+      />
 
       <div className="card">
         <form method="get" action="/items" role="search" className="filter-bar">

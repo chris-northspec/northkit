@@ -127,7 +127,7 @@ test.describe('as an operative', () => {
     // A missing item can't go out: the screen says so in words, with an alert.
     await pick(page, gone!.asset);
     await expect(
-      page.getByRole('alert').filter({ hasText: `${gone!.asset}: It is reported missing` }),
+      page.locator('.scan-error').filter({ hasText: `${gone!.asset}: It is reported missing` }),
     ).toBeVisible();
     await expect(page.getByRole('list', { name: 'Items to check out' })).not.toContainText(
       gone!.asset,
@@ -206,16 +206,18 @@ test.describe('as an operative', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Reported missing' })).toBeVisible();
     expect((await itemRow(item!.id)).status).toBe('missing');
 
-    // A supervisor sees it on the needs-action panel, says who reported it, and records it found.
+    // A supervisor sees it under Needs action now, named with who reported it, and records it found.
     const context = await browser.newContext({
       ...noLogin,
       viewport: page.viewportSize() ?? undefined,
     });
     const sup = await context.newPage();
     await signInAs(sup, E2E.supervisor);
-    await expect(sup.getByRole('link', { name: new RegExp(`Find ${item!.asset}`) })).toContainText(
-      'Operative A',
-    );
+    await expect(
+      sup
+        .getByRole('region', { name: 'Needs action now' })
+        .getByRole('link', { name: new RegExp(item!.asset) }),
+    ).toContainText('by Operative A');
     await sup.goto(`/items/${item!.id}`);
     await sup.getByLabel('Where it was found').selectOption({ label: 'Van 1 (A-VAN1)' });
     await sup.getByRole('button', { name: 'Record it as found' }).click();
@@ -381,13 +383,13 @@ test('a stocktake of a location: found, not found and not expected, and only the
   expect(await itemRow(here!.id)).toMatchObject({ location: `CNT-${tag}` });
   // The location remembers when it was counted.
   await sup.goto('/stocktake');
-  await expect(sup.locator('tr', { hasText: store.name })).not.toContainText('Never');
+  await expect(
+    sup.getByRole('region', { name: 'Locations' }).locator('tr', { hasText: store.name }),
+  ).not.toContainText('Never');
   await context.close();
 });
 
-test('the Overview shows real movement figures and a sparkline from the history', async ({
-  page,
-}, info) => {
+test('the Overview shows real movement figures in the metric list', async ({ page }, info) => {
   const tag = `${projectKey(info).slice(0, 2).toUpperCase()}${runTag()}`;
   const [item] = await makeItems(1, tag);
   await withDb(async (pool) => {
@@ -400,13 +402,10 @@ test('the Overview shows real movement figures and a sparkline from the history'
     );
   });
   await page.goto('/');
-  const out = page.locator('.stats').getByRole('link', { name: /^Items out/ });
+  const out = page
+    .getByRole('region', { name: 'Everything else' })
+    .getByRole('link', { name: /^Items out/ });
   await expect(out).toBeVisible();
-  await expect(out.locator('svg.sparkline')).toHaveAttribute('role', 'img');
-  await expect(out.locator('svg.sparkline')).toHaveAttribute(
-    'aria-label',
-    /Items out at the end of each of the last 14 days/,
-  );
-  await expect(out.locator('.figure')).not.toHaveText('0');
+  await expect(out.locator('.metric-figure')).not.toHaveText('0');
   await expectAccessible(page);
 });

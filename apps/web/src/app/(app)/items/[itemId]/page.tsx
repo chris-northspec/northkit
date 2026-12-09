@@ -31,9 +31,13 @@ import {
   RULE_TYPE_LABELS,
 } from '@northkit/core';
 import { ActionForm, SelectField } from '@/components/form/action-form';
-import { ItemStatusPill } from '@/components/badges';
+import { ItemStatusPill, StatusPill } from '@/components/badges';
+import { RecordHeader } from '@/components/record-header';
+import { StageRail } from '@/components/stage-rail';
+import { TimeChip } from '@/components/time-chip';
+import { custodyStages } from '@/lib/record-stages';
 import { orDash } from '@/components/states';
-import { CardHead, Delta, Person } from '@/components/ui/primitives';
+import { CardHead, Person } from '@/components/ui/primitives';
 import { ukDay, ukMoment } from '@/lib/format';
 import { markFoundAction } from '../actions';
 import { receiveTransferAction, sendTransferAction } from '../../transfers/actions';
@@ -104,6 +108,8 @@ export default async function ItemPage({ params }: { params: Promise<{ itemId: s
   ]);
   const places = (choices?.places ?? []).filter((x) => x.siteId === item.site_id);
   const now = new Date();
+  const overdue = item.status === 'out' && Boolean(item.overdue_at && item.overdue_at <= now);
+  const movePrimary = canMove && (item.status === 'available' || item.status === 'out');
   const cost = item.cost_pence !== null ? `£${penceToPounds(Number(item.cost_pence))}` : null;
 
   return (
@@ -111,32 +117,81 @@ export default async function ItemPage({ params }: { params: Promise<{ itemId: s
       <p className="breadcrumbs">
         <Link href="/items">Items</Link>
       </p>
-      <div className="page-head">
-        <div className="page-head-text">
-          <p className="page-head-meta">
+      <RecordHeader
+        context={
+          <>
             {detail.kindName} · {detail.siteCode}
-          </p>
-          <h1>{item.asset_number}</h1>
-          <p>
-            <ItemStatusPill status={item.status} />
-            {item.ownership === 'hired_in' ? (
-              <span className="muted"> · hired in from {item.hire_company}</span>
+            {item.ownership === 'hired_in' ? ` · hired in from ${item.hire_company}` : ''}
+          </>
+        }
+        title={item.asset_number}
+        actions={
+          <>
+            {canMove && item.status === 'available' ? (
+              <Link className="button button-primary" href={`/move/out?item=${item.id}`}>
+                <LogOut size={16} className="icon" aria-hidden="true" />
+                Check out
+              </Link>
             ) : null}
-          </p>
-        </div>
-        <div className="row">
-          <a className="button" href={`/items/labels?ids=${item.id}&layout=single`}>
-            Print label
-          </a>
-          {edit ? (
-            <Link className="button button-primary" href={`/items/${item.id}/edit`}>
-              Edit
-            </Link>
-          ) : null}
-        </div>
-      </div>
+            {canMove && item.status === 'out' ? (
+              <Link className="button button-primary" href={`/move/in?item=${item.id}`}>
+                <LogIn size={16} className="icon" aria-hidden="true" />
+                Check in
+              </Link>
+            ) : null}
+            {edit ? (
+              <Link
+                className={`button${movePrimary ? '' : ' button-primary'}`}
+                href={`/items/${item.id}/edit`}
+              >
+                Edit
+              </Link>
+            ) : null}
+            {canMove && (item.status === 'available' || item.status === 'out') ? (
+              <Link className="button" href={`/move/missing?item=${item.id}`}>
+                <PackageSearch size={16} className="icon" aria-hidden="true" />
+                Report missing
+              </Link>
+            ) : null}
+            <a className="button" href={`/items/labels?ids=${item.id}&layout=single`}>
+              Print label
+            </a>
+          </>
+        }
+        rail={
+          <StageRail
+            label="Custody"
+            stages={custodyStages(item.status, { overdue, holder: detail.holderName })}
+          />
+        }
+        flags={
+          <>
+            <ItemStatusPill status={item.status} />
+            {item.status === 'out' ? <TimeChip dueOn={item.due_back_on} now={now} /> : null}
+            {item.ownership === 'hired_in' ? <StatusPill label="Hired in" /> : null}
+          </>
+        }
+        facts={[
+          {
+            label: 'Where it is now',
+            value: detail.holderName
+              ? detail.holderName
+              : detail.locationCode
+                ? `${detail.locationCode} · ${detail.locationName}`
+                : 'Not placed yet',
+          },
+          item.status === 'out'
+            ? { label: 'Due back', value: item.due_back_on ? ukDay(item.due_back_on) : 'No date' }
+            : { label: 'Home depot', value: `${detail.siteCode} · ${detail.siteName}` },
+          {
+            label: 'Serial number',
+            value: item.serial_number ? <span className="code">{item.serial_number}</span> : '—',
+          },
+          { label: 'Kind', value: <Link href={`/kinds/${item.kind_id}`}>{detail.kindName}</Link> },
+        ]}
+      />
 
-      <section className="card card-hero" aria-labelledby="where-heading">
+      <section className="card" aria-labelledby="where-heading">
         <CardHead
           icon={MapPin}
           eyebrow="Where it is now"
@@ -166,7 +221,7 @@ export default async function ItemPage({ params }: { params: Promise<{ itemId: s
           {item.status === 'out' && item.due_back_on ? (
             <p>
               Due back <strong>{ukDay(item.due_back_on)}</strong>{' '}
-              {item.overdue_at && item.overdue_at <= now ? <Delta tone="bad">Overdue</Delta> : null}
+              {overdue ? <TimeChip dueOn={item.due_back_on} now={now} /> : null}
             </p>
           ) : null}
           {incoming ? (
@@ -182,30 +237,12 @@ export default async function ItemPage({ params }: { params: Promise<{ itemId: s
             </p>
           ) : null}
         </div>
-        <div className="card-foot">
-          <span className="row">
-            {canMove && item.status === 'available' ? (
-              <Link className="button button-primary" href={`/move/out?item=${item.id}`}>
-                <LogOut size={16} className="icon" aria-hidden="true" />
-                Check out
-              </Link>
-            ) : null}
-            {canMove && item.status === 'out' ? (
-              <Link className="button button-primary" href={`/move/in?item=${item.id}`}>
-                <LogIn size={16} className="icon" aria-hidden="true" />
-                Check in
-              </Link>
-            ) : null}
-            {canMove && (item.status === 'available' || item.status === 'out') ? (
-              <Link className="button" href={`/move/missing?item=${item.id}`}>
-                <PackageSearch size={16} className="icon" aria-hidden="true" />
-                Report missing
-              </Link>
-            ) : null}
-          </span>
-        </div>
         {item.status === 'missing' && canSend && places.length ? (
-          <ActionForm action={markFoundAction.bind(null, item.id)} submitLabel="Record it as found">
+          <ActionForm
+            submitClassName="button"
+            action={markFoundAction.bind(null, item.id)}
+            submitLabel="Record it as found"
+          >
             <SelectField
               name="locationId"
               label="Where it was found"
@@ -219,6 +256,7 @@ export default async function ItemPage({ params }: { params: Promise<{ itemId: s
         ) : null}
         {incoming ? (
           <ActionForm
+            submitClassName="button"
             action={receiveTransferAction.bind(null, incoming.id)}
             submitLabel="Receive it here"
           >
@@ -245,7 +283,11 @@ export default async function ItemPage({ params }: { params: Promise<{ itemId: s
             title="Send to another depot"
             meta="It is in transit until the other depot receives it. Nobody can check it out meanwhile."
           />
-          <ActionForm action={sendTransferAction.bind(null, item.id)} submitLabel="Send it">
+          <ActionForm
+            submitClassName="button"
+            action={sendTransferAction.bind(null, item.id)}
+            submitLabel="Send it"
+          >
             <SelectField
               name="toSiteId"
               label="Depot"
@@ -361,6 +403,7 @@ export default async function ItemPage({ params }: { params: Promise<{ itemId: s
         )}
         {edit && detail.photos.length < 10 ? (
           <ActionForm
+            submitClassName="button"
             action={addPhotosAction.bind(null, item.id)}
             submitLabel="Add photos"
             pendingLabel="Uploading…"
@@ -429,7 +472,11 @@ export default async function ItemPage({ params }: { params: Promise<{ itemId: s
       ) : edit && kits.length > 0 ? (
         <section className="card" aria-labelledby="kit-heading">
           <h2 id="kit-heading">Put in a kit</h2>
-          <ActionForm action={setKitAction.bind(null, item.id)} submitLabel="Put in this kit">
+          <ActionForm
+            submitClassName="button"
+            action={setKitAction.bind(null, item.id)}
+            submitLabel="Put in this kit"
+          >
             <SelectField
               name="kitId"
               label="Kit at this depot"

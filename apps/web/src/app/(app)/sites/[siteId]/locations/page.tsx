@@ -127,8 +127,10 @@ export default async function LocationsPage({
             <tbody>
               {rows.map((l) => (
                 <tr key={l.id}>
-                  <td data-label="Code">
-                    <Link href={`${here}/${l.id}`}>{l.code}</Link>
+                  <td className="cell-first">
+                    <Link className="cell-main code" href={`${here}/${l.id}`}>
+                      {l.code}
+                    </Link>
                   </td>
                   <td data-label="Name">{l.name}</td>
                   <td data-label="Kind">{KIND_LABELS[l.kind]}</td>

@@ -11,7 +11,7 @@ import {
 } from '@/lib/offline/snapshot';
 import { newId, submit, type SubmitResult } from '@/lib/offline/submit';
 import { ItemPicker } from './item-picker';
-import { Done, MoveShell, ScanError, StepHead } from './move-shell';
+import { Done, MoveShell, ScanError, StepHead, StillSending } from './move-shell';
 
 // Check out (S3-2, A10): scan or search for one item or several, choose where they are going
 // (to me, my van, a site, a store or a person), set an optional due-back date and confirm.
@@ -359,6 +359,7 @@ function Flow({
           onChange={(e) => setNote(e.target.value)}
         />
       </div>
+      <StillSending busy={busy} />
       <div className="sticky-bottom scan-actions">
         <button
           type="button"

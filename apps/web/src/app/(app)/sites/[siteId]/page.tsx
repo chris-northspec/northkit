@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { can, getSite } from '@northkit/core';
 import { ActionForm } from '@/components/form/action-form';
+import { ArchivedPill, InUsePill } from '@/components/badges';
+import { RecordHeader } from '@/components/record-header';
 import { orDash } from '@/components/states';
 import { db } from '@/lib/server/db';
 import { orNotFound, routeId } from '@/lib/server/load';
@@ -24,24 +26,29 @@ export default async function SitePage({ params }: { params: Promise<{ siteId: s
       <p className="breadcrumbs">
         <Link href="/sites">Depots</Link>
       </p>
-      <div className="page-head">
-        <div>
-          <h1>
-            {site.code} · {site.name}
-          </h1>
-          {site.archived_at ? <span className="badge">Archived</span> : null}
-        </div>
-        <div className="row">
-          <Link className="button button-primary" href={`/sites/${site.id}/locations`}>
-            Locations
-          </Link>
-          {edit ? (
-            <Link className="button" href={`/sites/${site.id}/edit`}>
-              Edit details
+      <RecordHeader
+        code={site.code}
+        context="Depot"
+        title={site.name}
+        actions={
+          <>
+            <Link className="button button-primary" href={`/sites/${site.id}/locations`}>
+              Locations
             </Link>
-          ) : null}
-        </div>
-      </div>
+            {edit ? (
+              <Link className="button" href={`/sites/${site.id}/edit`}>
+                Edit details
+              </Link>
+            ) : null}
+          </>
+        }
+        flags={site.archived_at ? <ArchivedPill /> : <InUsePill />}
+        facts={[
+          { label: 'Town', value: orDash(site.town) },
+          { label: 'Postcode', value: orDash(site.postcode) },
+          { label: 'Time zone', value: site.time_zone },
+        ]}
+      />
 
       <section className="panel" aria-labelledby="details-heading">
         <h2 id="details-heading">Details</h2>

@@ -7,11 +7,15 @@ import { useOfflineUser } from '@/components/offline/offline-user';
 import { useOfflineReady } from '@/lib/offline/ready';
 import { loadSnapshot, type OfflineSnapshot } from '@/lib/offline/snapshot';
 import type { SubmitResult } from '@/lib/offline/submit';
+import { ScanAnswers } from './scan-answer';
+import { ScannerDisplay } from './scanner-display';
 
-// The frame every scanner screen shares (standard 13, scanner screens): a coloured step
-// header, very large targets, one step per screen, a big confirmation tick and a clear shake
-// with words on error. It loads the phone's copy of the register once and hands it to the
-// flow, saying plainly when it is working from the copy on the phone.
+// The frame every scanner screen shares (standard 16, section 16, the scanner surface): a
+// charcoal task bar with the step, one instruction at a time, 56 px targets, a full-screen
+// Right or Stop to each scan with a tone and a buzz (scan-answer.tsx), Still sending after
+// 3 s instead of a skeleton, and High contrast and Sound kept on the device. No sidebar: the
+// shell hides it while a scanner screen is open (data-surface). It loads the phone's copy of
+// the register once and hands it to the flow, saying plainly when it is working from the copy.
 
 export function StepHead({ step, title, hint }: { step: number; title: string; hint?: string }) {
   return (
@@ -27,6 +31,26 @@ export function StepHead({ step, title, hint }: { step: number; title: string; h
         {hint ? <p>{hint}</p> : null}
       </div>
     </div>
+  );
+}
+
+/** After 3 s of a change being on its way, says so (standard 16, section 15: no page skeleton on the scanner). */
+export function StillSending({ busy }: { busy: boolean }) {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!busy) {
+      setSlow(false);
+      return;
+    }
+    const t = setTimeout(() => setSlow(true), 3000);
+    return () => clearTimeout(t);
+  }, [busy]);
+  if (!slow) return null;
+  return (
+    <p className="notice notice-info still-sending" role="status">
+      <strong>Still sending.</strong> The signal is slow here; your change is kept on this phone
+      meanwhile.
+    </p>
   );
 }
 
@@ -131,7 +155,7 @@ export function MoveShell({
   if (!user) return null;
   if (loaded === undefined)
     return (
-      <div aria-busy="true" className="scan">
+      <div aria-busy="true" className="scan" data-surface="scanner">
         <p className="visually-hidden" role="status">
           Loading the kit…
         </p>
@@ -141,12 +165,17 @@ export function MoveShell({
     );
   if (loaded === null)
     return (
-      <div className="scan">
+      <div className="scan" data-surface="scanner">
         <ScanError message="This phone has no copy of the kit yet, and there is no connection to fetch it. Open this screen once with a signal, then it works without one." />
       </div>
     );
   return (
-    <div className="scan" data-offline-ready={ready === 'ready' ? 'true' : 'false'}>
+    <div
+      className="scan"
+      data-surface="scanner"
+      data-offline-ready={ready === 'ready' ? 'true' : 'false'}
+    >
+      <ScanAnswers />
       {loaded.stale ? (
         <p className="notice notice-warning">
           Working from the copy of the kit on this phone, made{' '}
@@ -166,6 +195,7 @@ export function MoveShell({
         </p>
       ) : null}
       {children({ snapshot: loaded.snapshot, userId: user.id })}
+      <ScannerDisplay />
     </div>
   );
 }

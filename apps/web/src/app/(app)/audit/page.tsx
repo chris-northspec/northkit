@@ -128,7 +128,7 @@ export default async function AuditPage({
                   <td data-label="Who">
                     {e.created_by ? (names.get(e.created_by) ?? 'Unknown user') : 'System'}
                   </td>
-                  <td data-label="What" className="mono small">
+                  <td data-label="What" className="code">
                     {e.action}
                   </td>
                   <td data-label="Change" className="small">

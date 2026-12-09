@@ -3,7 +3,7 @@ import { Building2 } from 'lucide-react';
 import { can, overview, type DepotRow } from '@northkit/core';
 import { CardHead } from '@/components/ui/primitives';
 import { DensityToggle } from '@/components/ui/density-toggle';
-import { Kpis, NeedsAction } from '@/components/overview/overview-cards';
+import { OverviewBody } from '@/components/overview/needs-action-now';
 import { EmptyState } from '@/components/states';
 import { db } from '@/lib/server/db';
 import { requireSession, siteSelection } from '@/lib/server/session';
@@ -15,10 +15,9 @@ export const metadata: Metadata = { title: 'Overview' };
 const shortWhen = (d: Date) => ukMoment(d);
 
 /**
- * The Overview (S1-9): four stat cards, then the depots table beside a Needs action
- * panel, for the sites in the site filter. Every figure comes from the database. In
- * Sprint 1 it counts depots, locations and people; items out, overdue returns and
- * inspections due take the cards' places from Sprints 2 to 4.
+ * The Overview (S1-9; standard 16, 10.5): one focal point, Needs action now, then every other
+ * figure as a row in its area, then the depots table (choosing one sets the site filter), for
+ * the sites in the site filter. Every figure comes from the database.
  */
 export default async function OverviewPage() {
   const session = await requireSession();
@@ -51,16 +50,8 @@ export default async function OverviewPage() {
         </div>
       </div>
 
-      <Kpis o={o} />
-
-      {/* As NorthSlot: the wide table beside a narrower Needs action panel; stacked on
-          smaller screens. */}
-      <div className="split">
-        <div className="split-main">
-          <DepotsPanel depots={o.depots} />
-        </div>
-        <NeedsAction o={o} now={now} />
-      </div>
+      <OverviewBody o={o} now={now} />
+      <DepotsPanel depots={o.depots} />
     </>
   );
 }

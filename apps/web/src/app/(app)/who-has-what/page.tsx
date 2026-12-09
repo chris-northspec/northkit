@@ -4,6 +4,7 @@ import { Download, MapPin, Store, Truck, Users } from 'lucide-react';
 import { WHO_LABELS, whoHasWhat, whoViewFrom, type HeldItem, type WhoView } from '@northkit/core';
 import { ItemStatusPill } from '@/components/badges';
 import { Tabs } from '@/components/tabs';
+import { SummaryStrip } from '@/components/summary-strip';
 import { EmptyState } from '@/components/states';
 import { CardHead, Person } from '@/components/ui/primitives';
 import { KindChip } from '@/components/ui/kind-icon';
@@ -68,23 +69,18 @@ export default async function WhoHasWhatPage({
         </div>
       </div>
 
-      <ul className="summary-strip" aria-label="Summary">
-        <li>
-          <span className="eyebrow">{onlyOverdue ? 'Overdue returns' : 'In this view'}</span>
-          <span className="figure">
-            {n(totalItems)}{' '}
-            <span className="figure-unit">{totalItems === 1 ? 'item' : 'items'}</span>
-          </span>
-        </li>
-        <li>
-          <span className="eyebrow">{GROUP_WORDS[view]}</span>
-          <span className="figure">{n(groups.length)}</span>
-        </li>
-        <li>
-          <span className="eyebrow">Overdue</span>
-          <span className="figure">{n(overdue)}</span>
-        </li>
-      </ul>
+      <SummaryStrip
+        label="Summary"
+        figures={[
+          {
+            label: onlyOverdue ? 'Overdue returns' : 'In this view',
+            figure: n(totalItems),
+            note: totalItems === 1 ? 'item' : 'items',
+          },
+          { label: GROUP_WORDS[view], figure: n(groups.length) },
+          { label: 'Overdue', figure: n(overdue) },
+        ]}
+      />
 
       <Tabs
         label="Group by"

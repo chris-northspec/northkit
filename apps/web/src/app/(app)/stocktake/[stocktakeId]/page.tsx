@@ -3,8 +3,9 @@ import Link from 'next/link';
 import { CheckCheck, CircleHelp, PackageX } from 'lucide-react';
 import { can, stocktakeResult, type StocktakeLineView } from '@northkit/core';
 import { ActionForm } from '@/components/form/action-form';
-import { ItemStatusPill } from '@/components/badges';
-import { CardHead, Delta } from '@/components/ui/primitives';
+import { ItemStatusPill, StatusPill } from '@/components/badges';
+import { SummaryStrip } from '@/components/summary-strip';
+import { CardHead } from '@/components/ui/primitives';
 import { KindChip } from '@/components/ui/kind-icon';
 import { n, plural, ukMoment } from '@/lib/format';
 import { db } from '@/lib/server/db';
@@ -53,7 +54,7 @@ export default async function StocktakeResultPage({
           <ul className="chip-list">
             {r.found.map((l) => (
               <li key={l.itemId}>
-                <Link className="chip" href={`/items/${l.itemId}`}>
+                <Link className="chip code" href={`/items/${l.itemId}`}>
                   {l.assetNumber}
                 </Link>
               </li>
@@ -139,7 +140,11 @@ export default async function StocktakeResultPage({
           <h1>{st.locationName}</h1>
         </div>
         <div className="page-head-actions">
-          {open ? <Delta tone="attention">Counting</Delta> : <Delta tone="good">Closed</Delta>}
+          {open ? (
+            <StatusPill label="Counting" tone="warning" />
+          ) : (
+            <StatusPill label="Closed" tone="success" />
+          )}
           {canScan ? (
             <Link className="button" href={`/stocktake/count?id=${st.id}&loc=${st.locationId}`}>
               Keep scanning
@@ -147,24 +152,15 @@ export default async function StocktakeResultPage({
           ) : null}
         </div>
       </div>
-      <ul className="summary-strip" aria-label="Summary">
-        <li>
-          <span className="eyebrow">Expected</span>
-          <span className="figure">{n(r.found.length + r.notFound.length)}</span>
-        </li>
-        <li>
-          <span className="eyebrow">Found</span>
-          <span className="figure">{n(r.found.length)}</span>
-        </li>
-        <li>
-          <span className="eyebrow">Not found</span>
-          <span className="figure">{n(r.notFound.length)}</span>
-        </li>
-        <li>
-          <span className="eyebrow">Not expected</span>
-          <span className="figure">{n(r.unexpected.length)}</span>
-        </li>
-      </ul>
+      <SummaryStrip
+        label="Summary"
+        figures={[
+          { label: 'Expected', figure: n(r.found.length + r.notFound.length) },
+          { label: 'Found', figure: n(r.found.length) },
+          { label: 'Not found', figure: n(r.notFound.length) },
+          { label: 'Not expected', figure: n(r.unexpected.length) },
+        ]}
+      />
 
       {canClose ? (
         <ActionForm
@@ -214,8 +210,8 @@ function Line({
       <div className="row">
         <KindChip kindName={line.kindName} />
         <span className="grow">
-          <Link href={`/items/${line.itemId}`}>
-            <strong>{line.assetNumber}</strong>
+          <Link className="code" href={`/items/${line.itemId}`}>
+            {line.assetNumber}
           </Link>{' '}
           <span className="muted small">
             {line.kindName}

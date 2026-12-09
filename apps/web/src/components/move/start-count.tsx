@@ -46,12 +46,7 @@ export function StartCount({ locationId, name }: { locationId: string; name: str
   };
   return (
     <>
-      <button
-        type="button"
-        className="button button-primary"
-        disabled={busy}
-        onClick={() => void begin()}
-      >
+      <button type="button" className="button" disabled={busy} onClick={() => void begin()}>
         {busy ? 'Starting…' : `Count ${name}`}
       </button>
       {error ? (

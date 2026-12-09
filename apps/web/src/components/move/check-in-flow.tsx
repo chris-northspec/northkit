@@ -5,7 +5,7 @@ import { KindChip } from '@/components/ui/kind-icon';
 import { STATUS_WORDS, type OfflineSnapshot, type SnapshotItem } from '@/lib/offline/snapshot';
 import { newId, submit, type SubmitResult } from '@/lib/offline/submit';
 import { ItemPicker } from './item-picker';
-import { Done, MoveShell, ScanError, StepHead } from './move-shell';
+import { Done, MoveShell, ScanError, StepHead, StillSending } from './move-shell';
 
 // Check in (S3-2): scan the item, choose where it is returned to (the depot's own store
 // unless you say otherwise) and add a note on its condition.
@@ -144,6 +144,7 @@ function Flow({
           onChange={(e) => setNote(e.target.value)}
         />
       </div>
+      <StillSending busy={busy} />
       <div className="sticky-bottom scan-actions">
         <button
           type="button"
