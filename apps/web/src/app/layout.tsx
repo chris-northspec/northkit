@@ -18,6 +18,7 @@ import '../styles/warm.css';
 import '../styles/industrial.css';
 import '../styles/app.css';
 import '../styles/v2.css';
+import '../styles/components.css';
 
 export const metadata: Metadata = {
   title: { default: PRODUCT_NAME, template: `%s · ${PRODUCT_NAME}` },

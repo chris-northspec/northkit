@@ -57,7 +57,7 @@ export default async function KindsPage() {
             <DensityToggle targetId="kinds-card" />
           </div>
           <div className="table-wrap" role="region" aria-label="Kinds" tabIndex={0}>
-            <table className="dt">
+            <table className="table table-cards">
               <thead>
                 <tr>
                   <th scope="col">Kind</th>

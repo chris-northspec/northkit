@@ -3,9 +3,9 @@ import type { LucideIcon } from 'lucide-react';
 import { ArrowRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-// The v2 building blocks (standard 13): the eyebrow with its tick, the icon chip, the
-// stat card, the sparkline, the delta chip and the person with their initials. Server
-// components: nothing here needs a browser.
+// The v2 building blocks (standard 13, restyled to standard 16): the eyebrow, the card's
+// icon, the stat card, the sparkline, the delta chip and the person with their initials.
+// Server components: nothing here needs a browser. The row menu is components/row-menu.tsx.
 
 export function Eyebrow({
   children,
@@ -23,10 +23,11 @@ export function Eyebrow({
   );
 }
 
-export function IconChip({ icon: Icon, neutral = false }: { icon: LucideIcon; neutral?: boolean }) {
+/** A card's icon: a plain line icon in secondary text, never a tinted square (standard 16, 10.7). */
+export function IconChip({ icon: Icon }: { icon: LucideIcon; neutral?: boolean }) {
   return (
-    <span className={`icon-chip${neutral ? ' icon-chip-neutral' : ''}`} aria-hidden="true">
-      <Icon size={18} className="icon" />
+    <span className="icon-chip" aria-hidden="true">
+      <Icon size={20} className="icon" />
     </span>
   );
 }
@@ -190,21 +191,5 @@ export function Person({ name }: { name: string | null }) {
       </span>
       <span>{name}</span>
     </span>
-  );
-}
-
-/** The row menu: a visible button for keyboard users, so no action hides behind a hover. */
-export function RowMenu({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <details className="kebab">
-      <summary aria-label={label}>
-        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="5" r="1.75" fill="currentColor" />
-          <circle cx="12" cy="12" r="1.75" fill="currentColor" />
-          <circle cx="12" cy="19" r="1.75" fill="currentColor" />
-        </svg>
-      </summary>
-      <div className="kebab-menu">{children}</div>
-    </details>
   );
 }

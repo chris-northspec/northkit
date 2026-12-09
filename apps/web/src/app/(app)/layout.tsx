@@ -23,6 +23,7 @@ import { can, isDemoHost, organisationName, type Permission } from '@northkit/co
 import { MenuButton, MenuPanel, SkipToMenu } from '@/components/menu';
 import { OfflineSync } from '@/components/offline/offline-sync';
 import { OfflineUser } from '@/components/offline/offline-user';
+import { Toaster } from '@/components/toast';
 import { NavLink } from '@/components/nav-link';
 import { ProductMark } from '@/components/product-mark';
 import { SectionTitle } from '@/components/section-title';
@@ -198,6 +199,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
             </p>
           ) : null}
           {children}
+          <Toaster />
         </main>
         <footer className="foot powered-by">Powered by NorthSpec</footer>
       </div>

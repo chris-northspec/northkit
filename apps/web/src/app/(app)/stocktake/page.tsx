@@ -99,7 +99,7 @@ export default async function StocktakePage() {
             />
           </div>
           <div className="table-wrap" role="region" aria-label="Locations" tabIndex={0}>
-            <table className="dt">
+            <table className="table table-cards">
               <thead>
                 <tr>
                   <th scope="col">Location</th>

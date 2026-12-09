@@ -1,0 +1,2154 @@
+/* Standard 16 "Industrial" components (Industrial PR B; the adoption file's step 3), copied
+   from NorthFend's Sprint 14 PR B and its 9 Dec revisions and kept in step with it: the tab,
+   code type, pills, tables and rows, the outline button, grouped rows, list and board, the
+   row menu, filter tokens and saved views, the quiet button, the side panel, label and value
+   rows, toasts, the time chip, the stage rail, the record header, the inline measure, the
+   portal surface, described sections, the scanner surface, cards, the hero spine, the
+   dashboard metric list, the share bar, health, forms, states and the crisp surface. Every
+   value is a token. Loaded after app.css and v2.css, so these rules win; every rule they
+   replace has been deleted there (no double-building). */
+
+/* ================================================================ the tab (6, 13.2) */
+/* A row of links on a hairline. Each tab is 40 px; the current one has a 3 px teal bar along
+   its foot, a teal label and weight 600. On a phone the row scrolls sideways inside itself. */
+.tabs-nav {
+  margin: var(--space-4) 0 0;
+}
+.tabs {
+  display: flex;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--hairline);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.tabs > li {
+  flex: none;
+}
+.tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tab-height);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.tab::after {
+  content: '';
+  position: absolute;
+  left: var(--space-2);
+  right: var(--space-2);
+  bottom: 0;
+  height: var(--tab-bar);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: transparent;
+}
+.tab:hover {
+  color: var(--colour-text);
+}
+.tab:hover::after {
+  background: var(--colour-border);
+}
+.tab:focus-visible {
+  outline-width: 2px;
+  outline-offset: -3px;
+  box-shadow: none;
+}
+.tab[aria-current='page'] {
+  color: var(--interactive-text);
+  font-weight: var(--weight-semibold);
+}
+.tab[aria-current='page']::after {
+  background: var(--interactive);
+}
+.tab:active {
+  color: var(--interactive-pressed);
+}
+/* A count in a small grey chip after the label; the warning pair when it needs attention. */
+.tab-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.25rem;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunken);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--leading-normal);
+}
+.tab-count-attention {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+.tabs-sub {
+  border-bottom: 0;
+}
+.tabs-sub .tab {
+  min-height: var(--subtab-height);
+  font-size: var(--text-xs);
+}
+@media (max-width: 47.99rem) {
+  /* Touch: 44 px targets. */
+  .tab {
+    min-height: var(--target-min);
+  }
+}
+
+/* ================================================================ code type (10.1) */
+/* Codes (JOB-000123, ISS-000045, an asset tag) are read and typed back character by
+   character: their own face, tabular figures, never letter-spaced, never broken. */
+.code {
+  font-family: var(--font-code);
+  font-size: var(--text-code);
+  font-variant-numeric: tabular-nums slashed-zero;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+/* A block of codes (the bulk builder's sample, a column or view name, an audit entry's
+   field list) wraps between codes, and inside one only when it is wider than the screen,
+   so a phone never scrolls sideways (1.4.10). */
+p.code,
+td.code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+a.code,
+a > .code {
+  font-weight: var(--weight-semibold);
+}
+.code-muted {
+  color: var(--text-muted);
+}
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ================================================================ pills (6) */
+/* A status tint, the status's darker word colour and a leading dot in its mark colour,
+   always with a word. One size wherever a pill appears. */
+.badge {
+  --status-text: var(--status-neutral-text);
+  --status-bg: var(--status-neutral-bg);
+  --status-mark: var(--status-neutral-mark);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--chip-h);
+  padding: 0 var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--status-bg);
+  color: var(--status-text);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.badge::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--status-mark);
+}
+/* A pill with its own icon (compliance status: a cross, a tick) has one mark, not two. */
+.badge:has(svg)::before,
+.badge:has(.badge-icon)::before {
+  content: none;
+}
+.badge-info {
+  --status-text: var(--status-info-text);
+  --status-bg: var(--status-info-bg);
+  --status-mark: var(--status-info-mark);
+}
+.badge-warning {
+  --status-text: var(--status-attention-text);
+  --status-bg: var(--status-attention-bg);
+  --status-mark: var(--status-attention-mark);
+}
+.badge-success {
+  --status-text: var(--status-good-text);
+  --status-bg: var(--status-good-bg);
+  --status-mark: var(--status-good-mark);
+}
+.badge-danger {
+  --status-text: var(--status-problem-text);
+  --status-bg: var(--status-problem-bg);
+  --status-mark: var(--status-problem-mark);
+}
+/* Closed and cancelled: a dashed outline and a hollow dot, so finished work reads as set
+   aside without relying on colour. */
+.badge-closed {
+  --status-text: var(--status-closed-text);
+  --status-bg: var(--status-closed-bg);
+  --status-mark: var(--status-closed-mark);
+  border-style: dashed;
+  border-color: currentColor;
+}
+.badge-closed::before {
+  background: transparent;
+  border: 1.5px solid currentColor;
+}
+
+/* ================================================================ tables and rows (6, 10.6, 11.5) */
+/* One card holds the table. The head is soft grey with secondary text at weight 600; rows
+   have hairlines between them and none under the last; hover is a quiet fill; the identity
+   column is a teal code link. On a phone each row becomes its own card. */
+.table-wrap {
+  /* Holds its own visually hidden labels: without it they sat at the far right of a wide
+     table and widened the whole page (the compliance matrix at 1280, S8-2, 1.4.10). */
+  position: relative;
+  overflow-x: auto;
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+}
+table.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.table th,
+.table td {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--hairline);
+  font-size: var(--text-table);
+  text-align: left;
+  vertical-align: middle;
+}
+/* Rows 52 px (freshness revision), a very light alternate shade and a clear hover. Only as a
+   table: on a phone each row is a card and its cells take the height of what they hold. */
+@media (min-width: 40.01rem) {
+  .table tbody td,
+  .table tbody th {
+    height: var(--row-h-list);
+  }
+}
+.table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  /* The crisp surface (10.7): small upper-case labels on the lightest grey, with a crisp line
+     under them, so the head reads as labels and not as a band. */
+  background: var(--row-alt);
+  border-bottom: 1px solid var(--colour-border);
+  color: var(--text-muted);
+  font-size: var(--text-table-head);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.table tbody th {
+  font-weight: var(--weight-medium);
+}
+.table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.table tbody tr {
+  transition: background var(--duration-fast) var(--ease-out);
+}
+@media (min-width: 40.01rem) {
+  .table tbody tr:nth-child(even):not(.group-row) > * {
+    background: var(--row-alt);
+  }
+}
+.table tbody tr:not(.group-row):hover > *,
+.table tbody tr:not(.group-row):focus-within > * {
+  background: var(--row-hover);
+}
+/* A selected row or the current choice: the teal tint, with a teal bar as a second cue. */
+.table tbody tr[aria-current='true']:not(.group-row) > *,
+.table tbody tr[aria-selected='true']:not(.group-row) > * {
+  background: var(--interactive-weak);
+}
+.table tr[aria-current='true'] > :first-child,
+.table tr[aria-selected='true'] > :first-child {
+  box-shadow: inset 3px 0 0 var(--interactive);
+}
+.table td a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  min-width: var(--target-min);
+}
+.table td.num a {
+  justify-content: flex-end;
+}
+/* The identity column: a reference never breaks across lines. */
+.table td:first-child > a:first-child,
+.table th[scope='row'] > a:first-child {
+  white-space: nowrap;
+  font-weight: var(--weight-semibold);
+}
+
+/* Phone: tables become stacked cards; each cell (and a row's heading cell) shows its column
+   name beside its value. The cards always fit the screen: the value wraps instead of pushing
+   the card wider (Sprint 12). */
+@media (max-width: 40rem) {
+  .table-wrap:has(.table-cards) {
+    background: transparent;
+    box-shadow: none;
+    padding: var(--space-0-5);
+  }
+  /* The scroll region is focusable: keep its focus ring over the reset above. */
+  .table-wrap:has(.table-cards):focus-visible {
+    box-shadow: var(--shadow-focus);
+  }
+  .table-cards {
+    display: block;
+  }
+  .table-cards thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .table-cards thead th {
+    position: static;
+  }
+  .table-cards tbody {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+  .table-cards tr {
+    position: relative;
+    display: block;
+    min-width: 0;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius-md);
+    background: var(--surface-1);
+  }
+  .table-cards tbody tr:hover,
+  .table-cards tbody tr:focus-within {
+    background: var(--surface-1);
+  }
+  /* The label hangs in the cell's left padding and the value flows beside it: inline parts
+     stay on one line, a hint (.block) goes under the value, a long value wraps in the card. */
+  .table.table-cards td,
+  .table.table-cards tbody th {
+    display: flow-root;
+    padding: var(--space-1) 0 var(--space-1) calc(var(--card-label-width) + var(--space-3));
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+  .table.table-cards tbody th {
+    position: static;
+    background: transparent;
+    font-size: inherit;
+    letter-spacing: normal;
+    color: inherit;
+    white-space: normal;
+  }
+  .table-cards td.num {
+    text-align: left;
+  }
+  .table-cards td::before,
+  .table-cards tbody th::before {
+    content: attr(data-label);
+    float: left;
+    width: var(--card-label-width);
+    margin-left: calc(-1 * (var(--card-label-width) + var(--space-3)));
+    color: var(--text-muted);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-regular);
+  }
+  .table.table-cards td > a:first-child,
+  .table.table-cards td:first-child > a:first-child,
+  .table.table-cards th[scope='row'] > a:first-child {
+    white-space: normal;
+  }
+  .table-cards td .badge,
+  .table-cards tbody th .badge {
+    max-width: 100%;
+    white-space: normal;
+  }
+  /* The row menu sits in the card's top right corner. */
+  .table.table-cards td.row-menu-cell {
+    position: absolute;
+    top: var(--space-1);
+    right: var(--space-1);
+    width: auto;
+    padding: 0;
+  }
+}
+
+/* ================================================================ the outline button */
+/* A teal outline, quieter than the one filled primary: for the shell's global actions (New,
+   Report a problem), so the page's own primary stays its one focal point (17). */
+.button.button-outline {
+  border-color: var(--interactive);
+  color: var(--interactive-text);
+  background: var(--surface-1);
+}
+.button.button-outline:hover {
+  background: var(--interactive-weak);
+  color: var(--interactive-text);
+}
+
+/* ================================================================ grouped rows (11.1) */
+/* Each group is a <tbody> with a 36 px header row on the sunken surface: a fold chevron, the
+   group's name (with a status mark for Overdue and Due today) and its count. Folding hides the
+   group's rows; the header stays. On a phone the header is a plain bar above the cards. */
+.group-row > th {
+  padding: 0;
+  background: var(--surface-sunken);
+  border-bottom: 1px solid var(--hairline);
+}
+.group-toggle {
+  display: flex;
+  align-items: center;
+  position: sticky;
+  left: 0;
+  gap: var(--space-2);
+  min-height: var(--target-min);
+  padding: 0 var(--space-4);
+  border: 0;
+  background: transparent;
+  color: var(--colour-text);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  text-align: left;
+  cursor: pointer;
+}
+.group-toggle:hover .group-name {
+  color: var(--interactive-text);
+}
+/* The ring sits inside the header (inset, as in rows and tabs). */
+.group-toggle:focus-visible {
+  outline-width: 2px;
+  outline-offset: -3px;
+  box-shadow: none;
+}
+.group-chevron {
+  flex: none;
+  color: var(--text-muted);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+.group-toggle[aria-expanded='false'] .group-chevron {
+  transform: rotate(-90deg);
+}
+.group-critical .group-name::before,
+.group-warning .group-name::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: var(--space-2);
+  border-radius: 50%;
+  vertical-align: middle;
+}
+.group-critical .group-name::before {
+  background: var(--status-critical);
+}
+.group-warning .group-name::before {
+  background: var(--status-warning);
+}
+.group-count {
+  min-width: 1.5rem;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--surface-1);
+  color: var(--text-muted);
+  text-align: center;
+}
+.row-group[data-folded] > tr:not(.group-row) {
+  display: none;
+}
+@media (max-width: 47.99rem) {
+  .table.table-cards tbody tr.group-row {
+    display: block;
+    padding: 0;
+    border-radius: var(--radius-md);
+    background: var(--surface-sunken);
+    box-shadow: none;
+  }
+  .table.table-cards tbody .group-row > th {
+    display: block;
+    padding: 0;
+    background: transparent;
+    border: 0;
+  }
+  .table.table-cards tbody .group-row > th::before {
+    content: none;
+  }
+}
+
+/* ================================================================ list and board (11.3) */
+/* A two-option segmented control on the sunken track; the chosen option is raised. */
+.view-switch-wrap {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.view-switch {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+/* Pills on the soft teal tint (freshness revision); the chosen one filled teal. */
+.view-option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--filter-h);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--filter-bg);
+  color: var(--filter-text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+}
+a.view-option:hover {
+  background: var(--filter-bg-hover);
+  color: var(--filter-text);
+}
+.view-option[aria-current='true'],
+a.view-option[aria-current='true']:hover {
+  background: var(--filter-current-bg);
+  color: var(--filter-current-text);
+  font-weight: var(--weight-semibold);
+}
+@media (pointer: coarse) {
+  .view-option {
+    min-height: var(--target-min);
+  }
+}
+.view-option[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+/* One column per stage, at least 220 px, scrolling sideways inside the board. */
+.board {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(220px, 1fr);
+  gap: var(--space-3);
+  overflow-x: auto;
+  padding-bottom: var(--space-2);
+}
+.board-col {
+  min-width: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--surface-sunken);
+}
+.board-col-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-sm);
+}
+.board-cards {
+  display: grid;
+  gap: var(--space-2);
+}
+.board-card {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+}
+.board-card p {
+  margin: 0;
+}
+.board-card-title {
+  font-weight: var(--weight-medium);
+}
+.board-card-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.board-empty {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+/* ================================================================ the row menu (11.6) */
+.row-menu-cell {
+  width: 1%;
+  text-align: right;
+}
+.row-menu-button {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: var(--target-min);
+  height: var(--target-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--colour-text);
+  opacity: 0.6;
+  cursor: pointer;
+}
+tr:hover .row-menu-button,
+tr:focus-within .row-menu-button,
+.row-menu-button[aria-expanded='true'] {
+  opacity: 1;
+}
+.menu {
+  position: fixed;
+  z-index: var(--z-panel);
+  min-width: 13.75rem;
+  max-width: 20rem;
+  margin: 0;
+  padding: var(--space-1);
+  list-style: none;
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  box-shadow: var(--shadow-3);
+  font-size: var(--text-sm);
+}
+.menu-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: var(--target-min);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--colour-text);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.menu-item:hover,
+.menu-item:focus-visible {
+  background: var(--surface-sunken);
+  color: var(--colour-text);
+}
+.menu-item:focus-visible {
+  outline-width: 2px;
+  outline-offset: -3px;
+  box-shadow: none;
+}
+
+/* ================================================================ filter tokens and saved views (11.2) */
+.list-summary {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+.filters-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.ftokens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* One condition: field, operator, value, and its remove button. */
+.ftoken {
+  display: inline-flex;
+  align-items: stretch;
+  min-height: var(--filter-h);
+  border-radius: var(--radius-pill);
+  background: var(--filter-bg);
+  color: var(--filter-text);
+  font-size: var(--text-sm);
+  overflow: hidden;
+}
+.ftoken > span {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--space-1);
+}
+.ftoken > span:first-child {
+  padding-left: var(--space-4);
+}
+.ftoken-field,
+.ftoken-op {
+  color: var(--filter-text);
+}
+.ftoken-value {
+  font-weight: var(--weight-semibold);
+}
+.ftoken-remove {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  margin: calc((var(--filter-h) - var(--target-min)) / 2) 0;
+  border-radius: var(--radius-pill);
+  color: var(--filter-text);
+}
+.ftoken-remove:hover {
+  background: var(--filter-bg-hover);
+  color: var(--filter-text);
+}
+.ftoken-remove:focus-visible {
+  outline-width: 2px;
+  outline-offset: -3px;
+  box-shadow: none;
+}
+.list-count {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+/* Saved views: named sets of filters above the tokens; the current one is raised. */
+.views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.view-item {
+  display: inline-flex;
+  align-items: center;
+}
+.view {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--filter-h);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--filter-bg);
+  color: var(--filter-text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+}
+.view:hover {
+  background: var(--filter-bg-hover);
+  color: var(--filter-text);
+}
+.view[aria-current='true'],
+.view[aria-current='true']:hover {
+  background: var(--filter-current-bg);
+  color: var(--filter-current-text);
+  font-weight: var(--weight-semibold);
+}
+@media (pointer: coarse) {
+  .view {
+    min-height: var(--target-min);
+  }
+}
+.view-changed-note {
+  color: var(--copper-text);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+}
+.view-remove {
+  display: inline-grid;
+  place-items: center;
+  width: var(--target-min);
+  height: var(--target-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.view-remove:hover {
+  background: var(--surface-sunken);
+  color: var(--danger);
+}
+.view-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.view-name label {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+.view-name .input {
+  width: auto;
+  max-width: 16rem;
+}
+
+/* ================================================================ the quiet button (6) */
+/* A teal label and no border: Save view, Clear all, Cancel. */
+.button.button-quiet {
+  border-color: transparent;
+  background: transparent;
+  color: var(--interactive-text);
+}
+.button.button-quiet:hover {
+  background: var(--surface-sunken);
+  color: var(--interactive-text);
+}
+
+/* ================================================================ the side panel (11.7, 10.6) */
+/* 480 px from the right, over the list, which stays visible; a full-screen sheet on a phone. */
+.side-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-panel);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  width: min(var(--panel-w), 100%);
+  background: var(--surface-1);
+  box-shadow: var(--shadow-3);
+}
+.side-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-5) var(--space-4);
+  border-bottom: 1px solid var(--hairline);
+}
+.side-panel-title {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+.side-panel-title:focus-visible {
+  outline-offset: 2px;
+}
+.side-panel-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-1) 0 0;
+  color: var(--text-secondary-on-white);
+}
+.side-panel-close {
+  padding: 0;
+}
+.side-panel-body {
+  min-width: 0;
+  overflow: auto;
+  padding: var(--space-4) var(--space-5);
+}
+.side-panel-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5);
+  border-top: 1px solid var(--hairline);
+}
+
+/* ================================================================ label and value rows (10.6) */
+/* Read-only facts: a <dl> of rows, the label on the left in secondary text, a hairline
+   between rows and none above the first. Below 28rem the label sits above the value. */
+.facts {
+  container-type: inline-size;
+  margin: 0;
+}
+.facts > div {
+  display: grid;
+  grid-template-columns: minmax(8rem, 2fr) 3fr;
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--hairline);
+}
+.facts > div:first-child {
+  border-top: 0;
+}
+.facts dt {
+  color: var(--text-secondary-on-white);
+  font-size: var(--text-sm);
+}
+.facts dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@container (max-width: 28rem) {
+  .facts > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
+}
+/* A record's facts written as dt and dd pairs: the same rows, a hairline between them. */
+.details {
+  display: grid;
+  grid-template-columns: minmax(8rem, 2fr) 3fr;
+  column-gap: var(--space-4);
+  margin: 0 0 var(--space-4);
+}
+.details dt,
+.details dd {
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--hairline);
+}
+.details > :nth-child(-n + 2) {
+  border-top: 0;
+}
+.details dt {
+  color: var(--text-muted);
+}
+.details dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 28rem) {
+  .details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .details dt {
+    padding-bottom: 0;
+  }
+  .details dd {
+    padding-top: var(--space-1);
+    border-top: 0;
+  }
+  .details > :nth-child(2) {
+    border-top: 0;
+  }
+}
+
+/* ================================================================ toasts (10.6, 11.9) */
+/* A white card with a hairline, a status edge and a word first, at the foot of the screen.
+   No more than three; the newest at the bottom. */
+.toasts {
+  position: fixed;
+  left: var(--space-5);
+  bottom: var(--space-5);
+  z-index: var(--z-toast);
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  pointer-events: none;
+}
+.toast {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 18rem;
+  max-width: 30rem;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  box-shadow:
+    inset 3px 0 0 var(--status-success),
+    var(--shadow-2);
+  pointer-events: auto;
+  animation: toast-in var(--dur-panel) var(--ease-out);
+}
+.toast-mark {
+  color: var(--success);
+}
+.toast-text {
+  margin: 0;
+}
+.toast-close {
+  display: inline-grid;
+  place-items: center;
+  width: var(--target-min);
+  height: var(--target-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.toast-close:hover {
+  background: var(--surface-sunken);
+  color: var(--colour-text);
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-2));
+  }
+}
+@media (max-width: 47.99rem) {
+  .toasts {
+    left: var(--space-4);
+    right: var(--space-4);
+    bottom: var(--space-4);
+    justify-items: stretch;
+  }
+  .toast {
+    min-width: 0;
+  }
+}
+
+/* ================================================================ the time chip (10.3) */
+/* A 24 px chip: a clock, a word for the phase and the time. The clock is copper while there is
+   time, amber when it is short and red once it has passed; the words use the status pairs, the
+   time is never copper, and nothing flashes. */
+.time-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--chip-h);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--neutral-bg);
+  color: var(--colour-text);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  line-height: 1.2;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.time-clock {
+  flex: none;
+  color: var(--copper);
+}
+.time-soon {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+.time-soon .time-clock {
+  color: var(--status-warning);
+}
+.time-late {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+.time-late .time-clock {
+  color: var(--status-critical);
+}
+.time-paused .time-clock {
+  color: var(--text-muted);
+}
+
+/* ================================================================ the stage rail (10.2) */
+/* Where a record is in its life. Each stage has a marker whose shape says its state (a filled
+   dot when done, a ring when current, a hollow dot to come, a square for a problem, a dash when
+   skipped) and its name in words. Never teal: it is a status, not a control. Stacks below 768 px. */
+.stage-rail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.stage {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+.stage + .stage::before {
+  content: '';
+  flex: none;
+  width: var(--space-5);
+  height: 2px;
+  margin-right: var(--space-1);
+  background: var(--hairline);
+}
+.stage-done + .stage::before {
+  background: var(--text-muted);
+}
+.stage-marker {
+  flex: none;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--text-muted);
+  border-radius: var(--radius-pill);
+  background: transparent;
+}
+.stage-done .stage-marker {
+  background: var(--text-muted);
+}
+.stage-current {
+  color: var(--colour-text);
+  font-weight: var(--weight-semibold);
+}
+.stage-current .stage-marker {
+  width: 16px;
+  height: 16px;
+  border-width: 4px;
+  border-color: var(--colour-text);
+}
+.stage-todo .stage-marker {
+  border-color: var(--hairline);
+}
+.stage-problem {
+  color: var(--danger);
+  font-weight: var(--weight-semibold);
+}
+.stage-problem .stage-marker {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--status-critical);
+}
+.stage-skipped {
+  text-decoration: line-through;
+}
+.stage-skipped .stage-marker {
+  height: 2px;
+  border: 0;
+  border-radius: 0;
+  background: var(--text-muted);
+}
+.stage-rail-compact {
+  flex-wrap: nowrap;
+  gap: 0;
+}
+.stage-rail-compact .stage + .stage::before {
+  width: var(--space-2);
+  margin-right: 0;
+}
+@media (max-width: 47.99rem) {
+  .stage-rail:not(.stage-rail-compact) {
+    flex-direction: column;
+    gap: 0;
+  }
+  .stage-rail:not(.stage-rail-compact) .stage {
+    position: relative;
+    min-height: var(--space-6);
+  }
+  .stage-rail:not(.stage-rail-compact) .stage + .stage::before {
+    display: none;
+  }
+}
+
+/* ================================================================ the record header (13.1) */
+/* The top of every record: code, name, actions, stage rail, flags and up to four key facts, on
+   a card, in the same order on every record type. */
+.record-head {
+  display: grid;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+  padding: var(--space-5);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  box-shadow: var(--shadow-sm);
+}
+.record-head-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.record-head-name {
+  min-width: 0;
+}
+.record-head h1 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.record-code {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-lg);
+}
+.record-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.record-flags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+.record-flags .time-chip {
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  font-size: var(--text-sm);
+}
+.record-facts {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--hairline);
+}
+.record-facts > div {
+  min-width: 8rem;
+  padding: 0 var(--space-5);
+  border-left: 1px solid var(--hairline);
+}
+.record-facts > div:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+.record-facts dt {
+  color: var(--text-secondary-on-white);
+  font-size: var(--text-xs);
+}
+.record-facts dd {
+  margin: var(--space-1) 0 0;
+  font-weight: var(--weight-semibold);
+}
+
+/* ================================================================ the inline measure (10.4) */
+/* A track and a fill, then the value. A neutral fill by default; the status mark colour on the
+   fill at warning and critical, with the word and value in the darker partner. Never teal. */
+.measure {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+.measure-track {
+  position: relative;
+  flex: none;
+  width: 120px;
+  height: var(--measure-h);
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunken);
+}
+.measure-large .measure-track {
+  width: 200px;
+  height: 10px;
+}
+.measure-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: var(--radius-pill);
+  background: var(--text-muted);
+}
+.measure-value {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+.measure-empty {
+  color: var(--text-muted);
+  font-weight: normal;
+}
+.measure-warning .measure-fill {
+  background: var(--status-warning);
+}
+.measure-warning .measure-value {
+  color: var(--warning);
+}
+.measure-critical .measure-fill {
+  background: var(--status-critical);
+}
+.measure-critical .measure-value {
+  color: var(--danger);
+}
+
+/* A time chip under the date in a table cell, so the column stays narrow. */
+.cell-chip {
+  display: block;
+  margin-top: var(--space-1);
+}
+.cell-chip:empty {
+  display: none;
+}
+
+/* The matrix's up-to-date column and the phone line under each site. */
+.co-matrix .mx-share {
+  padding: var(--space-2) var(--space-3);
+  vertical-align: bottom;
+  text-align: left;
+  white-space: nowrap;
+}
+.co-matrix tbody .mx-share {
+  vertical-align: middle;
+}
+.mx-share-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  color: var(--text-secondary-on-white);
+  font-size: var(--text-sm);
+}
+
+/* ================================================================ the portal surface (16) */
+/* The public pages: the buyer's name leads a light bar, no sidebar, one card, and the
+   product's own mark only as "Powered by NorthSpec" at the foot. */
+.portal {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+.portal-bar {
+  padding: var(--space-3) var(--space-5);
+  border-bottom: 1px solid var(--hairline);
+  background: var(--surface-1);
+}
+.portal-org {
+  max-width: 44rem;
+  margin: 0 auto;
+  color: var(--colour-text);
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+.portal-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-4);
+}
+.portal .powered-by {
+  padding: var(--space-4);
+}
+
+/* ================================================================ described sections (10.6) */
+/* The heading and one sentence on what the section is for on the left, the fields or facts on
+   the right; one column below 40rem of the section's own width. */
+.described {
+  container-type: inline-size;
+}
+.described-head h2 {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+.described-head p {
+  margin: 0 0 var(--space-4);
+  color: var(--text-secondary-on-white);
+  font-size: var(--text-sm);
+}
+.described-body > :first-child {
+  margin-top: 0;
+}
+.described-body > * + * {
+  margin-top: var(--space-5);
+}
+.described-body > :last-child {
+  margin-bottom: 0;
+}
+@container (min-width: 40rem) {
+  .described-inner {
+    display: grid;
+    grid-template-columns: minmax(12rem, 1fr) 2fr;
+    gap: var(--space-6);
+  }
+  .described-head p {
+    margin-bottom: 0;
+  }
+}
+
+/* ================================================================ the scanner surface (16) */
+/* The inspection runner and the phone lists, used on the floor in gloves: every control at
+   least 56 px tall, the question in large type, the reference in code type. */
+.runner .choice,
+.runner .button,
+.runner-buttons .button,
+.runner .field input:not([type='checkbox']):not([type='radio']),
+.runner .field select {
+  min-height: 3.5rem;
+}
+.runner-head .code {
+  font-size: var(--text-lg);
+}
+/* The phone lists: the whole card's title is the target, 56 px at least, in larger type. */
+.scanner-list .job-card-link {
+  min-height: 3.5rem;
+  font-size: var(--text-lg);
+}
+.scanner-list .job-card-link .code {
+  font-size: var(--text-sm);
+}
+/* A question's text can wrap without breaking out of its box: the legend is laid out as an
+   ordinary line at the top of the card, inside the border. */
+.question > legend {
+  float: left;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+.question > legend + * {
+  clear: both;
+}
+/* Pass, Fail and N/A: full-width segmented buttons, at least 56 px tall for gloved hands
+   (standard 13, scanner screens), the radio itself hidden but still the control. Chosen:
+   filled green, red or grey with the icon and word in the card colour. */
+.choice-segments {
+  gap: var(--space-2);
+}
+.choice-segment {
+  position: relative;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 3.5rem;
+  padding: var(--space-2) var(--space-2);
+  border-width: 1px;
+  font-weight: var(--weight-semibold);
+  text-align: center;
+}
+.choice-segment input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.choice-segment .icon {
+  color: var(--colour-text-muted);
+}
+.choice-segment:hover {
+  background: var(--colour-surface);
+}
+.choice-pass:has(input:checked) {
+  background: var(--colour-success);
+  border-color: var(--colour-success);
+  color: var(--colour-card);
+}
+.choice-fail:has(input:checked) {
+  background: var(--colour-danger);
+  border-color: var(--colour-danger);
+  color: var(--colour-card);
+}
+.choice-na:has(input:checked) {
+  background: var(--status-closed-text);
+  border-color: var(--status-closed-text);
+  color: var(--colour-card);
+}
+.choice-segment:has(input:checked) {
+  border-width: 1px;
+}
+.choice-segment:has(input:checked) .icon {
+  color: inherit;
+}
+.choice-segment:has(input:disabled) {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+/* The bar of Save draft and Submit: the page's own colour, with a hairline above it. */
+.runner-bar {
+  background: var(--surface-0);
+  border-top: 1px solid var(--hairline);
+}
+
+/* ================================================================ cards (10.5, 10.6) */
+/* A card is a panel that opens onto more: the Help sections and the reports list. Its head is
+   an optional icon chip, an eyebrow and the title; its foot (a hairline above it) holds a note
+   and the link onwards. A grid of cards is for navigation only, never for figures (10.5). */
+.dash-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  align-items: start;
+  gap: var(--section-gap);
+  margin: 0 0 var(--space-5);
+}
+.dash-cards > li {
+  display: block;
+}
+.card-title {
+  margin: 0;
+  color: var(--colour-text);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+}
+.card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--hairline);
+  font-size: var(--text-sm);
+}
+
+/* ================================================================ the hero spine (10.5) */
+/* A 3 px copper bar across the top of the one hero card on a screen. */
+.card-hero {
+  position: relative;
+  overflow: hidden;
+}
+.card-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--copper);
+}
+
+/* ================================================================ the dashboard (10.5, 12) */
+/* One focal point and a metric list (Sprint 14 PR C). Needs action now first, beside health;
+   then every other figure on one surface, each area under a plain heading, divided by
+   hairlines. A row: the figure in tabular figures, its name, and a word when it needs one. The
+   name comes first in the markup, so a screen reader says what a number is before reading it. */
+.dash-top {
+  display: grid;
+  gap: var(--space-5);
+  align-items: start;
+  margin-bottom: var(--space-5);
+}
+@media (min-width: 64rem) {
+  .dash-top {
+    grid-template-columns: minmax(0, 3fr) minmax(16rem, 2fr);
+  }
+  .dash-top-single {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.needs-now > h2,
+.dash-area > h3 {
+  margin: 0 0 var(--space-2);
+}
+.dash-area > h3 {
+  font-size: var(--text-base);
+}
+.metrics {
+  display: grid;
+}
+.metric {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  padding: var(--space-1) 0;
+  border-top: 1px solid var(--hairline);
+}
+.metric:first-child {
+  border-top: 0;
+}
+.metric-link {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: var(--space-3);
+  min-height: var(--target-min);
+  align-content: center;
+  border-radius: var(--radius-md);
+  color: var(--colour-text);
+  text-decoration: none;
+}
+.metric-link:hover .metric-label {
+  color: var(--interactive-text);
+  text-decoration: underline;
+}
+.metric-label {
+  grid-column: 2;
+  grid-row: 1;
+}
+.metric-figure {
+  grid-column: 1;
+  grid-row: 1;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-figure);
+  text-align: right;
+}
+/* Needs action now: a group per need, its heading the word with its mark. */
+.metric-group + .metric-group {
+  margin-top: var(--space-3);
+}
+.metric-group-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+.metric-group-title::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--status-mark);
+}
+.metric-action {
+  --status-mark: var(--status-critical);
+}
+.metric-action > .metric-group-title {
+  color: var(--danger);
+}
+.metric-attention {
+  --status-mark: var(--status-warning);
+}
+.metric-attention > .metric-group-title {
+  color: var(--warning);
+}
+.metric-detail {
+  grid-column: 1 / -1;
+  padding-left: calc(3.5rem + var(--space-3));
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+.all-clear,
+.metric-moved {
+  margin: 0;
+  color: var(--text-muted);
+}
+/* The areas flow into columns; each has a hairline above it and moves up 1 px, and the panel
+   clips, so the lines show only between rows, never along the panel's top edge. */
+.dash-areas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: 0 var(--space-6);
+  overflow: hidden;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.dash-area {
+  margin-top: -1px;
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--hairline);
+}
+.dash-area .share {
+  margin-top: var(--space-3);
+}
+.metric-more {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--hairline);
+}
+.metric-more-title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+}
+
+/* ================================================================ the share bar (12.3, 12.4) */
+/* A 12 px bar of parts with 2 px gaps, rounded only at its ends, and a legend with each
+   part's count and per cent. Series colours in order; "Other" in grey, last. */
+.share {
+  display: grid;
+  gap: var(--space-2);
+}
+.share-bar {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.share-empty .share-bar {
+  background: var(--surface-sunken);
+}
+.share-seg {
+  flex: 0 1 0;
+  min-width: 4px;
+  background: var(--seg);
+}
+.series-1 {
+  --seg: var(--chart-1);
+}
+.series-2 {
+  --seg: var(--chart-2);
+}
+.series-3 {
+  --seg: var(--chart-3);
+}
+.series-4 {
+  --seg: var(--chart-4);
+}
+.series-other {
+  --seg: var(--chart-other);
+}
+/* An order of severity (priority), matching the pills. */
+.series-critical {
+  --seg: var(--status-critical);
+}
+.series-warning {
+  --seg: var(--status-warning);
+}
+.series-muted {
+  --seg: var(--text-muted);
+}
+.series-light {
+  --seg: var(--chart-other);
+}
+.series-none {
+  --seg: transparent;
+}
+.share-seg.series-none,
+.share-key.series-none::before {
+  border: 1px solid var(--border-strong);
+}
+.share-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--colour-text);
+  font-size: var(--text-xs);
+}
+.share-key {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.share-key::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-sm);
+  background: var(--seg);
+}
+.share-val {
+  color: var(--text-secondary-on-white);
+}
+.share-note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+/* ================================================================ health (12.4) */
+/* A score out of 100 is one figure, not a ring. */
+.health {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+  align-items: flex-start;
+}
+.health-text {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+.health-text h2 {
+  margin-top: 0;
+  margin-bottom: var(--space-2);
+}
+.health-score {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+}
+.health-figure {
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-figure);
+  line-height: 1;
+}
+.health-of {
+  color: var(--text-secondary-on-white);
+  font-size: var(--text-sm);
+}
+.health-band {
+  margin: 0 0 var(--space-2);
+}
+.site-health {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.how {
+  margin-top: var(--space-2);
+}
+.how summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  cursor: pointer;
+  color: var(--interactive-text);
+  font-weight: var(--weight-medium);
+}
+.how-table {
+  margin: var(--space-2) 0 var(--space-3);
+}
+
+/* ================================================================ forms (14) */
+/* Labels above (weight 500), help under the field in secondary text, a hover border in
+   charcoal, the teal focus ring, and errors with a mark in --danger, a red border and a
+   3 px inset edge. "(optional)" is quieter than the label. Fields stay 44 px: NorthFend is
+   filled in on phones and by gloved hands (D106). */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.field label,
+.label {
+  font-weight: var(--weight-medium);
+}
+.field-optional {
+  color: var(--text-muted);
+  font-weight: var(--weight-regular);
+}
+.field input,
+.field select,
+.field textarea,
+.input {
+  width: 100%;
+  min-height: var(--target-min);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface-1);
+  color: var(--colour-text);
+  font: inherit;
+}
+.field input:hover,
+.field select:hover,
+.field textarea:hover,
+.input:hover {
+  border-color: var(--colour-text);
+}
+.field input:focus-visible,
+.field select:focus-visible,
+.field textarea:focus-visible,
+.input:focus-visible {
+  box-shadow: var(--ring);
+}
+.field textarea {
+  min-height: 8rem;
+}
+.field input[aria-invalid='true'],
+.field select[aria-invalid='true'],
+.field textarea[aria-invalid='true'],
+.input[aria-invalid='true'] {
+  border-color: var(--danger);
+  box-shadow: inset 3px 0 0 var(--danger);
+}
+.field input:disabled,
+.field select:disabled,
+.field textarea:disabled,
+.field input[readonly],
+.input:disabled {
+  background: var(--surface-sunken);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+.field-check {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--target-min);
+}
+.field-check input {
+  width: 24px;
+  height: 24px;
+  min-height: 0;
+  accent-color: var(--interactive);
+}
+.field-check input:hover {
+  border-color: transparent;
+}
+.hint {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+.field-error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  color: var(--danger);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+.field-error-mark {
+  flex: none;
+  margin-top: 0.125rem;
+}
+/* The error summary at the top of a submitted form, and the form's confirmation. */
+.form-error,
+.form-message {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+}
+.form-error {
+  background: var(--danger-bg);
+  color: var(--danger);
+  box-shadow: inset 3px 0 0 var(--status-critical);
+}
+.form-error-title {
+  margin: 0;
+  font-weight: var(--weight-semibold);
+}
+.form-error-list {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-5);
+}
+.form-error a {
+  color: var(--danger);
+}
+.form-message {
+  background: var(--success-bg);
+  color: var(--success);
+  box-shadow: inset 3px 0 0 var(--status-success);
+}
+/* A form's sections: a legend and a hairline above each, no box round them. */
+fieldset {
+  /* A fieldset keeps its content's widest line by default; let it shrink to the screen
+     (320 px reflow, S8-2, 1.4.10). */
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-4) 0 0;
+  border: 0;
+  border-top: 1px solid var(--hairline);
+}
+legend {
+  padding: 0 var(--space-2) 0 0;
+  font-weight: var(--weight-semibold);
+}
+
+/* ================================================================ states (15) */
+/* Banners: a tint, the status's darker word colour, a 3 px edge in its mark colour and a
+   mark, above the content and never over it. Offline is neutral: it says what is kept. */
+.notice {
+  --notice-text: var(--colour-text);
+  --notice-bg: var(--surface-1);
+  --notice-edge: var(--border-strong);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--notice-bg);
+  color: var(--notice-text);
+  box-shadow: inset 3px 0 0 var(--notice-edge);
+}
+/* A banner with a mark: the mark, then its words in one span. */
+.notice:has(> .notice-mark) {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+.notice-mark {
+  flex: none;
+  margin-top: 0.125rem;
+}
+.notice-neutral {
+  --notice-text: var(--neutral);
+  --notice-bg: var(--neutral-bg);
+  --notice-edge: var(--text-muted);
+}
+.notice-info {
+  --notice-text: var(--info);
+  --notice-bg: var(--info-bg);
+  --notice-edge: var(--status-info);
+}
+.notice-success {
+  --notice-text: var(--success);
+  --notice-bg: var(--success-bg);
+  --notice-edge: var(--status-success);
+}
+.notice-warning {
+  --notice-text: var(--warning);
+  --notice-bg: var(--warning-bg);
+  --notice-edge: var(--status-warning);
+}
+.notice-critical {
+  --notice-text: var(--danger);
+  --notice-bg: var(--danger-bg);
+  --notice-edge: var(--status-critical);
+}
+.notice a {
+  color: inherit;
+}
+.licence-banner {
+  margin: 0 0 var(--space-5);
+}
+
+/* Empty and error states: centred in their card, the heading one step up, the words in
+   secondary text, then the action. */
+.empty,
+.state-error {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-5);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-1);
+  text-align: center;
+}
+.state-error {
+  box-shadow: inset 3px 0 0 var(--status-critical);
+}
+.empty h2,
+.state-error h1 {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+.empty p,
+.state-error p {
+  margin: 0;
+  max-width: 34rem;
+  color: var(--text-muted);
+}
+.empty .form-actions,
+.state-error .form-actions {
+  justify-content: center;
+}
+.empty-art img {
+  display: block;
+  width: min(16rem, 70vw);
+  height: auto;
+  border-radius: var(--radius-md);
+}
+
+/* Skeletons: grey shapes in the layout of the content, shimmering gently (instant under
+   reduced motion). Never a page spinner. */
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+.skeleton {
+  display: block;
+  height: 1.25rem;
+  margin-bottom: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    90deg,
+    var(--colour-skeleton) 25%,
+    var(--surface-3) 50%,
+    var(--colour-skeleton) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+.skeleton-title {
+  width: 40%;
+  height: 2rem;
+}
+.skeleton-label {
+  width: 30%;
+}
+.skeleton-figure {
+  width: 6rem;
+  height: 2.5rem;
+}
+.skeleton-tile {
+  height: 6rem;
+  border-radius: var(--radius-lg);
+}
+/* A metric or list row: the row's own height. */
+.skeleton-row {
+  height: var(--target-min);
+  margin-bottom: var(--space-2);
+}
+
+/* ================================================================ crisp surface (10.7) */
+/* A link standing on its own (a code or name in a table, a breadcrumb, a list of procedures)
+   is teal without an underline: its place already says it is a link. It is underlined when
+   pointed at or focused. A link in a sentence keeps its underline (1.4.1). A code or name
+   that opens a record in a table is weight 600. */
+.table td a,
+.table th a,
+.breadcrumbs a,
+.sop-topics a,
+.sop-list a,
+.card-more a {
+  text-decoration: none;
+}
+.table td a:hover,
+.table th a:hover,
+.breadcrumbs a:hover,
+.sop-topics a:hover,
+.sop-list a:hover,
+.card-more a:hover,
+.table td a:focus-visible,
+.table th a:focus-visible,
+.breadcrumbs a:focus-visible,
+.sop-topics a:focus-visible,
+.sop-list a:focus-visible,
+.card-more a:focus-visible {
+  text-decoration: underline;
+}
+.table td > a:first-child,
+.table th > a:first-child {
+  font-weight: var(--weight-semibold);
+}
+
+/* ================================================================ Sprint 15: the 9 Dec revisions */
+/* The highlight panel (freshness revision): at most one per page, for getting started or a key
+   notice, never for a status. */
+.panel-highlight {
+  border-color: var(--highlight-border);
+  background: var(--highlight-bg);
+}
+.panel-highlight > h2 {
+  color: var(--highlight-title);
+}
+
+/* Joined search (10.7): the magnifier inside the box (.search-boxed, the top bar's) and the
+   Search button joined to its end. */
+.search.search-joined {
+  align-items: stretch;
+  gap: 0;
+}
+.search-joined input[type='search'] {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.search-joined input[type='search']:focus-visible {
+  position: relative;
+  z-index: 1;
+}
+.search-joined .button {
+  margin-left: -1px;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+/* The row menu (10.7): an outlined icon button, 32 px drawn inside a 44 px target (NorthFend
+   keeps 44 px targets for gloves), the full 44 px on a touch screen. It turns the soft tint with
+   a teal edge when pointed at or open, and keeps the 60% rest state of 11.6. */
+.row-menu-button::before {
+  content: '';
+  position: absolute;
+  inset: calc((var(--target-min) - 2rem) / 2);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius-md);
+  background: var(--colour-card);
+}
+.row-menu-button > svg {
+  position: relative;
+}
+.row-menu-button:hover,
+.row-menu-button[aria-expanded='true'] {
+  color: var(--filter-text);
+}
+.row-menu-button:hover::before,
+.row-menu-button[aria-expanded='true']::before {
+  border-color: var(--interactive);
+  background: var(--filter-bg);
+}
+@media (pointer: coarse) {
+  .row-menu-button::before {
+    inset: 0;
+  }
+}
+
+/* Two-line cells (10.7): the muted detail under a value, 14 px in secondary text. */
+.table td .hint.block {
+  margin-top: var(--space-0-5);
+}

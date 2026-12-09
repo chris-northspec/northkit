@@ -39,8 +39,8 @@ h1,
 }
 
 /* ---------------------------------------------------------------- the signature */
-/* Eyebrow: small caps label with a 10 x 3 tick. Neutral by default; accent on the hero
-   card; the status colour on an alert card. */
+/* Eyebrow: a 13 px letter-spaced label above a title (standard 16, 10.5). No tick, no
+   colour: the crisp surface (10.7) drops the decorative marks. */
 .eyebrow {
   display: inline-flex;
   align-items: center;
@@ -52,23 +52,6 @@ h1,
   text-transform: uppercase;
   color: var(--text-muted);
   line-height: var(--leading-tight);
-}
-.eyebrow::before {
-  content: '';
-  width: 10px;
-  height: 3px;
-  flex: none;
-  border-radius: var(--radius-pill);
-  background: var(--neutral-400);
-}
-.eyebrow-hero::before {
-  background: var(--copper);
-}
-.eyebrow-danger::before {
-  background: var(--colour-danger);
-}
-.eyebrow-warning::before {
-  background: var(--colour-warning);
 }
 
 /* The accent spine: a 4 px bar across the top of the one hero card on a screen. */
@@ -82,18 +65,6 @@ h1,
   inset: 0 0 auto 0;
   height: 3px;
   background: var(--copper);
-}
-
-/* The dashed footer: change chip on the left, link on the right. */
-.card-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-top: var(--space-4);
-  padding-top: var(--space-3);
-  border-top: 1px dashed var(--hairline-dashed);
-  font-size: var(--text-sm);
 }
 
 /* ---------------------------------------------------------------- cards */
@@ -151,20 +122,15 @@ a.card-link:hover,
   gap: var(--space-1);
   min-width: 0;
 }
-/* An icon chip: a 32 px rounded square, accent-50 fill, accent-700 icon. */
+/* A card's icon: a plain 20 px line icon in secondary text beside the title, never a tinted
+   square (standard 16, 10.7: no icon chips). */
 .icon-chip {
   display: inline-grid;
   place-items: center;
   flex: none;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-md);
-  background: var(--interactive-weak);
-  color: var(--interactive-text);
-}
-.icon-chip-neutral {
-  background: var(--neutral-200);
-  color: var(--neutral-700);
+  width: 24px;
+  height: 24px;
+  color: var(--text-muted);
 }
 .icon {
   flex: none;
@@ -275,6 +241,7 @@ a.card-link:hover,
   font-variant-numeric: tabular-nums;
 }
 .summary-strip .figure-unit {
+  white-space: nowrap;
   font-family: var(--font-sans);
   font-size: var(--text-sm);
   font-weight: var(--weight-regular);
@@ -420,29 +387,6 @@ a.card-link:hover,
   color: var(--status-attention-text);
 }
 
-/* ---------------------------------------------------------------- pills */
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: 2px var(--space-3);
-  border: 1px solid var(--hairline-dashed);
-  border-radius: var(--radius-pill);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-semibold);
-  line-height: var(--leading-normal);
-  white-space: nowrap;
-  background: var(--status-neutral-bg);
-  color: var(--status-neutral-text);
-}
-.badge::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-}
-
 /* ---------------------------------------------------------------- avatars and chips */
 .avatar {
   display: inline-grid;
@@ -462,14 +406,6 @@ a.card-link:hover,
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-}
-.filter-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: 0 0 var(--space-4);
-  padding: 0;
-  list-style: none;
 }
 
 /* ---------------------------------------------------------------- tables (v2) */
@@ -498,61 +434,6 @@ a.card-link:hover,
 .table-toolbar .grow {
   flex: 1 1 auto;
 }
-.table-wrap {
-  background: var(--surface-1);
-  border: 0;
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-1);
-}
-table.dt {
-  --row-height: 52px;
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-}
-[data-density='compact'] table.dt,
-table.dt[data-density='compact'] {
-  --row-height: 44px;
-}
-table.dt thead th {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  padding: var(--space-3) var(--space-4);
-  background: var(--surface-2);
-  border-bottom: 1px solid var(--hairline);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-semibold);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--neutral-600);
-  text-align: left;
-  white-space: nowrap;
-}
-table.dt thead th.num {
-  text-align: right;
-}
-table.dt td {
-  height: var(--row-height);
-  padding: var(--space-2) var(--space-4);
-  border-bottom: 1px solid var(--hairline);
-  vertical-align: middle;
-  background: transparent;
-}
-table.dt tbody tr:last-child td {
-  border-bottom: 0;
-}
-table.dt tbody tr {
-  transition: background var(--duration-fast) var(--ease-out);
-}
-table.dt tbody tr:hover,
-table.dt tbody tr:focus-within {
-  background: var(--row-hover);
-}
-table.dt td.num {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
 .cell-identity {
   display: flex;
   align-items: center;
@@ -574,77 +455,6 @@ table.dt td.num {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.row-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--space-2);
-  opacity: 0;
-  transition: opacity var(--duration-fast) var(--ease-out);
-}
-tr:hover .row-actions,
-tr:focus-within .row-actions,
-.row-actions:focus-within {
-  opacity: 1;
-}
-@media (hover: none) {
-  .row-actions {
-    opacity: 1;
-  }
-}
-.kebab {
-  position: relative;
-}
-.kebab summary {
-  display: grid;
-  place-items: center;
-  width: var(--target-min);
-  height: var(--target-min);
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  list-style: none;
-  color: var(--neutral-700);
-}
-.kebab summary::-webkit-details-marker {
-  display: none;
-}
-.kebab summary:hover {
-  background: var(--neutral-200);
-}
-.kebab[open] summary {
-  background: var(--neutral-200);
-}
-.kebab-menu {
-  position: absolute;
-  right: 0;
-  top: calc(100% + var(--space-1));
-  z-index: 5;
-  display: grid;
-  min-width: 12rem;
-  padding: var(--space-2);
-  background: var(--surface-3);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-3);
-}
-.kebab-menu a,
-.kebab-menu button {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--target-min);
-  padding: 0 var(--space-3);
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--colour-text);
-  font: inherit;
-  text-align: left;
-  text-decoration: none;
-  cursor: pointer;
-}
-.kebab-menu a:hover,
-.kebab-menu button:hover {
-  background: var(--surface-sunken);
 }
 .density-toggle {
   display: inline-flex;
@@ -675,59 +485,71 @@ tr:focus-within .row-actions,
   flex-wrap: wrap;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
-  border-top: 1px dashed var(--hairline-dashed);
+  border-top: 1px solid var(--hairline);
   font-size: var(--text-sm);
   color: var(--colour-text-muted);
 }
-/* On a phone each row is a stacked card with the same parts. */
-@media (max-width: 47.99rem) {
-  table.dt,
-  table.dt tbody,
-  table.dt tr,
-  table.dt td {
-    display: block;
+/* The one table (components.css) with NorthKit's extras: the comfortable and compact rows the
+   density toggle chooses, the first cell of a phone card (no column name) flush left, and the
+   summary strip's figures in NorthFend's own markup as well as NorthKit's. */
+@media (min-width: 40.01rem) {
+  [data-density='compact'] .table tbody td,
+  [data-density='compact'] .table tbody th {
+    height: var(--row-h-dense);
   }
-  table.dt thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-  }
-  table.dt tbody tr {
-    margin: var(--space-3);
-    padding: var(--space-3) var(--space-4);
-    background: var(--surface-1);
-    border-radius: var(--radius-md);
-    box-shadow: var(--shadow-1);
-  }
-  table.dt td {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--space-3);
-    height: auto;
-    padding: var(--space-1) 0;
-    border: 0;
-    text-align: right;
-  }
-  table.dt td[data-label]::before {
-    content: attr(data-label);
-    flex: 0 0 6.5rem;
-    color: var(--colour-text-muted);
-    font-size: var(--text-sm);
-    text-align: left;
-  }
-  table.dt td.cell-first {
-    display: block;
+}
+@media (max-width: 40rem) {
+  .table.table-cards td.cell-first {
+    padding-left: 0;
     padding-bottom: var(--space-2);
-    text-align: left;
   }
-  table.dt td.cell-first::before {
-    display: none;
+  .table.table-cards td.cell-first::before {
+    content: none;
   }
-  .row-actions {
-    opacity: 1;
+  .table.table-cards td.cell-first .cell-sub {
+    white-space: normal;
   }
+}
+/* A row's actions: one outlined action and the row menu, on one line, at the end. */
+.row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+.row-actions .button {
+  white-space: nowrap;
+}
+.summary-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-height: var(--target-min);
+  padding: var(--space-4) var(--space-5);
+  color: var(--colour-text);
+  text-decoration: none;
+}
+.summary-figure {
+  order: -1;
+  text-align: start;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-figure);
+  line-height: 1;
+}
+.summary-label {
+  color: var(--colour-text-muted);
+  font-size: var(--text-sm);
+}
+.summary-note {
+  color: var(--colour-text-muted);
+  font-size: var(--text-xs);
+}
+.summary-attention {
+  color: var(--warning);
+  font-weight: var(--weight-semibold);
 }
 
 /* ---------------------------------------------------------------- split layout and needs action */
@@ -800,53 +622,10 @@ tr:focus-within .row-actions,
   margin: 0;
 }
 
-/* ---------------------------------------------------------------- empty, loading and error states */
-.empty {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-3);
-  padding: var(--space-8) var(--space-5);
-  border-radius: var(--radius-lg);
-  background: var(--surface-1);
-  box-shadow: var(--shadow-1);
-  text-align: center;
-}
-.empty h2 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-xl);
-}
-.empty .muted {
-  max-width: 34rem;
-}
-@keyframes shimmer {
-  from {
-    background-position: 200% 0;
-  }
-  to {
-    background-position: -200% 0;
-  }
-}
-.skeleton {
-  display: block;
-  border-radius: var(--radius-sm);
-  background: linear-gradient(
-    90deg,
-    var(--colour-skeleton) 25%,
-    var(--surface-2) 50%,
-    var(--colour-skeleton) 75%
-  );
-  background-size: 200% 100%;
-  animation: shimmer 1.6s linear infinite;
-}
+/* ---------------------------------------------------------------- loading: the card-shaped skeleton */
 .skeleton-card {
   min-height: 9.5rem;
   border-radius: var(--radius-lg);
-}
-.skeleton-row {
-  height: 52px;
-  margin-bottom: var(--space-2);
-  border-radius: var(--radius-md);
 }
 
 /* ---------------------------------------------------------------- buttons, inputs */
@@ -1220,14 +999,6 @@ tr:focus-within .row-actions,
   display: block;
   height: 100%;
   background: var(--viz-1);
-}
-.tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: 0 0 var(--space-4);
-  padding: 0;
-  list-style: none;
 }
 
 /* ---------------------------------------------------------------- older panels, sign-in, small helpers */

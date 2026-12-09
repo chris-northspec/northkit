@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Download, Eye, LogIn, LogOut, Printer, Search } from 'lucide-react';
+import { Download, LogIn, LogOut, Printer, Search } from 'lucide-react';
 import {
   can,
   ITEM_STATUSES,
@@ -10,10 +10,12 @@ import {
   siteChoices,
   STATUS_LABELS,
 } from '@northkit/core';
-import { FilterChips } from '@/components/filter-chips';
+import { FilterTokens } from '@/components/filter-tokens';
+import { RowMenu } from '@/components/row-menu';
+import { SidePanel } from '@/components/side-panel';
 import { ItemStatusPill } from '@/components/badges';
 import { EmptyState, orDash } from '@/components/states';
-import { CardHead, Person, RowMenu } from '@/components/ui/primitives';
+import { CardHead, Person } from '@/components/ui/primitives';
 import { DensityToggle } from '@/components/ui/density-toggle';
 import { KindChip } from '@/components/ui/kind-icon';
 import { n, ukDay } from '@/lib/format';
@@ -53,6 +55,14 @@ export default async function ItemsPage({
   const filtered = chips.length > 0;
   const count = `${result.total.toLocaleString('en-GB')} ${result.total === 1 ? 'item' : 'items'}`;
   const canMove = can(session.actor, 'checkouts.create');
+  // The side panel (standard 16, 11.7): a quick look at one row the list already loaded.
+  const panelId = firstValues(await searchParams).panel;
+  const panelRow = panelId ? result.rows.find((r) => r.id === panelId) : undefined;
+  const listHref = (changes: Record<string, string | undefined> = {}) =>
+    hrefWith('/items', base, {
+      page: result.page > 1 ? String(result.page) : undefined,
+      ...changes,
+    });
 
   return (
     <>
@@ -171,7 +181,7 @@ export default async function ItemsPage({
       </div>
 
       {/* The table card carries the count; the chips only show when a filter is on. */}
-      {chips.length ? <FilterChips chips={chips} count={count} /> : null}
+      <FilterTokens chips={chips} />
 
       {result.rows.length === 0 ? (
         filtered ? (
@@ -209,7 +219,7 @@ export default async function ItemsPage({
               <DensityToggle targetId="items-card" />
             </div>
             <div className="table-wrap" role="region" aria-label="Items" tabIndex={0}>
-              <table className="dt">
+              <table className="table table-cards">
                 <thead>
                   <tr>
                     <th scope="col">Item</th>
@@ -243,7 +253,7 @@ export default async function ItemsPage({
                             <KindChip kindName={r.kindName} />
                           )}
                           <span className="cell-text">
-                            <Link className="cell-main" href={`/items/${r.id}`}>
+                            <Link className="cell-main code" href={`/items/${r.id}`}>
                               {r.assetNumber}
                             </Link>
                             <span className="cell-sub">
@@ -277,37 +287,34 @@ export default async function ItemsPage({
                           '—'
                         )}
                       </td>
-                      <td data-label="Actions">
+                      <td className="row-menu-cell">
                         <div className="row-actions">
-                          <Link className="button" href={`/items/${r.id}`}>
-                            <Eye size={16} className="icon" aria-hidden="true" />
-                            View
-                          </Link>
                           {canMove && r.status === 'available' ? (
-                            <Link className="button" href={`/move/out?item=${r.id}`}>
-                              <LogOut size={16} className="icon" aria-hidden="true" />
-                              Check out
-                            </Link>
-                          ) : null}
-                        </div>
-                        <RowMenu label={`More actions for ${r.assetNumber}`}>
-                          <Link href={`/items/${r.id}`}>
-                            <Eye size={16} className="icon" aria-hidden="true" />
-                            View the item
-                          </Link>
-                          {canMove && r.status === 'available' ? (
-                            <Link href={`/move/out?item=${r.id}`}>
+                            <Link className="button button-outline" href={`/move/out?item=${r.id}`}>
                               <LogOut size={16} className="icon" aria-hidden="true" />
                               Check out
                             </Link>
                           ) : null}
                           {canMove && r.status === 'out' ? (
-                            <Link href={`/move/in?item=${r.id}`}>
+                            <Link className="button button-outline" href={`/move/in?item=${r.id}`}>
                               <LogIn size={16} className="icon" aria-hidden="true" />
                               Check in
                             </Link>
                           ) : null}
-                        </RowMenu>
+                          <RowMenu
+                            code={r.assetNumber}
+                            quickLookHref={listHref({ panel: r.id })}
+                            actions={[
+                              { href: `/items/${r.id}`, label: 'Open the item' },
+                              ...(canMove && r.status === 'available'
+                                ? [{ href: `/move/out?item=${r.id}`, label: 'Check out' }]
+                                : []),
+                              ...(canMove && r.status === 'out'
+                                ? [{ href: `/move/in?item=${r.id}`, label: 'Check in' }]
+                                : []),
+                            ]}
+                          />
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -315,6 +322,56 @@ export default async function ItemsPage({
               </table>
             </div>
           </section>
+          {panelRow ? (
+            <SidePanel
+              code={panelRow.assetNumber}
+              name={[
+                panelRow.kindName,
+                [panelRow.make, panelRow.model].filter(Boolean).join(' ') || panelRow.description,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+              status={<ItemStatusPill status={panelRow.status} />}
+              openHref={`/items/${panelRow.id}`}
+              openLabel="Open the item"
+              closeHref={listHref()}
+            >
+              <dl className="facts">
+                <div>
+                  <dt>Where it is</dt>
+                  <dd>{panelRow.holderName ?? orDash(panelRow.locationName)}</dd>
+                </div>
+                <div>
+                  <dt>Depot</dt>
+                  <dd>{panelRow.siteCode}</dd>
+                </div>
+                <div>
+                  <dt>Due back</dt>
+                  <dd>
+                    {panelRow.status === 'out' && panelRow.dueBackOn
+                      ? `${ukDay(panelRow.dueBackOn)}${panelRow.overdue ? ' (overdue)' : ''}`
+                      : '—'}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Serial number</dt>
+                  <dd>{orDash(panelRow.serialNumber)}</dd>
+                </div>
+                {panelRow.isKit ? (
+                  <div>
+                    <dt>Kit</dt>
+                    <dd>Kit of {panelRow.partCount}</dd>
+                  </div>
+                ) : null}
+                {panelRow.kitAssetNumber ? (
+                  <div>
+                    <dt>In kit</dt>
+                    <dd className="code">{panelRow.kitAssetNumber}</dd>
+                  </div>
+                ) : null}
+              </dl>
+            </SidePanel>
+          ) : null}
 
           {result.pages > 1 ? (
             <nav className="pager" aria-label="Pages">
