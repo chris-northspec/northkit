@@ -34,6 +34,7 @@ function ruleInput(form: FormData): RuleInput {
     intervalValue: text(form, 'intervalValue'),
     intervalUnit: text(form, 'intervalUnit') as RuleInput['intervalUnit'],
     required: checked(form, 'required'),
+    checklist: text(form, 'checklist'),
     note: text(form, 'note'),
   };
 }

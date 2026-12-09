@@ -58,7 +58,7 @@ export async function setTrustedProxiesAction(_s: FormState, form: FormData): Pr
   });
 }
 
-/** One working rule (reminder days, days out, timeout warning). The value is a number, or comma-separated numbers. */
+/** One working rule (reminder days, days out, timeout warning, the expired-certificate block). The value is a number, comma-separated numbers, or on/off. */
 export async function updateSettingAction(_s: FormState, form: FormData): Promise<FormState> {
   const { actor } = await requireSession();
   return formAction(form, async () => {
@@ -69,11 +69,17 @@ export async function updateSettingAction(_s: FormState, form: FormData): Promis
       revalidatePath('/settings');
       return { message: 'Saved.' };
     }
+    // An on-or-off rule (a tick box): absent means off.
+    if (key === 'inspections.block_expired_certificate') {
+      await updateSetting(db(), actor, key, raw === 'on' || raw === 'true');
+      revalidatePath('/settings');
+      return { message: 'Saved.' };
+    }
     const parts = raw
       .split(',')
       .map((p) => p.trim())
       .filter(Boolean);
-    if (parts.length === 0 || parts.some((p) => !/^d+$/.test(p)))
+    if (parts.length === 0 || parts.some((p) => !/^\d+$/.test(p)))
       throw new ValidationError('Use whole numbers only.', { value: 'Use whole numbers only.' });
     const numbers = parts.map(Number);
     // The two single-number rules take one number; reminder days take a list.

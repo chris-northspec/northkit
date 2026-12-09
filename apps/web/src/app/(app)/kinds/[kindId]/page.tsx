@@ -8,7 +8,13 @@ import {
   RULE_TYPE_LABELS,
   RULE_TYPES,
 } from '@northkit/core';
-import { ActionForm, CheckField, Field, SelectField } from '@/components/form/action-form';
+import {
+  ActionForm,
+  CheckField,
+  Field,
+  SelectField,
+  TextAreaField,
+} from '@/components/form/action-form';
 import { InUsePill, StatusPill } from '@/components/badges';
 import { RecordHeader } from '@/components/record-header';
 import { orDash } from '@/components/states';
@@ -114,6 +120,14 @@ export default async function KindPage({ params }: { params: Promise<{ kindId: s
                         label="Required for this kind"
                         defaultChecked={r.required}
                       />
+                      <TextAreaField
+                        name="checklist"
+                        label="Pre-use checklist (one line per check, up to 20)"
+                        hint="Asked at check-out for a pre-use rule; ignored for other types. A “no” to any line records a failed check and quarantines the item."
+                        defaultValue={r.checklist.join('\n')}
+                        rows={4}
+                        maxLength={4000}
+                      />
                       <Field
                         name="note"
                         label="Note"
@@ -134,6 +148,13 @@ export default async function KindPage({ params }: { params: Promise<{ kindId: s
                     {r.required ? ' · required' : ''}
                   </>
                 )}
+                {r.checklist.length ? (
+                  <ul className="muted small checklist-lines">
+                    {r.checklist.map((l) => (
+                      <li key={l}>{l}</li>
+                    ))}
+                  </ul>
+                ) : null}
                 {r.note ? <p className="muted small">{r.note}</p> : null}
               </li>
             ))}
@@ -174,6 +195,13 @@ export default async function KindPage({ params }: { params: Promise<{ kindId: s
               />
             </div>
             <CheckField name="required" label="Required for this kind" />
+            <TextAreaField
+              name="checklist"
+              label="Pre-use checklist (one line per check, up to 20)"
+              hint="Only for a pre-use rule: what the person checks at check-out."
+              rows={4}
+              maxLength={4000}
+            />
             <Field
               name="note"
               label="Note"

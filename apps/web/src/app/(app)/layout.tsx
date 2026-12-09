@@ -3,6 +3,7 @@ import { headers } from 'next/headers';
 import {
   ArrowLeftRight,
   Boxes,
+  ClipboardCheck,
   ClipboardList,
   FileUp,
   Hand,
@@ -56,6 +57,12 @@ const NAV: { heading?: string; items: NavItem[] }[] = [
     items: [
       { href: '/items', label: 'Items', icon: Boxes, needs: 'items.view' },
       { href: '/kinds', label: 'Kinds', icon: Tag, needs: 'items.view' },
+      {
+        href: '/inspections',
+        label: 'Inspections',
+        icon: ClipboardCheck,
+        needs: 'inspections.view',
+      },
       { href: '/who-has-what', label: 'Who has what', icon: Users, needs: 'checkouts.view' },
       { href: '/my-kit', label: 'My kit', icon: Hand, needs: 'checkouts.view' },
     ],
