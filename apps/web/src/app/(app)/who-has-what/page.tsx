@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Download, MapPin, Store, Truck, Users } from 'lucide-react';
 import { WHO_LABELS, whoHasWhat, whoViewFrom, type HeldItem, type WhoView } from '@northkit/core';
 import { ItemStatusPill } from '@/components/badges';
+import { Tabs } from '@/components/tabs';
 import { EmptyState } from '@/components/states';
 import { CardHead, Person } from '@/components/ui/primitives';
 import { KindChip } from '@/components/ui/kind-icon';
@@ -85,32 +86,23 @@ export default async function WhoHasWhatPage({
         </li>
       </ul>
 
-      <ul className="tabs" aria-label="Group by">
-        {(Object.keys(WHO_LABELS) as WhoView[]).map((v) => {
-          const Icon = VIEW_ICONS[v];
-          return (
-            <li key={v}>
-              <Link
-                className={`button${v === view ? ' button-primary' : ''}`}
-                href={`?${new URLSearchParams({ view: v, ...(onlyOverdue ? { overdue: '1' } : {}) })}`}
-                aria-current={v === view ? 'page' : undefined}
-              >
-                <Icon size={16} className="icon" aria-hidden="true" />
-                {WHO_LABELS[v]}
-              </Link>
-            </li>
-          );
-        })}
-        <li>
-          <Link
-            className="button"
-            href={onlyOverdue ? `?view=${view}` : query({ overdue: '1' })}
-            aria-current={onlyOverdue ? 'true' : undefined}
-          >
-            {onlyOverdue ? 'Show everything' : 'Only overdue returns'}
-          </Link>
-        </li>
-      </ul>
+      <Tabs
+        label="Group by"
+        tabs={(Object.keys(WHO_LABELS) as WhoView[]).map((v) => ({
+          href: `?${new URLSearchParams({ view: v, ...(onlyOverdue ? { overdue: '1' } : {}) })}`,
+          label: WHO_LABELS[v],
+          current: v === view,
+        }))}
+      />
+      <p>
+        <Link
+          className="button"
+          href={onlyOverdue ? `?view=${view}` : query({ overdue: '1' })}
+          aria-current={onlyOverdue ? 'true' : undefined}
+        >
+          {onlyOverdue ? 'Show everything' : 'Only overdue returns'}
+        </Link>
+      </p>
 
       {groups.length === 0 ? (
         <EmptyState
@@ -163,7 +155,7 @@ function GroupCard({
         <DensityToggle targetId={id} />
       </div>
       <div className="table-wrap" role="region" aria-label={`Kit with ${group.label}`} tabIndex={0}>
-        <table className="dt">
+        <table className="table table-cards">
           <thead>
             <tr>
               <th scope="col">Item</th>

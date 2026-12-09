@@ -80,7 +80,7 @@ function DepotsPanel({ depots }: { depots: DepotRow[] }) {
         <DensityToggle targetId="depots-card" />
       </div>
       <div className="table-wrap" role="region" aria-label="Depots" tabIndex={0}>
-        <table className="dt">
+        <table className="table table-cards">
           <thead>
             <tr>
               <th scope="col">Depot</th>
