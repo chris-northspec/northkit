@@ -5,7 +5,7 @@ import { KindChip } from '@/components/ui/kind-icon';
 import { STATUS_WORDS, type OfflineSnapshot, type SnapshotItem } from '@/lib/offline/snapshot';
 import { newId, submit, type SubmitResult } from '@/lib/offline/submit';
 import { ItemPicker } from './item-picker';
-import { Done, MoveShell, ScanError, StepHead } from './move-shell';
+import { Done, MoveShell, ScanError, StepHead, StillSending } from './move-shell';
 
 // Report missing (S3-2, CO-4): sets the item to missing, records who reported it and when,
 // and puts it on the Needs action panel. A person records it as found, where it turned up.
@@ -129,6 +129,7 @@ function Flow({
       <p className="muted">
         It will show on the needs-action panel until someone records it as found.
       </p>
+      <StillSending busy={busy} />
       <div className="sticky-bottom scan-actions">
         <button
           type="button"

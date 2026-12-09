@@ -8,7 +8,7 @@ import { newId, submit } from '@/lib/offline/submit';
 import { flush } from '@/lib/offline/sync';
 import type { OfflineSnapshot, SnapshotItem } from '@/lib/offline/snapshot';
 import { ItemPicker } from './item-picker';
-import { MoveShell, ScanError, StepHead } from './move-shell';
+import { MoveShell, ScanError, StepHead, StillSending } from './move-shell';
 
 // The counting screen (S3-5, S3-6): scan everything physically in the location. Each scan is
 // saved on the phone and sent like any other change, so a stocktake works with no signal and
@@ -83,11 +83,19 @@ function Count({ snapshot, userId }: { snapshot: OfflineSnapshot; userId: string
         title={`Count ${place?.name ?? 'this location'}`}
         hint="Scan everything that is physically here."
       />
-      <p className="summary-strip">
-        <span className="figure" data-testid="scanned-count">
+      <p className="scan-count">
+        <span className="scan-count-figure num" data-testid="scanned-count">
           {scanned.length}
         </span>
-        <span className="muted">counted so far{last ? ` · last ${last}` : ''}</span>
+        <span className="scan-count-words">
+          counted so far
+          {last ? (
+            <>
+              {' '}
+              · last <span className="code">{last}</span>
+            </>
+          ) : null}
+        </span>
       </p>
       <ItemPicker
         snapshot={snapshot}
@@ -115,11 +123,13 @@ function Count({ snapshot, userId }: { snapshot: OfflineSnapshot; userId: string
             })}
         </ul>
       ) : null}
+      <StillSending busy={finishing} />
       <div className="sticky-bottom scan-actions">
         <button
           type="button"
           className="scan-btn scan-btn-primary"
           disabled={finishing}
+          aria-describedby="finish-hint"
           onClick={() => {
             // The result is worked out on the server from what it holds, so every scan must
             // have been sent first. With no signal there is nothing to show yet.
@@ -137,7 +147,7 @@ function Count({ snapshot, userId }: { snapshot: OfflineSnapshot; userId: string
         >
           {finishing ? 'Sending your scans…' : 'Finish scanning: see the result'}
         </button>
-        <p className="muted small">
+        <p className="muted small" id="finish-hint">
           The result needs a connection, and is worked out from what the register holds once your
           scans have been sent.
         </p>

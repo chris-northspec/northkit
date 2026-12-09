@@ -2,6 +2,7 @@
 
 import { useId, useState } from 'react';
 import { KindChip } from '@/components/ui/kind-icon';
+import { answer, NOT_RECOGNISED } from '@/lib/scanner/feedback';
 import { CameraScanner } from './scanner';
 import {
   findByCode,
@@ -39,6 +40,7 @@ export function ItemPicker({
   const pick = (item: SnapshotItem) => {
     const why = disabledWhy?.(item) ?? null;
     onMessage?.(why ? `${item.a}: ${why}` : null);
+    answer(why ? 'stop' : 'ok', why ? `${item.a}: ${why}` : item.a);
     if (why) return;
     setText('');
     onPick(item);
@@ -47,8 +49,9 @@ export function ItemPicker({
   const scanned = (code: string) => {
     const item = findByCode(snapshot, code);
     if (!item) {
+      answer('stop', NOT_RECOGNISED);
       onMessage?.(
-        'That label isn’t one of this depot’s kit. Check it is a NorthKit label for your depot.',
+        `${NOT_RECOGNISED} That label isn’t one of this depot’s kit. Check it is a NorthKit label for your depot.`,
       );
       return;
     }
@@ -74,7 +77,10 @@ export function ItemPicker({
             const exact = findByCode(snapshot, text);
             if (exact) pick(exact);
             else if (results.length === 1) pick(results[0]!);
-            else if (text.trim()) onMessage?.(`No item matches “${text.trim()}”.`);
+            else if (text.trim()) {
+              answer('stop', `No item matches “${text.trim()}”.`);
+              onMessage?.(`No item matches “${text.trim()}”.`);
+            }
           }}
           placeholder="FB-000123"
         />
