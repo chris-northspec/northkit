@@ -1,5 +1,3 @@
-import { Building2, KeyRound, Network, SlidersHorizontal } from 'lucide-react';
-import { CardHead } from '@/components/ui/primitives';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
@@ -11,7 +9,9 @@ import {
 } from '@northkit/core';
 import { ukDate } from '@northkit/licence';
 import { ActionForm, Field, SelectField } from '@/components/form/action-form';
+import { StatusPill } from '@/components/badges';
 import { orDash } from '@/components/states';
+import { Described } from '@/components/described';
 import { db } from '@/lib/server/db';
 import { requirePermission } from '@/lib/server/session';
 import { timeZoneOptions } from '@/lib/time-zones';
@@ -25,13 +25,13 @@ import {
 export const metadata: Metadata = { title: 'Settings' };
 
 const STATE_LABELS = {
-  valid: { text: 'Valid', tone: 'badge-success' },
-  expiring: { text: 'Expiring soon', tone: 'badge-warning' },
-  grace: { text: 'Expired, in grace period', tone: 'badge-danger' },
-  lapsed: { text: 'Expired: read-only', tone: 'badge-danger' },
-  evaluation: { text: 'Evaluation', tone: 'badge-warning' },
-  unlicensed: { text: 'No licence: read-only', tone: 'badge-danger' },
-  invalid: { text: 'Not usable: read-only', tone: 'badge-danger' },
+  valid: { text: 'Valid', tone: 'success' },
+  expiring: { text: 'Expiring soon', tone: 'warning' },
+  grace: { text: 'Expired, in grace period', tone: 'danger' },
+  lapsed: { text: 'Expired: read-only', tone: 'danger' },
+  evaluation: { text: 'Evaluation', tone: 'warning' },
+  unlicensed: { text: 'No licence: read-only', tone: 'danger' },
+  invalid: { text: 'Not usable: read-only', tone: 'danger' },
 } as const;
 
 export default async function SettingsPage() {
@@ -45,14 +45,29 @@ export default async function SettingsPage() {
 
   return (
     <>
-      <h1>Settings</h1>
-      <p>
-        <Link href="/settings/reporting">Reporting login for Power BI or Excel</Link>
-      </p>
-      <section className="card" aria-labelledby="org-heading">
-        <CardHead headingId="org-heading" icon={Building2} title="Organisation" />
+      <div className="page-head">
+        <div className="page-head-text">
+          <p className="page-head-meta">Administration</p>
+          <h1>Settings</h1>
+        </div>
+        <div className="page-head-actions">
+          <Link className="button" href="/settings/reporting">
+            Reporting login for Power BI or Excel
+          </Link>
+        </div>
+      </div>
+      <Described
+        id="organisation"
+        headingId="org-heading"
+        title="Organisation"
+        about="The name shown at the top of every page, and the country and time zone new depots start with."
+      >
         {edit ? (
-          <ActionForm action={updateOrganisationAction} submitLabel="Save organisation">
+          <ActionForm
+            submitClassName="button"
+            action={updateOrganisationAction}
+            submitLabel="Save organisation"
+          >
             <Field
               name="name"
               label="Organisation name"
@@ -79,19 +94,23 @@ export default async function SettingsPage() {
         ) : (
           <p>{organisation.name}</p>
         )}
-      </section>
+      </Described>
 
-      <section className="card" id="working-rules" aria-labelledby="rules-heading">
-        <CardHead headingId="rules-heading" icon={SlidersHorizontal} title="Working rules" />
-        <p className="muted">
-          How reminders and check-outs behave. Reminder days are separated by commas, longest first
-          or in any order.
-        </p>
+      <Described
+        id="working-rules"
+        headingId="rules-heading"
+        title="Working rules"
+        about="How reminders and check-outs behave. Reminder days are separated by commas, longest first or in any order."
+      >
         <ul className="plain stack">
           {rules.map((r) => (
             <li key={r.key}>
               {edit ? (
-                <ActionForm action={updateSettingAction} submitLabel={`Save: ${r.label}`}>
+                <ActionForm
+                  submitClassName="button"
+                  action={updateSettingAction}
+                  submitLabel={`Save: ${r.label}`}
+                >
                   <input type="hidden" name="key" value={r.key} />
                   <Field
                     name="value"
@@ -109,12 +128,16 @@ export default async function SettingsPage() {
             </li>
           ))}
         </ul>
-      </section>
+      </Described>
 
-      <section className="card" id="licence" aria-labelledby="licence-heading">
-        <CardHead headingId="licence-heading" icon={KeyRound} title="Licence" />
+      <Described
+        id="licence"
+        headingId="licence-heading"
+        title="Licence"
+        about="Who this install is licensed to and how long it runs. It is checked on this server only: NorthKit never contacts NorthSpec."
+      >
         <p>
-          <span className={`badge ${label.tone}`}>{label.text}</span>
+          <StatusPill label={label.text} tone={label.tone} />
         </p>
         <dl className="details">
           <dt>Licensed to</dt>
@@ -141,7 +164,11 @@ export default async function SettingsPage() {
           work pauses until a renewal is installed.
         </p>
         {session.actor.administrator ? (
-          <ActionForm action={installLicenceAction} submitLabel="Install licence">
+          <ActionForm
+            submitClassName="button"
+            action={installLicenceAction}
+            submitLabel="Install licence"
+          >
             <div className="field">
               <label htmlFor="licence-file">Licence file</label>
               <input
@@ -162,23 +189,25 @@ export default async function SettingsPage() {
         ) : (
           <p className="muted">Only an administrator can install a licence.</p>
         )}
-      </section>
+      </Described>
 
-      <section className="card" id="network" aria-labelledby="network-heading">
-        <CardHead headingId="network-heading" icon={Network} title="Reverse proxy" />
-        <p>
-          Public report limits count reports per connecting address. If NorthKit sits behind your
-          own reverse proxy, every request seems to come from the proxy: name it here so the client
-          address it forwards is used instead. Leave it blank if there is no proxy; forwarded
-          addresses are then ignored, because anyone can send one.
-        </p>
+      <Described
+        id="network"
+        headingId="network-heading"
+        title="Reverse proxy"
+        about="Public report limits count reports per connecting address. If NorthKit sits behind your own reverse proxy, every request seems to come from the proxy: name it here so the client address it forwards is used instead. Leave it blank if there is no proxy; forwarded addresses are then ignored, because anyone can send one."
+      >
         <p>
           {proxies.length
             ? `Trusted now: ${proxies.join(', ')}.`
             : 'No proxy named: the connecting address is used.'}
         </p>
         {session.actor.administrator ? (
-          <ActionForm action={setTrustedProxiesAction} submitLabel="Save reverse proxy">
+          <ActionForm
+            submitClassName="button"
+            action={setTrustedProxiesAction}
+            submitLabel="Save reverse proxy"
+          >
             <Field
               name="trustedProxies"
               label="Reverse proxy addresses"
@@ -191,7 +220,7 @@ export default async function SettingsPage() {
         ) : (
           <p className="muted">Only an administrator can change this.</p>
         )}
-      </section>
+      </Described>
     </>
   );
 }

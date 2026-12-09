@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { can, listUsers } from '@northkit/core';
+import { ArchivedPill, StatusPill } from '@/components/badges';
 import { EmptyState } from '@/components/states';
 import { db } from '@/lib/server/db';
 import { requirePermission } from '@/lib/server/session';
@@ -23,7 +24,10 @@ export default async function UsersPage({
       <div className="page-head">
         <h1>Users</h1>
         <div className="row">
-          <Link className="button" href={showArchived ? '/users' : '/users?archived=1'}>
+          <Link
+            className="button button-quiet"
+            href={showArchived ? '/users' : '/users?archived=1'}
+          >
             {showArchived ? 'Hide archived users' : 'Show archived users'}
           </Link>
           {canAdd ? (
@@ -54,8 +58,10 @@ export default async function UsersPage({
             <tbody>
               {users.map((u) => (
                 <tr key={u.id}>
-                  <td data-label="Name">
-                    <Link href={`/users/${u.id}`}>{u.display_name}</Link>
+                  <td className="cell-first">
+                    <Link className="cell-main" href={`/users/${u.id}`}>
+                      {u.display_name}
+                    </Link>
                   </td>
                   <td data-label="Email">{u.email}</td>
                   <td data-label="Roles">{u.roles.map((r) => r.name).join(', ') || '—'}</td>
@@ -65,11 +71,11 @@ export default async function UsersPage({
                   </td>
                   <td data-label="Status">
                     {u.archived_at ? (
-                      <span className="badge">Archived</span>
+                      <ArchivedPill />
                     ) : u.locked_until && u.locked_until > new Date() ? (
-                      <span className="badge badge-warning">Locked</span>
+                      <StatusPill label="Locked" tone="warning" />
                     ) : (
-                      <span className="badge badge-success">Active</span>
+                      <StatusPill label="Active" tone="success" />
                     )}
                   </td>
                 </tr>

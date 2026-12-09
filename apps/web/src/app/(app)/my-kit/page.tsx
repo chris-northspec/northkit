@@ -4,6 +4,7 @@ import { Hand, LogIn } from 'lucide-react';
 import { can, myKit } from '@northkit/core';
 import { ItemStatusPill } from '@/components/badges';
 import { EmptyState } from '@/components/states';
+import { SummaryStrip } from '@/components/summary-strip';
 import { OfflineReadyNote } from '@/components/offline/offline-ready-note';
 import { CardHead } from '@/components/ui/primitives';
 import { KindChip } from '@/components/ui/kind-icon';
@@ -39,19 +40,17 @@ export default async function MyKitPage() {
         ) : null}
       </div>
 
-      <ul className="summary-strip" aria-label="Summary">
-        <li>
-          <span className="eyebrow">I am holding</span>
-          <span className="figure">
-            {n(items.length)}{' '}
-            <span className="figure-unit">{items.length === 1 ? 'item' : 'items'}</span>
-          </span>
-        </li>
-        <li>
-          <span className="eyebrow">Overdue</span>
-          <span className="figure">{n(overdue)}</span>
-        </li>
-      </ul>
+      <SummaryStrip
+        label="Summary"
+        figures={[
+          {
+            label: 'I am holding',
+            figure: n(items.length),
+            note: items.length === 1 ? 'item' : 'items',
+          },
+          { label: 'Overdue', figure: n(overdue) },
+        ]}
+      />
 
       {items.length === 0 ? (
         <EmptyState title="You aren’t holding any kit" picture="all-clear">

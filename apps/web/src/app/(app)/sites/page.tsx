@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { can, listSites } from '@northkit/core';
+import { ArchivedPill, InUsePill } from '@/components/badges';
 import { EmptyState, orDash } from '@/components/states';
 import { db } from '@/lib/server/db';
 import { requirePermission } from '@/lib/server/session';
@@ -22,7 +23,10 @@ export default async function SitesPage({
       <div className="page-head">
         <h1>Depots</h1>
         <div className="row">
-          <Link className="button" href={showArchived ? '/sites' : '/sites?archived=1'}>
+          <Link
+            className="button button-quiet"
+            href={showArchived ? '/sites' : '/sites?archived=1'}
+          >
             {showArchived ? 'Hide archived depots' : 'Show archived depots'}
           </Link>
           {canAdd ? (
@@ -58,19 +62,15 @@ export default async function SitesPage({
             <tbody>
               {sites.map((s) => (
                 <tr key={s.id}>
-                  <td data-label="Reference">
-                    <Link href={`/sites/${s.id}`}>{s.code}</Link>
+                  <td className="cell-first">
+                    <Link className="cell-main code" href={`/sites/${s.id}`}>
+                      {s.code}
+                    </Link>
                   </td>
                   <td data-label="Name">{s.name}</td>
                   <td data-label="Town">{orDash(s.town)}</td>
                   <td data-label="Postcode">{orDash(s.postcode)}</td>
-                  <td data-label="Status">
-                    {s.archived_at ? (
-                      <span className="badge">Archived</span>
-                    ) : (
-                      <span className="badge badge-success">In use</span>
-                    )}
-                  </td>
+                  <td data-label="Status">{s.archived_at ? <ArchivedPill /> : <InUsePill />}</td>
                 </tr>
               ))}
             </tbody>

@@ -3,7 +3,10 @@ import { ArrowLeftRight, Inbox, Send } from 'lucide-react';
 import { can, listTransfers, movementChoices, type TransferRow } from '@northkit/core';
 import { ActionForm, SelectField } from '@/components/form/action-form';
 import { EmptyState } from '@/components/states';
-import { CardHead, Delta } from '@/components/ui/primitives';
+import { SummaryStrip } from '@/components/summary-strip';
+import { StatusPill } from '@/components/badges';
+import { TimeChip } from '@/components/time-chip';
+import { CardHead } from '@/components/ui/primitives';
 import { KindChip } from '@/components/ui/kind-icon';
 import { ScanToOpen } from '@/components/move/scan-to-open';
 import { n, plural, ukDay } from '@/lib/format';
@@ -42,20 +45,14 @@ export default async function TransfersPage() {
         </div>
       </div>
 
-      <ul className="summary-strip" aria-label="Summary">
-        <li>
-          <span className="eyebrow">Coming in</span>
-          <span className="figure">{n(incoming.length)}</span>
-        </li>
-        <li>
-          <span className="eyebrow">Going out</span>
-          <span className="figure">{n(outgoing.length)}</span>
-        </li>
-        <li>
-          <span className="eyebrow">Late</span>
-          <span className="figure">{n(late)}</span>
-        </li>
-      </ul>
+      <SummaryStrip
+        label="Summary"
+        figures={[
+          { label: 'Coming in', figure: n(incoming.length) },
+          { label: 'Going out', figure: n(outgoing.length) },
+          { label: 'Late', figure: n(late) },
+        ]}
+      />
 
       {canAct ? <ScanToOpen label="Scan a label to receive it" /> : null}
 
@@ -69,7 +66,7 @@ export default async function TransfersPage() {
       ) : null}
 
       {incoming.length ? (
-        <section aria-labelledby="in-h" className="stack">
+        <section aria-labelledby="in-h" className="stack space-above">
           <CardHead
             icon={Inbox}
             headingId="in-h"
@@ -82,6 +79,7 @@ export default async function TransfersPage() {
                 <ActionForm
                   action={receiveTransferAction.bind(null, t.id)}
                   submitLabel="Receive it here"
+                  submitClassName="button"
                 >
                   <SelectField name="locationId" label="Put it in" options={places(t.toSiteId)} />
                   <div className="field">
@@ -96,7 +94,7 @@ export default async function TransfersPage() {
       ) : null}
 
       {outgoing.length ? (
-        <section aria-labelledby="out-h" className="stack">
+        <section aria-labelledby="out-h" className="stack space-above">
           <CardHead
             icon={Send}
             headingId="out-h"
@@ -136,19 +134,22 @@ function TransferCard({ t, children }: { t: TransferRow; children?: React.ReactN
       <div className="card-head">
         <KindChip kindName={t.kindName} />
         <div className="card-head-text">
-          <h3 className="card-title">{t.assetNumber}</h3>
+          <h3 className="card-title code">{t.assetNumber}</h3>
           <p className="card-meta">
             {t.kindName}
             {t.parts ? ` · with ${plural(t.parts, 'item')}` : ''}
           </p>
         </div>
-        <div className="card-action">
-          {t.overdue ? <Delta tone="attention">Late</Delta> : <Delta>In transit</Delta>}
+        <div className="card-action row">
+          <StatusPill label="In transit" tone="info" />
+          <TimeChip dueOn={t.expectedOn} />
         </div>
       </div>
       <p>
-        {t.fromSiteCode} <ArrowLeftRight size={14} className="icon" aria-label="to" />{' '}
-        {t.toSiteCode} · {t.carrier} · expected <strong>{ukDay(t.expectedOn)}</strong>
+        <span className="code">{t.fromSiteCode}</span>{' '}
+        <ArrowLeftRight size={14} className="icon" aria-label="to" />{' '}
+        <span className="code">{t.toSiteCode}</span> · {t.carrier} · expected{' '}
+        <strong>{ukDay(t.expectedOn)}</strong>
         {t.note ? <span className="muted"> · “{t.note}”</span> : null}
       </p>
       {children}

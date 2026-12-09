@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { can, listRoles } from '@northkit/core';
+import { ArchivedPill, InUsePill, StatusPill } from '@/components/badges';
 import { db } from '@/lib/server/db';
 import { requirePermission } from '@/lib/server/session';
 
@@ -40,9 +41,13 @@ export default async function RolesPage() {
           <tbody>
             {roles.map((r) => (
               <tr key={r.id}>
-                <td data-label="Role">
-                  <Link href={`/roles/${r.id}`}>{r.name}</Link>
-                  {r.description ? <span className="hint block">{r.description}</span> : null}
+                <td className="cell-first">
+                  <span className="cell-text">
+                    <Link className="cell-main" href={`/roles/${r.id}`}>
+                      {r.name}
+                    </Link>
+                    {r.description ? <span className="cell-sub">{r.description}</span> : null}
+                  </span>
                 </td>
                 <td data-label="Sites">
                   {r.fullAccess
@@ -57,11 +62,11 @@ export default async function RolesPage() {
                 </td>
                 <td data-label="Status">
                   {r.archivedAt ? (
-                    <span className="badge">Archived</span>
+                    <ArchivedPill />
                   ) : r.fullAccess ? (
-                    <span className="badge">Locked</span>
+                    <StatusPill label="Locked" />
                   ) : (
-                    <span className="badge badge-success">In use</span>
+                    <InUsePill />
                   )}
                 </td>
               </tr>
