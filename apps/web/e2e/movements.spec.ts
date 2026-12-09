@@ -11,6 +11,7 @@ import {
   runTag,
   signIn,
   withDb,
+  passPreUse,
 } from './helpers';
 
 // Sprint 3 journeys (acceptance A10, A16 to A18, A20), at both sizes, with axe: check out and
@@ -52,6 +53,7 @@ test.describe('as an operative', () => {
     await expectBigTargets(page);
     await pick(page, item!.asset);
     await expect(page.getByRole('list', { name: 'Items to check out' })).toContainText(item!.asset);
+    await passPreUse(page);
     await page.getByRole('button', { name: /Next: where is it going/ }).click();
 
     // An operative can send kit to themselves or their own van only.
@@ -132,6 +134,7 @@ test.describe('as an operative', () => {
     await expect(page.getByRole('list', { name: 'Items to check out' })).not.toContainText(
       gone!.asset,
     );
+    await passPreUse(page);
     await page.getByRole('button', { name: /Next: where are they going/ }).click();
     await page.getByRole('radio', { name: /To my van/ }).click();
     await page.getByRole('button', { name: 'Next', exact: true }).click();
@@ -179,6 +182,7 @@ test.describe('as an operative', () => {
     await signInAs(sup, E2E.supervisor);
     await sup.goto(`/move/out?item=${item!.id}`);
     await expect(sup.getByRole('heading', { level: 1, name: /Scan the kit/ })).toBeVisible();
+    await passPreUse(sup);
     await sup.getByRole('button', { name: /Next: where is it going/ }).click();
     // No van of their own, so four choices.
     await expect(sup.getByRole('radio')).toHaveCount(4);

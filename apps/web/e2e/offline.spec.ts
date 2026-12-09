@@ -3,7 +3,16 @@ import path from 'node:path';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { E2E } from './global-setup';
-import { itemRow, makeItems, makeStore, runTag, signIn, withDb, type MadeItem } from './helpers';
+import {
+  itemRow,
+  makeItems,
+  makeStore,
+  passPreUse,
+  runTag,
+  signIn,
+  withDb,
+  type MadeItem,
+} from './helpers';
 
 // Offline on a phone (S3-6, ADR 0004, acceptance A16): check-out, check-in, bulk check-out,
 // report missing and stocktake scans work with no signal, nothing is lost when the app
@@ -99,6 +108,7 @@ test('five movements and a stocktake offline, kept through a restart, then synce
     await expect(page.getByRole('heading', { level: 1, name: /Scan the kit/ })).toBeVisible();
     await expect(page.getByText('You’re offline')).toBeVisible();
     await pick(page, a!.asset);
+    await passPreUse(page);
     await page.getByRole('button', { name: /Next: where is it going/ }).click();
     await page.getByRole('radio', { name: 'To me' }).click();
     await page.getByRole('button', { name: 'Next', exact: true }).click();
@@ -112,6 +122,7 @@ test('five movements and a stocktake offline, kept through a restart, then synce
       await pick(page, i.asset);
       await expect(page.getByRole('list', { name: 'Items to check out' })).toContainText(i.asset);
     }
+    await passPreUse(page);
     await page.getByRole('button', { name: /Next: where are they going/ }).click();
     await page.getByRole('radio', { name: /To my van/ }).click();
     await page.getByRole('button', { name: 'Next', exact: true }).click();
@@ -172,7 +183,7 @@ test('five movements and a stocktake offline, kept through a restart, then synce
     );
     await expect(
       page.getByRole('list', { name: 'On this phone' }).getByRole('listitem'),
-    ).toHaveCount(9, { timeout: 30_000 });
+    ).toHaveCount(12, { timeout: 30_000 });
     expect((await itemRow(a!.id)).status).toBe('available');
 
     // 4. Back online: everything is sent, in order, and applied.
@@ -229,6 +240,7 @@ test('a clash: kit someone else checked out while the phone was offline is refus
     await page.goto('/move/out');
     await expect(page.getByRole('heading', { level: 1, name: /Scan the kit/ })).toBeVisible();
     for (const i of [x, y]) await pick(page, i.asset);
+    await passPreUse(page);
     await page.getByRole('button', { name: /Next: where are they going/ }).click();
     await page.getByRole('radio', { name: 'To me' }).click();
     await page.getByRole('button', { name: 'Next', exact: true }).click();

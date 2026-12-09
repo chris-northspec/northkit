@@ -41,6 +41,14 @@ async function settled(page) {
   await page.waitForTimeout(400);
 }
 
+/** Waits for the scanner's full-screen Right or Stop answer (0.7 to 0.9 s) to have gone. */
+async function answered(page) {
+  await page
+    .getByTestId('scan-answer')
+    .waitFor({ state: 'detached', timeout: 3_000 })
+    .catch(() => {});
+}
+
 async function signIn(page, as) {
   await page.goto(`${url}/login`);
   await settled(page);
@@ -107,6 +115,9 @@ try {
         ['/who-has-what', 'who-has-what'],
         ['/transfers', 'transfers'],
         ['/stocktake', 'stocktake'],
+        ['/inspections', 'inspections'],
+        ['/inspections?tab=overdue', 'inspections-overdue'],
+        ['/inspections?tab=quarantined', 'inspections-quarantined'],
       ]) {
         if (await open(page, pathname)) await shot(page, `${prefix}-${name}`);
       }
@@ -118,6 +129,29 @@ try {
           await page.waitForURL(/\/items\/[0-9a-f-]{36}$/);
           await settled(page);
           await shot(page, `${prefix}-item-page`);
+        }
+      }
+      // A quarantined item: the Safe to use card with the defect, and the record form for it (S4).
+      if (await open(page, '/items?status=quarantined')) {
+        const first = page.locator('table tbody tr a').first();
+        if ((await first.count()) > 0) {
+          await first.click();
+          await page.waitForURL(/\/items\/[0-9a-f-]{36}$/);
+          await settled(page);
+          await shot(page, `${prefix}-item-page-quarantined`);
+          const itemId = page.url().match(/\/items\/([0-9a-f-]{36})$/)?.[1];
+          if (itemId && (await open(page, `/inspections/record?item=${itemId}`)))
+            await shot(page, `${prefix}-record-inspection`);
+        }
+      }
+      // A kind with its rules and the pre-use checklist.
+      if (await open(page, '/kinds')) {
+        const first = page.locator('main a[href^="/kinds/"]:not([href="/kinds/new"])').first();
+        if ((await first.count()) > 0) {
+          await first.click();
+          await page.waitForURL(/\/kinds\/[0-9a-f-]{36}$/);
+          await settled(page);
+          await shot(page, `${prefix}-kind-page`);
         }
       }
       // The stocktake result: the newest closed count.
@@ -150,8 +184,19 @@ try {
           const result = p.locator('.scan-results button').first();
           if ((await result.count()) > 0) {
             await result.click();
+            // A power tool asks its pre-use check first (S4, IN-5).
+            const preUse = p.getByRole('button', { name: /Next: pre-use check/ });
+            if ((await preUse.count()) > 0) {
+              await preUse.click();
+              await settled(p);
+              await answered(p);
+              await shot(p, `${prefix}-check-out-pre-use`);
+              for (const b of await p.getByRole('button', { name: 'Everything OK' }).all())
+                await b.click();
+            }
             await p.getByRole('button', { name: /Next: where/ }).click();
             await settled(p);
+            await answered(p);
             await shot(p, `${prefix}-check-out-destination`);
           }
         }

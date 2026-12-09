@@ -47,6 +47,8 @@ const SCREENS: Screen[] = [
   { type: 'work-list', path: '/items', who: 'admin' },
   { type: 'record', path: 'record', who: 'admin' },
   { type: 'who-has-what', path: '/who-has-what', who: 'admin' },
+  { type: 'inspections', path: '/inspections', who: 'admin' },
+  { type: 'inspection-form', path: 'inspection-record', who: 'admin' },
   { type: 'stocktake', path: '/stocktake', who: 'admin' },
   { type: 'settings', path: '/settings', who: 'admin' },
   { type: 'form', path: '/items/new', who: 'admin' },
@@ -70,6 +72,7 @@ async function freshItem() {
 
 async function resolvePath(path: string): Promise<string> {
   if (path === 'record') return `/items/${(await freshItem()).id}`;
+  if (path === 'inspection-record') return `/inspections/record?item=${(await freshItem()).id}`;
   if (path === 'portal') return `/i/${signItemCode((await freshItem()).id, 1)}`;
   return path;
 }

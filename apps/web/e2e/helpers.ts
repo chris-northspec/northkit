@@ -226,3 +226,14 @@ export async function expectBigTargets(page: Page) {
   });
   expect(small).toEqual([]);
 }
+
+/**
+ * The pre-use check step on check-out (S4, IN-5): a Power tool asks four lines, so every
+ * check-out journey answers them. Says everything is OK for each item, then leaves the step.
+ */
+export async function passPreUse(page: Page) {
+  await page.getByRole('button', { name: /^Next: pre-use check/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: /Pre-use check/ })).toBeVisible();
+  for (const button of await page.getByRole('button', { name: 'Everything OK' }).all())
+    await button.click();
+}
