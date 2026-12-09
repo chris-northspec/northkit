@@ -1,4 +1,11 @@
-import { checkIn, checkOut, reportMissing, scanStocktake, startStocktake } from '@northkit/core';
+import {
+  checkIn,
+  checkOut,
+  recordPreUseCheck,
+  reportMissing,
+  scanStocktake,
+  startStocktake,
+} from '@northkit/core';
 import { apiError, apiSession, json } from '@/lib/server/api';
 import { db } from '@/lib/server/db';
 
@@ -30,6 +37,11 @@ export async function POST(request: Request): Promise<Response> {
       }
       case 'check_in': {
         const r = await checkIn(db(), actor, body as never);
+        return json({ ok: true, ...r });
+      }
+      // S4, IN-5: the pre-use check answered at check-out, online or from the queue.
+      case 'pre_use_check': {
+        const r = await recordPreUseCheck(db(), actor, body as never);
         return json({ ok: true, ...r });
       }
       case 'missing': {
