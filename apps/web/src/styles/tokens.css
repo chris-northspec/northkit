@@ -1,133 +1,117 @@
-/* NorthSpec design tokens: the single source of colour, type, radius and spacing.
-   Token names and shared values follow the family house style as NorthSlot uses it
-   (northspec-standards brand/tokens/tokens.css; S7-11, Chris, 15 Nov 2026). NorthKit
-   overrides only its accent family (Hi-Vis Yellow, Tag Brass, Tag Cream) and adds its own
-   status set. House style v2 (northspec-standards standard 13, Chris, 18 Nov 2026; NorthKit
-   is the pilot, Sprint 3): a warm neutral scale, four surface levels, an accent ramp made
-   from the one --accent line with color-mix, five radii, three shadow levels, motion
-   tokens and a data-viz palette. Never hard-code a colour, size or spacing value in app.css that isn't one
-   of these. */
+/* NorthKit's design tokens: the layer under the suite's two token files.
+
+   Load order (app/layout.tsx): this file, then warm.css (standard 15), then industrial.css
+   (standard 16 "Industrial", Chris, 3 Dec 2026; adopted here in the Industrial PR A, K39).
+   warm.css and industrial.css are exact copies of northspec-standards brand/tokens/ and are
+   never edited here: to take a new version, copy the file over (prettier skips them).
+   Industrial sets the palette, the one interactive colour (muted teal), copper, the status
+   pairs, radius, shadow and the type sizes. This file keeps what those two don't set (type
+   families and the scale, spacing, layout, motion), NorthKit's identity colour, and the names
+   NorthKit's CSS already uses, each pointed at an Industrial token so no screen holds a colour
+   of its own.
+
+   Never hard-code a colour, radius, shadow or font size in app.css or v2.css that isn't one of
+   these tokens: a test fails on it. */
 
 :root {
-  /* ---- Brand palette (the NorthSpec suite) ---- */
-  --northspec-blue: #1e4fd6; /* primary mark colour; also the focus ring */
-  --northspec-ink: #1b1f24; /* Ink: text, and the sidebar */
-  --northspec-slate: #575f6b; /* secondary text (4.5:1 on Paper) */
-  --northspec-paper: #f5f3ee; /* Paper: the page */
-  --northspec-navy: #18224a; /* Deep Navy: the page in dark mode */
+  /* ---- The NorthSpec suite's brand values. Ink, Paper and Deep Navy are kept for the
+     illustrations and the identity marks; the page itself is Industrial's off-white. ---- */
+  --northspec-blue: #1e4fd6;
+  --northspec-ink: #1b1f24;
+  --northspec-slate: #575f6b;
+  --northspec-paper: #f5f3ee;
+  --northspec-navy: #18224a;
 
-  /* ---- Product accent: NorthKit, from BrandCentre northkit/tokens/accent.css ----
-     Hi-Vis Yellow is a LIGHT accent: text and icons on it are Ink, never white. Anything
-     that sits on an --accent fill must use --colour-on-accent. Never use the accent itself
-     as text on Paper or white: that is --accent-text (Tag Brass). */
-  --accent: #f2c200; /* Hi-Vis Yellow: buttons, active nav, mark */
-  --accent-hover: color-mix(in srgb, var(--accent) 85%, black);
-  --accent-weak: #fdf3c4; /* Tag Cream: selected rows, chips, the current filter */
-  --accent-light: #f2c200; /* dark mode and the Ink sidebar: 9.14:1 on Deep Navy */
+  /* ---- Identity only (standard 16, section 3): the logo, the wordmark and small marks.
+     Hi-Vis Yellow is a LIGHT accent: anything on it is Ink, never white. It is never a
+     button, link, tab, focus ring or status (K39), and it sits close to the warning amber,
+     so it never marks a status either. From BrandCentre northkit/tokens/accent.css. ---- */
+  --accent: #f2c200; /* Hi-Vis Yellow: the mark, the wordmark's "Kit" on the sidebar, the tag in the pictures */
   --colour-on-accent: #1b1f24; /* Ink on yellow, 9.85:1 */
-  --accent-text: #6b5600; /* Tag Brass: the accent as text, 6.41:1 on Paper */
-  /* The active-nav bar on the Ink sidebar. */
-  --accent-on-dark: var(--accent-light);
-  /* The accent ramp (v2): tints, hover, pressed and an icon colour, all from the one
-     --accent line. A product overrides --accent (and, for a light accent, the on-accent
-     and text colours) and the whole ramp follows. */
-  --accent-50: color-mix(in srgb, var(--accent) 12%, #ffffff);
-  --accent-100: color-mix(in srgb, var(--accent) 24%, #ffffff);
-  --accent-200: color-mix(in srgb, var(--accent) 45%, #ffffff);
-  --accent-300: color-mix(in srgb, var(--accent) 70%, #ffffff);
-  --accent-500: var(--accent);
-  --accent-600: var(--accent-hover);
-  --accent-700: color-mix(in srgb, var(--accent) 45%, black); /* icons and figures on accent-50 */
+  --accent-text: #6b5600; /* Tag Brass: the wordmark's "Kit" on a light surface, 6.41:1 */
+  --accent-light: #f2c200; /* the wordmark on the charcoal sidebar, 9.1:1 */
+  --accent-weak: #fdf3c4; /* Tag Cream: the wash behind the tag in the pictures */
 
-  /* The accent is for primary buttons, the active nav item and selected things only.
-     Links, focus rings, information and statuses each have their own colour below. */
-
-  /* ---- Neutrals (v2): warm greys from Ink and Paper, so the greys sit with the page ---- */
-  --neutral-50: color-mix(in srgb, #ffffff 55%, var(--northspec-paper));
-  --neutral-100: var(--northspec-paper);
-  --neutral-200: color-mix(in srgb, var(--northspec-ink) 8%, var(--northspec-paper));
-  --neutral-300: color-mix(in srgb, var(--northspec-ink) 16%, var(--northspec-paper));
-  --neutral-400: color-mix(in srgb, var(--northspec-ink) 32%, var(--northspec-paper));
-  --neutral-500: color-mix(in srgb, var(--northspec-ink) 52%, var(--northspec-paper));
-  --neutral-600: color-mix(in srgb, var(--northspec-ink) 68%, var(--northspec-paper));
-  --neutral-700: color-mix(in srgb, var(--northspec-ink) 82%, var(--northspec-paper));
-  --neutral-800: color-mix(in srgb, var(--northspec-ink) 92%, var(--northspec-paper));
-  --neutral-900: var(--northspec-ink);
-
-  /* ---- Surface levels (v2): 0 the page (a step darker than Paper so white cards stand
-     out behind dashboards), 1 cards, 2 raised things (sticky headers, popovers), 3 overlays ---- */
-  --surface-0: #edeae3;
-  --surface-1: #ffffff;
-  --surface-2: var(--neutral-50);
-  --surface-3: #ffffff;
-  /* A 1px hairline at low opacity, not a heavy border. */
-  --hairline: color-mix(in srgb, var(--northspec-ink) 10%, transparent);
-  --hairline-dashed: color-mix(in srgb, var(--northspec-ink) 22%, transparent);
-
-  --colour-bg: var(--surface-0); /* the page */
-  --colour-card: var(--surface-1); /* cards, tables, panels, inputs on the page */
-  --colour-surface: var(--surface-2); /* a quiet fill inside a card: table heads, hover */
-  --colour-border: #e2ded4;
-  /* Borders of inputs, buttons and other controls: 3:1 non-text contrast (WCAG 1.4.11)
-     on card, surface and Paper (D11). */
-  --colour-border-strong: #7d8490;
-  --colour-text: var(--northspec-ink);
-  --colour-text-muted: var(--northspec-slate);
-  --colour-skeleton: #e9e6de;
-  --colour-link: var(--colour-text); /* underlined, so never told apart by colour alone */
-  --colour-focus: var(--northspec-blue);
-
-  /* ---- Sidebar (the staff shell): Ink in light mode, a darker navy in dark ---- */
-  --sidebar-bg: var(--northspec-ink);
-  --sidebar-text: #e8eaee;
-  --sidebar-muted: #a7aeba;
-  --sidebar-active: #2b3038;
-  --sidebar-focus: #9db7ff;
-  --sidebar-width: 15rem;
+  /* ---- NorthKit's names for the Industrial values ---- */
+  --colour-border-strong: var(--border-strong); /* inputs and controls, 3:1 */
+  --colour-warning-bg: var(--warning-bg);
   --colour-logo-tile: #ffffff;
+  /* The v2 neutral scale, now the Industrial greys: hairlines, quiet fills and muted text. */
+  --neutral-50: var(--surface-2);
+  --neutral-100: var(--surface-0);
+  --neutral-200: var(--surface-sunken);
+  --neutral-300: var(--colour-border);
+  --neutral-400: var(--border-strong);
+  --neutral-500: var(--text-muted);
+  --neutral-600: var(--text-muted);
+  --neutral-700: var(--text-muted);
+  --neutral-800: var(--colour-text);
+  --neutral-900: var(--colour-text);
+  --hairline-dashed: var(--colour-border);
+  /* The focus ring (freshness revision): a 1 px solid teal edge (the outline) with a soft
+     3 px ring outside it, so it keeps 3:1 against the page (WCAG 1.4.11). */
+  --ring: 0 0 0 4px var(--focus-ring-soft);
+  --shadow-focus: 0 0 0 4px var(--focus-ring-soft);
+  /* The menu panel over the page (below 1024 px). */
+  --shadow-panel:
+    1px 0 0 var(--hairline), 4px 0 8px rgb(37 45 50 / 0.08), 12px 0 32px rgb(37 45 50 / 0.18);
+  --sidebar-width: 15rem;
 
-  /* ---- Messages (never shown by colour alone: pair with a word or icon) ---- */
-  --colour-success: #0e7c45;
-  --colour-warning: #8a5d00;
-  --colour-danger: #b42318;
-  --colour-info: var(--northspec-blue);
-  --colour-warning-bg: #fdf0c4; /* a quiet warning fill (the not-yet-ready offline note) */
+  /* ---- NorthKit statuses (items, movements, transfers, stocktakes; inspections from Sprint 4).
+     Each is one of Industrial's tone pairs: a tint and its darker word colour, plus the mark
+     colour for the pill's dot. Never a button, never the accent, always with a word. ---- */
+  --status-neutral-text: var(--tone-neutral-text); /* retired, counting */
+  --status-neutral-bg: var(--tone-neutral-bg);
+  --status-neutral-mark: var(--neutral);
+  --status-info-text: var(--tone-info-text); /* out, in transit */
+  --status-info-bg: var(--tone-info-bg);
+  --status-info-mark: var(--status-info);
+  --status-attention-text: var(--warning); /* missing, due soon, needs a count */
+  --status-attention-bg: var(--warning-bg);
+  --status-attention-mark: var(--status-warning);
+  --status-good-text: var(--tone-done-text); /* available, in date, received */
+  --status-good-bg: var(--tone-done-bg);
+  --status-good-mark: var(--status-success);
+  --status-problem-text: var(--tone-problem-text); /* overdue, quarantined, failed */
+  --status-problem-bg: var(--tone-problem-bg);
+  --status-problem-mark: var(--status-critical);
+  --status-closed-text: var(--tone-inactive-text); /* closed, cancelled, deactivated */
+  --status-closed-bg: var(--tone-inactive-bg);
+  --status-closed-mark: var(--tone-inactive-text);
 
-  /* ---- NorthKit statuses (issues, jobs, inspections, compliance, assets): their own
-     text-and-tint pairs, never the accent, never on a button, always with a word ---- */
-  --status-neutral-text: #3d4451; /* new, triaged, assigned, planned, scheduled */
-  --status-neutral-bg: #eceef1;
-  --status-info-text: #1d4ed8; /* accepted, in progress, job raised */
-  --status-info-bg: #e4ecff;
-  --status-attention-text: #7a4f00; /* due, due soon, on hold, awaiting verification */
-  --status-attention-bg: #fdf0c4;
-  --status-good-text: #146c3a; /* compliant, pass, done, closed (verified), in service */
-  --status-good-bg: #dff3e6;
-  --status-problem-text: #b42318; /* overdue, failed, critical, out of service */
-  --status-problem-bg: #fdecea;
-  --status-closed-text: #575f6b; /* closed, cancelled, disposed, not applicable */
-  --status-closed-bg: #eff0f2;
+  /* ---- Charts (standard 16, section 12.4): the series in the standard's order, marks only. ---- */
+  --viz-1: var(--chart-1);
+  --viz-2: var(--chart-2);
+  --viz-3: var(--chart-3);
+  --viz-4: var(--chart-4);
+  --viz-5: var(--chart-other);
 
-  /* ---- Type: Inter for everything you read; Space Grotesk for titles and big figures.
-     Both self-hosted from @fontsource (OFL-1.1, font files only). ---- */
-  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
-  --font-display: 'Space Grotesk', 'Inter', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+  /* ---- Type: Figtree for everything you read, headings included (standard 16, freshness
+     revision); Space Grotesk for the wordmark and big figures; the tabular monospace for
+     codes. Both families self-hosted from @fontsource (OFL-1.1, font files only). ---- */
+  --font-sans: 'Figtree', 'Inter', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+  --font-display:
+    'Space Grotesk', 'Figtree', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
   --font-mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
-  --text-xs: 0.75rem;
+  /* Nothing below 13 px (standard 16, freshness revision). */
+  --text-xs: 0.8125rem;
   --text-sm: 0.875rem;
   --text-base: 1rem;
   --text-lg: 1.125rem;
   --text-xl: 1.375rem;
   --text-2xl: 1.75rem;
   --text-3xl: 2.25rem;
+  --text-code: 0.92em;
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
   --weight-bold: 700;
   --leading-tight: 1.25;
   --leading-normal: 1.5;
+  --tracking-label: 0.04em;
 
   /* ---- Spacing scale (use ONLY these) ---- */
+  --space-0-5: 0.125rem;
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -136,121 +120,25 @@
   --space-6: 2rem;
   --space-8: 3rem;
   --space-10: 4rem;
-
-  /* ---- Touch target: gloves-friendly (CLAUDE.md), above WCAG 2.2's 24 px minimum ---- */
-  --target-min: 44px;
+  --card-label-width: 7rem;
 
   /* ---- Layout ---- */
-  --content-max: 90rem; /* the widest a page's content runs on a big screen */
+  --content-max: 90rem;
   --topbar-height: 3.75rem;
 
-  /* ---- Radius (v2): chips 6, buttons and inputs 10, cards 14, hero panels, the sign-in
-     card and modals 20. A nested corner is the outer radius minus the padding between. ---- */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 20px;
-  --radius-pill: 999px;
-
-  /* ---- Elevation (v2): 1 a resting card (hairline plus a very soft two-layer shadow),
-     2 hover and raised, 3 popovers and modals ---- */
-  --shadow-1:
-    0 0 0 1px var(--hairline), 0 1px 2px rgba(16, 24, 40, 0.04), 0 4px 12px rgba(16, 24, 40, 0.05);
-  --shadow-2:
-    0 0 0 1px var(--hairline), 0 2px 4px rgba(16, 24, 40, 0.06), 0 10px 24px rgba(16, 24, 40, 0.09);
-  --shadow-3:
-    0 0 0 1px var(--hairline), 0 8px 16px rgba(16, 24, 40, 0.1), 0 24px 48px rgba(16, 24, 40, 0.16);
-  /* The focus ring's soft halo, beside the 2px NorthSpec-blue outline. */
-  --ring: 0 0 0 5px color-mix(in srgb, var(--colour-focus) 22%, transparent);
-  --shadow-sm: var(--shadow-1);
-  --shadow-md: var(--shadow-2);
-  --shadow-card: var(--shadow-1);
-  --shadow-panel: 8px 0 24px rgba(0, 0, 0, 0.25); /* the menu panel over the page */
-
-  /* ---- Motion (v2): all of it stops under prefers-reduced-motion (app.css) ---- */
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* ---- Motion: all of it stops under prefers-reduced-motion (app.css) ---- */
   --duration-fast: 120ms;
   --duration-base: 180ms;
   --duration-slow: 240ms;
 
-  /* ---- Data-viz palette (v2): the accent plus four colours that go with it, kept apart
-     for colour-blind readers by lightness as well as hue. Charts only, never statuses. ---- */
-  --viz-1: var(--accent-700);
-  --viz-2: #1e4fd6;
-  --viz-3: #0b7a75;
-  --viz-4: #8a3ffc;
-  --viz-5: #6f7480;
-
   color-scheme: light dark;
 }
 
-/* Dark values: Deep Navy pages. Keep every text colour and its surface coming from these. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --surface-0: var(--northspec-navy);
-    --surface-1: #1f2a56;
-    --surface-2: #253163;
-    --surface-3: #2c3870;
-    --hairline: color-mix(in srgb, #ffffff 12%, transparent);
-    --hairline-dashed: color-mix(in srgb, #ffffff 24%, transparent);
-    --neutral-50: #253163;
-    --neutral-100: #2c3870;
-    --neutral-200: #36437f;
-    --neutral-300: #4a5894;
-    --neutral-400: #6c79ad;
-    --neutral-500: #8d98c2;
-    --neutral-600: #b4bcd0;
-    --neutral-700: #d3d9e5;
-    --neutral-800: #e8ebf3;
-    --neutral-900: #f2f4f7;
-    --accent-50: color-mix(in srgb, var(--accent) 16%, #18224a);
-    --accent-100: color-mix(in srgb, var(--accent) 26%, #18224a);
-    --accent-200: color-mix(in srgb, var(--accent) 42%, #18224a);
-    --accent-300: color-mix(in srgb, var(--accent) 66%, #18224a);
-    --accent-700: var(--accent-light);
-    --viz-1: var(--accent-light);
-    --viz-2: #9db7ff;
-    --viz-3: #5fd4cd;
-    --viz-4: #c9a6ff;
-    --viz-5: #a7b0c8;
-    --colour-border: #36437f;
-    --colour-border-strong: #8791b5;
-    --colour-text: #f2f4f7;
-    --colour-text-muted: #b4bcd0;
-    --colour-skeleton: #2c3870;
-    --colour-focus: #9db7ff;
-    --accent-weak: color-mix(in srgb, var(--accent) 20%, #18224a);
-    /* Hi-Vis Yellow as text on navy keeps 4.5:1 (9.14:1). */
+    /* Hi-Vis Yellow as the wordmark's text on the charcoal-black ramp keeps 4.5:1 (9.1:1). */
     --accent-text: var(--accent-light);
-    --sidebar-bg: #10173a;
-    --sidebar-muted: #a7b0c8;
-    --sidebar-active: #1e2852;
-    --colour-success: #47cd89;
-    --colour-warning: #fdb022;
-    --colour-danger: #fb857b;
-    --colour-info: #9db7ff;
-    --colour-warning-bg: #4a3b14;
-    --status-neutral-text: #d3d9e5;
-    --status-neutral-bg: #2f3b70;
-    --status-info-text: #b3c8ff;
-    --status-info-bg: #263b7e;
-    --status-attention-text: #fad67e;
-    --status-attention-bg: #4a3b14;
-    --status-good-text: #90e4b0;
-    --status-good-bg: #1b4a47;
-    --status-problem-text: #ffada6;
-    --status-problem-bg: #512639;
-    --status-closed-text: #b4bcd0;
-    --status-closed-bg: #283462;
-    /* Dark mode: lighter surfaces and a faint top highlight instead of heavy black shadows. */
-    --shadow-1:
-      0 0 0 1px var(--hairline), inset 0 1px 0 rgba(255, 255, 255, 0.05),
-      0 2px 8px rgba(0, 0, 0, 0.18);
-    --shadow-2:
-      0 0 0 1px var(--hairline), inset 0 1px 0 rgba(255, 255, 255, 0.07),
-      0 6px 18px rgba(0, 0, 0, 0.25);
-    --shadow-3:
-      0 0 0 1px var(--hairline), inset 0 1px 0 rgba(255, 255, 255, 0.08),
-      0 16px 40px rgba(0, 0, 0, 0.4);
+    --accent-weak: color-mix(in srgb, var(--accent) 20%, #1f2629);
+    --shadow-panel: 1px 0 0 var(--hairline), 12px 0 36px rgb(0 0 0 / 0.45);
   }
 }

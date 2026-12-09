@@ -35,3 +35,16 @@ You are the lead developer for NorthKit, a self-hosted plant, tool and equipment
 - The foundation was copied from NorthKeep `main` at commit `944121d` (ADR 0002). Reuse later NorthKeep and ClearRate parts (QR labels and no-login reporting, the offline runner, the importer) by copying with a note in the CHANGELOG, never by sharing a database or a runtime.
 - Ask Chris before adding any paid service, changing the stack, or anything that would host data outside the buyer's server.
 - End each session with: what was done, what's next, any decision needed (K-numbers, "Proposed (built), Chris to confirm"), and a CHANGELOG entry.
+## Commits and PRs (Chris, 21 Nov 2026; standard 14)
+- No AI or tool sign-off anywhere: no `Co-Authored-By: Claude`, no "Generated with Claude Code", no session links, in commit messages, PR titles/descriptions, comments, tags or release notes.
+- No emojis, badges, GIFs or decorative images. Real product screenshots required by the v2 quality gate stay.
+- Plain-English PR description: what changed, why, how tested, decisions needed, follow-ups.
+## Update everywhere (Chris, 9 Dec 2026; standing)
+A change to how NorthKit looks, what a screen says or what the product does is not finished until everything that shows it agrees. Each PR description ends with this list, ticked or marked "none":
+- App screens, their empty states and any email that shows the same thing.
+- README, `docs/02-spec.md` and the install and user guides (`docs/`).
+- Screenshots in `docs/screens/`: retaken from a real build on the demo company, never edited by hand. Before-and-after sets for anything visual.
+- BrandCentre `northkit/`: tokens, the screens folder and its README colour table (Hi-Vis Yellow is identity only from standard 16).
+- The website: there is no NorthKit page until K3 buys the domain. Until then the PR says "no website page yet" so the gap is visible, and the PR D of the Industrial adoption lists what the page will need.
+- `docs/01-status-and-gates.md` (decisions as K-numbers, "Proposed (built), Chris to confirm") and `CHANGELOG.md`.
+- "Also needs updating outside the repo:" in the PR, for anything Chris holds (BrandCentre, the website repo, the sales kit), so nothing waits on memory.

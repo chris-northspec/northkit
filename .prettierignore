@@ -9,3 +9,6 @@ research
 *.sql
 *.md
 brand
+# Standard 15 and 16 token files, copied unchanged from northspec-standards brand/tokens/
+apps/web/src/styles/warm.css
+apps/web/src/styles/industrial.css

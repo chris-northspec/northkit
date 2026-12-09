@@ -11,7 +11,10 @@ const SRC = path.join(import.meta.dirname, '..', 'src');
 
 /** Files that may hold a colour literal, and why. */
 const ALLOWED: Record<string, string> = {
-  'styles/tokens.css': 'the one place colours are defined',
+  'styles/tokens.css':
+    'NorthKit’s own token layer: identity, the names its CSS uses, type and spacing',
+  'styles/warm.css': 'standard 15 tokens, copied unchanged from northspec-standards',
+  'styles/industrial.css': 'standard 16 tokens, copied unchanged from northspec-standards',
   'app/layout.tsx':
     'the browser theme-colour tag can’t read CSS variables; it is Ink, not the accent',
   'app/manifest.ts':
@@ -65,30 +68,54 @@ describe('colour tokens', () => {
       ).toBe(true);
   });
 
-  it('puts text on an accent fill through --colour-on-accent, never a fixed white', () => {
-    const css = all.find((f) => f.rel === 'styles/app.css')!.text;
-    // Every rule that fills with the accent must also set its text colour from the token.
-    const rules = [
-      ...css.matchAll(
-        /([^{}]+)\{([^{}]*background(?:-color)?:\s*var\(--accent(?:-hover)?\)[^{}]*)\}/g,
-      ),
-    ];
+  // Standard 16, section 3 (K39): the product accent is identity only. Hi-Vis Yellow may colour
+  // the mark, the wordmark and the illustrations' tag, never a button, link, tab, focus ring
+  // or status. The one interactive colour is teal, and anything on a teal fill is the
+  // on-interactive colour, never a fixed white.
+  it('uses the accent only for identity: the wordmark rules in the stylesheets', () => {
+    const uses = all
+      .filter((f) => f.rel.endsWith('.css') && !(f.rel in ALLOWED))
+      .flatMap((f) =>
+        [...f.text.matchAll(/([^{}]+)\{([^{}]*var\(--accent[^{}]*)\}/g)].map(
+          ([, selector]) => `${f.rel}: ${selector!.trim().replace(/\s+/g, ' ')}`,
+        ),
+      );
+    expect(
+      uses.filter((u) => !/wordmark/.test(u)),
+      'accent used outside the wordmark',
+    ).toEqual([]);
+  });
+
+  it('puts text on an interactive fill through --colour-on-interactive, never a fixed white', () => {
+    const rules = all
+      .filter((f) => f.rel.endsWith('.css') && !(f.rel in ALLOWED))
+      .flatMap((f) => [
+        ...f.text.matchAll(
+          /([^{}]+)\{([^{}]*background(?:-color)?:\s*var\(--interactive(?:-hover|-pressed)?\)[^{}]*)\}/g,
+        ),
+      ]);
     expect(rules.length).toBeGreaterThan(0);
+    // A hover, active or focus variant may set only the fill and inherit the words' colour
+    // from its base rule; every other rule, and any rule that names a colour, must use the
+    // on-interactive token.
     const missing = rules
-      .filter(
-        ([, , body]) =>
-          !/color:\s*var\(--colour-on-accent\)/.test(
-            body!.replace(/background(-color)?:[^;]*;/g, ''),
-          ),
-      )
+      .filter(([, selector, body]) => {
+        const rest = body!.replace(/background(-color)?:[^;]*;/g, '');
+        if (/color:\s*var\(--colour-on-interactive\)/.test(rest)) return false;
+        const stateOnly =
+          /:(hover|active|focus|focus-visible)/.test(selector!) && !/(^|;)\s*color:/.test(rest);
+        return !stateOnly;
+      })
       .map(([, selector]) => selector!.trim());
     expect(missing).toEqual([]);
-    expect(css).not.toMatch(/color:\s*(?:white|#fff)/i);
+    for (const f of all.filter((x) => x.rel.endsWith('.css') && !(x.rel in ALLOWED)))
+      expect(f.text, f.rel).not.toMatch(/color:\s*(?:white|#fff)\b/i);
   });
+
   // House style v2 (standard 13, section 7): a hard-coded radius or shadow is a bug, as a
   // hard-coded colour is. Radii and shadows come from the tokens; the only literals allowed
   // are 0, a circle (50%), inherit, and the 3 px severity edge on an attention card.
-  const styleFiles = all.filter((f) => f.rel.endsWith('.css') && f.rel !== 'styles/tokens.css');
+  const styleFiles = all.filter((f) => f.rel.endsWith('.css') && !(f.rel in ALLOWED));
 
   it('has no hard-coded border radius outside tokens.css', () => {
     const bad = styleFiles.flatMap((f) =>

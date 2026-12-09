@@ -2,15 +2,20 @@ import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { Hydrated } from '@/components/hydrated';
 import { PRODUCT_NAME } from '@northkit/core';
-// Inter and Space Grotesk, self-hosted: the font files are built into the app and served from this
-// server, never fetched from a font service (OFL-1.1, font files only; see LICENCES).
-import '@fontsource/inter/400.css';
-import '@fontsource/inter/500.css';
-import '@fontsource/inter/600.css';
-// Space Grotesk for page titles, the wordmark and big figures (house style, S7-11).
+// Figtree and Space Grotesk, self-hosted: the font files are built into the app and served from
+// this server, never fetched from a font service (OFL-1.1, font files only; see LICENCES).
+// Figtree for everything you read, headings included (standard 16, freshness revision, K39).
+import '@fontsource/figtree/400.css';
+import '@fontsource/figtree/500.css';
+import '@fontsource/figtree/600.css';
+// Space Grotesk for the wordmark and big figures.
 import '@fontsource/space-grotesk/500.css';
 import '@fontsource/space-grotesk/600.css';
+// NorthKit's own layer, then the suite's standard 15 and standard 16 token files, which are
+// copied unchanged from northspec-standards and win (K39); then the stylesheets.
 import '../styles/tokens.css';
+import '../styles/warm.css';
+import '../styles/industrial.css';
 import '../styles/app.css';
 import '../styles/v2.css';
 
@@ -32,8 +37,8 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   colorScheme: 'light dark',
-  // The Ink of the sidebar and the phone's top bar edge (house style).
-  themeColor: '#1B1F24',
+  // The charcoal of the sidebar and the phone's top bar edge (standard 16; K39).
+  themeColor: '#252D32',
   // Lets the fixed Report a problem button sit clear of the iOS home bar.
   viewportFit: 'cover',
 };

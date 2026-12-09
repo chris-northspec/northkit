@@ -1,0 +1,44 @@
+/* NorthSpec UX standard v3 "warm and welcoming" (docs/standards/15). Import AFTER tokens.css.
+   Products still override only --accent (and --colour-on-accent for light accents). */
+:root {
+  --surface-0: #F7F4EE;  --surface-1: #FFFDF9;  --surface-2: #FFFFFF;  --surface-3: #FFFFFF;
+  --surface-sunken: #EFEBE4;
+  --text: #1B1F24;  --text-muted: #5E584F;  --text-subtle: #6F695F;
+  --hairline: rgb(60 48 36 / 0.10);  --border-strong: #8B8478;
+  --accent-soft:   color-mix(in srgb, var(--accent) 10%, white);
+  --accent-softer: color-mix(in srgb, var(--accent) 6%, white);
+  /* Focus: the ring is NorthSpec blue (3:1 on every surface, light and dark); the accent
+     only tints a soft halo outside it. The halo alone measures under 2:1, so it never
+     stands in for the ring. */
+  --focus-ring:    var(--colour-focus);
+  --accent-ring:   color-mix(in srgb, var(--accent) 35%, transparent);
+  --success: #2E7553; --success-bg: #E8F3EC;
+  --warning: #8F5600; --warning-bg: #FBF1DF;
+  --danger:  #B0302A; --danger-bg:  #FBEAE8;
+  --info:    #2B6190; --info-bg:    #E7F0F8;
+  --neutral: #57524A; --neutral-bg: #EFEBE4;
+  --shadow-1: 0 0 0 1px var(--hairline), 0 1px 2px rgb(60 48 36 / 0.05), 0 2px 6px rgb(60 48 36 / 0.04);
+  --shadow-2: 0 0 0 1px var(--hairline), 0 4px 10px rgb(60 48 36 / 0.07), 0 10px 24px rgb(60 48 36 / 0.06);
+  --shadow-3: 0 0 0 1px var(--hairline), 0 12px 28px rgb(60 48 36 / 0.12), 0 24px 48px rgb(60 48 36 / 0.10);
+  --text-body: 15px;  --lh-body: 1.6;  --text-ui: 14px;  --lh-ui: 1.45;  --text-small: 13px;  --lh-heading: 1.25;
+  --weight-body: 400; --weight-ui: 500; --weight-heading: 600;
+  --measure: 70ch;
+  --space-card: 24px; --space-gap: 24px; --space-group: 16px; --gutter: 32px; --row-h: 48px; --target-min: 44px;
+  --dur-press: 120ms; --dur-hover: 180ms; --dur-panel: 240ms; --ease-out: cubic-bezier(.2,.7,.2,1);
+}
+[data-density="compact"] { --space-card: 16px; --space-gap: 16px; --space-group: 12px; --row-h: 40px; }
+@media (max-width: 640px) { :root { --gutter: 16px; --text-body: 16px; } }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --surface-0: #15192A; --surface-1: #1E2336; --surface-2: #272C40; --surface-3: #2F3449; --surface-sunken: #11152A;
+    --text: #EFEAE2; --text-muted: #B9B2A6; --text-subtle: #A39C90;
+    --hairline: rgb(239 234 226 / 0.10); --border-strong: #8E887E;
+    --accent-soft: color-mix(in srgb, var(--accent) 18%, #1E2336); --accent-softer: color-mix(in srgb, var(--accent) 10%, #1E2336);
+    --success: #7FD0A8; --success-bg: #173327; --warning: #F2C27A; --warning-bg: #3A2B12;
+    --danger: #F2A29C; --danger-bg: #3D1C1A; --info: #9CC4EA; --info-bg: #172B40; --neutral: #CFC8BC; --neutral-bg: #2A2E40;
+    --shadow-1: 0 0 0 1px var(--hairline), inset 0 1px 0 rgb(255 255 255 / 0.04);
+    --shadow-2: 0 0 0 1px var(--hairline), inset 0 1px 0 rgb(255 255 255 / 0.06), 0 8px 20px rgb(0 0 0 / 0.25);
+    --shadow-3: 0 0 0 1px var(--hairline), 0 16px 40px rgb(0 0 0 / 0.40);
+  }
+}
+@media (prefers-reduced-motion: reduce) { :root { --dur-press: 0ms; --dur-hover: 0ms; --dur-panel: 0ms; } }

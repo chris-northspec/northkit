@@ -2,7 +2,7 @@
 
 Every direct dependency, its licence and why it is here. Copied from NorthKeep main (commit `944121d`, ADR 0002) and trimmed to what NorthKit uses today. Allowed: MIT, MIT-0, Apache-2.0, BSD-2/3-Clause, ISC, PostgreSQL, 0BSD, Zlib (CLAUDE.md), plus the same conditional licences as NorthKeep and NorthCore WMS (below). `pnpm licences:check` checks every installed package, direct and indirect, in CI. Anything else must be listed in [`scripts/licence-exceptions.json`](../scripts/licence-exceptions.json) with a reason and Chris's approval (currently empty). Credits ship with the product in [`LICENCES/CREDITS.md`](../LICENCES/CREDITS.md).
 
-Fonts, icons and images: the mark, app icons (rounded and maskable), favicon and apple-touch icon in `apps/web/public/` are made from the BrandCentre mark (`northkit/logo`); the sign-in picture and the other illustrations are original SVG drawn inline in the design tokens (`components/illustration.tsx`). **Inter** is self-hosted from `@fontsource/inter` (SIL OFL 1.1, font files only): served from the customer's server, never fetched from a font service. **Space Grotesk** is self-hosted from `@fontsource/space-grotesk` (SIL OFL 1.1, font files only) for page titles, the wordmark and big figures, as in NorthSlot; Inter is used for everything else you read.
+Fonts, icons and images: the mark, app icons (rounded and maskable), favicon and apple-touch icon in `apps/web/public/` are made from the BrandCentre mark (`northkit/logo`); the sign-in picture and the other illustrations are original SVG drawn inline in the design tokens (`components/illustration.tsx`). **Figtree** is self-hosted from `@fontsource/figtree` (SIL OFL 1.1, font files only) for everything you read and for headings, as standard 16 "Industrial" asks (it replaced Inter on 9 Dec 2026, K39): served from the customer's server, never fetched from a font service. **Space Grotesk** is self-hosted from `@fontsource/space-grotesk` (SIL OFL 1.1, font files only) for the wordmark and big figures.
 
 ## Shipped with the product (runtime)
 
@@ -12,7 +12,7 @@ Fonts, icons and images: the mark, app icons (rounded and maskable), favicon and
 | react, react-dom | 19.3 | MIT | web | UI library for Next.js |
 | server-only | 0.0.1 | MIT | web | Build error if server code (database, sessions) is imported into the browser bundle |
 | @fontsource/space-grotesk | 5.3.0 | OFL-1.1 (font files only) | web | Space Grotesk for titles, the wordmark and big figures (weights 500, 600), self-hosted |
-| @fontsource/inter | 5.3.0 | OFL-1.1 (font files only) | web | Inter typeface for every product screen, self-hosted (weights 400, 500, 600) |
+| @fontsource/figtree | 5.3.1 | OFL-1.1 (font files only) | web | Figtree typeface for every product screen and heading (standard 16), self-hosted (weights 400, 500, 600). Replaced @fontsource/inter on 9 Dec 2026 |
 | zod | 4.6 | MIT | web, core | Input validation |
 | kysely | 0.29 | MIT | db | Typed SQL builder; per-transaction `set_config` for RLS (DB-15) |
 | pg | 8.23 | MIT | db | PostgreSQL driver |
