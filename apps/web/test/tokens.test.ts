@@ -102,6 +102,8 @@ describe('colour tokens', () => {
       .filter(([, selector, body]) => {
         const rest = body!.replace(/background(-color)?:[^;]*;/g, '');
         if (/color:\s*var\(--colour-on-interactive\)/.test(rest)) return false;
+        // A ::before or ::after with no words (a tab's bar, a mark) carries no text at all.
+        if (/::(before|after)/.test(selector!) && !/content:\s*['"][^'"]/.test(rest)) return false;
         const stateOnly =
           /:(hover|active|focus|focus-visible)/.test(selector!) && !/(^|;)\s*color:/.test(rest);
         return !stateOnly;
