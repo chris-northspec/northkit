@@ -99,6 +99,13 @@ export interface LabelOptions {
   baseUrl?: string;
 }
 
+// Labels follow standard 16's documents surface (section 16): the light tokens on white, charcoal
+// text, the asset number in the standard PDF monospace (Courier) so no font is embedded, and no
+// meaning carried by colour, because a label is photocopied and read in a year. The QR stays
+// black on white: scanners want the darkest modules a printer can make.
+const CHARCOAL = '#252D32'; // --ind-charcoal
+const SECONDARY = '#5A6568'; // --colour-text-muted (the freshness revision)
+
 /** PDFKit's built-in fonts are Latin-1: anything else would print as a wrong letter. */
 const latin = (text: string) => text.replace(/[^\x20-\x7e00a0-ÿ]/g, '?');
 
@@ -132,15 +139,11 @@ function drawLabel(
   const big = layout.id === 'a4-65' ? 7 : layout.id === 'single' ? 20 : 12;
   const small = layout.id === 'a4-65' ? 5.5 : layout.id === 'single' ? 11 : 8;
   let ty = y + (layout.height - (big + small * (options.companyName ? 2.4 : 1.3))) / 2;
-  doc
-    .fillColor('#000000')
-    .font('Helvetica-Bold')
-    .fontSize(big)
-    .text(latin(item.assetNumber), tx, ty, {
-      width: tw,
-      lineBreak: false,
-      ellipsis: true,
-    });
+  doc.fillColor(CHARCOAL).font('Courier-Bold').fontSize(big).text(latin(item.assetNumber), tx, ty, {
+    width: tw,
+    lineBreak: false,
+    ellipsis: true,
+  });
   ty += big * 1.25;
   doc
     .font('Helvetica')
@@ -149,7 +152,7 @@ function drawLabel(
   if (options.companyName) {
     ty += small * 1.3;
     doc
-      .fillColor('#444444')
+      .fillColor(SECONDARY)
       .fontSize(small * 0.9)
       .text(latin(options.companyName), tx, ty, { width: tw, lineBreak: false, ellipsis: true });
   }
