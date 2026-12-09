@@ -1,10 +1,13 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Illustration, type IllustrationName } from './illustration';
+import { SlowNotice } from './slow-notice';
 
-// The four screen states (studio standard 02): loading, empty, error and populated.
-// Loading is a skeleton shaped like the content; empty says why and what to do;
-// error says what happened and offers a retry. Populated is the page itself.
+// The screen states (studio standard 02; standard 16, section 15): loading, empty, error and
+// populated, with slow and offline on top. Loading is a skeleton shaped like the content, and
+// after 5 seconds says it is taking longer (slow-notice.tsx); empty says why and what to do;
+// error says what happened, that the person's work is safe, and offers a retry with a
+// reference. Populated is the page itself.
 
 export function EmptyState({
   title,
@@ -51,6 +54,7 @@ export function LoadingState({
       <p className="visually-hidden" role="status">
         {label}
       </p>
+      <SlowNotice />
       <span className="skeleton skeleton-title" aria-hidden="true" />
       {tiles ? (
         <div className="tiles" aria-hidden="true">
