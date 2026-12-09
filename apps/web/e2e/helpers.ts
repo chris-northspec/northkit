@@ -66,9 +66,12 @@ export async function ready(page: Page) {
  * target-size rule flags whichever link a test's last click happened to scroll under the
  * sticky top bar, which depends on the scroll position, not the layout. Fixed elements
  * (the phone's floating Report button) cover the page at every scroll position and are
- * still checked. The scroll position is put back afterwards.
+ * still checked. The scroll position is put back afterwards. Next streams a dynamic page's
+ * <title> after its body, so the title is waited for first: axe's document-title rule
+ * otherwise fails on a page that is still arriving.
  */
 export async function expectAccessible(page: Page) {
+  await page.waitForFunction(() => document.title.length > 0, null, { timeout: 10_000 });
   const scrolled = await page.evaluate(() => {
     const y = window.scrollY;
     window.scrollTo(0, 0);
