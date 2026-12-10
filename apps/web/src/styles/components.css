@@ -2654,32 +2654,33 @@ legend {
   display: grid;
   gap: var(--space-3);
 }
-.swatches {
+.token-swatches {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
   gap: var(--space-3);
   margin: 0;
   padding: 0;
 }
-.swatch {
+/* token-swatch, not .swatch: app.css already uses .swatch for a tiny colour dot. */
+.token-swatch {
   display: flex;
   gap: var(--space-3);
   align-items: flex-start;
 }
-.swatch-colour {
+.token-swatch-colour {
   flex: 0 0 auto;
   width: var(--space-10);
   height: var(--space-10);
   border-radius: var(--radius-md);
   border: 1px solid var(--colour-border);
 }
-.swatch-text {
+.token-swatch-text {
   display: grid;
   gap: var(--space-0-5);
   font-size: var(--text-sm);
   min-width: 0;
 }
-.swatch-text .code {
+.token-swatch-text .code {
   font-size: var(--text-xs);
   overflow-wrap: anywhere;
 }

@@ -63,15 +63,15 @@ export function ColourSwatches() {
     };
   }, []);
   return (
-    <ul className="plain swatches">
+    <ul className="plain token-swatches">
       {TOKENS.map((t) => (
-        <li key={t.token} className="swatch">
+        <li key={t.token} className="token-swatch">
           <span
-            className="swatch-colour"
+            className="token-swatch-colour"
             style={{ background: `var(${t.token})` }}
             aria-hidden="true"
           />
-          <span className="swatch-text">
+          <span className="token-swatch-text">
             <strong>{t.name}</strong>
             <span className="code">
               {t.token} · {values[t.token] ?? '…'}

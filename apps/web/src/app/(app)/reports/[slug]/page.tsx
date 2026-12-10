@@ -246,7 +246,7 @@ export default async function ReportPage({
       </form>
 
       <div className="print-hide">
-        <FilterTokens chips={chips} count={result ? n(result.total) : undefined} />
+        <FilterTokens chips={chips} />
         <ReportViews
           listPath={path}
           query={query}
