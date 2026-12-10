@@ -89,5 +89,5 @@ orthkit	okensaccent.css`; icons made from the mark; the illustrations follow the
 | 3 | Visual v2 (NorthKit is the pilot), check out and in, transfers, who-has-what, stocktake, offline | Merged (PR #4), 19 to 20 Nov 2026 (K32 to K38) |
 | 3.5 | Industrial (standard 16) adoption before Sprint 4: A tokens and shell, B components, C screens and the quality bar, D documents, screenshots, BrandCentre and the website | A on `industrial-a/tokens-shell` (PR #7, K39, K40), B on `industrial-b/components` (PR #8, K41, K42) and C on `industrial-c/screens` (PR #9, K43 to K46) and D on `industrial-d/everywhere` (PR #10, K47, K48), 9 Dec 2026; each PR stacks on the one before and Chris merges them in order |
 | 4 | Inspections, quarantine rule, certificates, reminders | Built on `sprint-4/inspections` (PR #11, K49 to K53), on top of Industrial D |
-| 5 | Dashboard, reports, exports, no-login fault reports | Built on `sprint-5/reports` (K54 to K63), on top of Sprint 4 |
+| 5 | Dashboard, reports, exports, no-login fault reports | Built on `sprint-5/reports` (PR #12, K54 to K63), on top of Sprint 4 |
 | 6 | Compliance pack, security and accessibility review, install and upgrade guides, release audit, `v1.0.0-rc1` | Not started |
