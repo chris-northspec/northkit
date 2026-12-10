@@ -1020,17 +1020,103 @@ export async function getCertificate(
     tx
       .selectFrom('inspections.certificates as c')
       .innerJoin('register.items as i', 'i.id', 'c.item_id')
-      .select(['c.storage_key', 'c.content_type', 'c.title', 'i.asset_number'])
+      .select(['c.storage_key', 'c.content_type', 'c.title', 'i.asset_number', 'c.site_id'])
       .where('c.id', '=', certificateId)
       .executeTakeFirst(),
   );
   if (!row) throw new NotFoundError('Certificate not found.');
+  await withScope(db, scopeOf(actor), (tx) =>
+    tx
+      .insertInto('audit.audit_events')
+      .values({
+        created_by: actor.userId,
+        action: 'inspections.certificates.download',
+        entity_type: 'inspections.certificates',
+        entity_id: certificateId,
+        site_id: row.site_id,
+        after: JSON.stringify({ assetNumber: row.asset_number, title: row.title }),
+      })
+      .execute(),
+  );
   const ext = row.storage_key.split('.').pop() ?? 'pdf';
   return {
     bytes: await readStored(row.storage_key),
     contentType: row.content_type,
     fileName: `${row.asset_number} ${row.title}.${ext}`.replace(/[^\w .-]+/g, '_'),
   };
+}
+
+export interface ExpiredCertificateRow {
+  id: string;
+  itemId: string;
+  assetNumber: string;
+  kindName: string;
+  siteCode: string;
+  itemStatus: ItemStatus;
+  title: string;
+  issuer: string | null;
+  issuedOn: string;
+  expiresOn: string;
+  /** Days since it ran out. */
+  daysExpired: number;
+  contentType: string;
+}
+
+/**
+ * Current certificates that have run out, on live items, longest expired first (S5-0: the
+ * Certificates expired tab, with download from the list). Needs inspections.view.
+ */
+export async function listExpiredCertificates(
+  db: Db,
+  actor: ActorContext,
+  query: { siteIds: readonly string[] | null; page?: number; pageSize?: number },
+  now = new Date(),
+): Promise<{ rows: ExpiredCertificateRow[]; total: number; page: number; pageSize: number }> {
+  requirePermission(actor, 'inspections.view');
+  const page = Math.max(1, query.page ?? 1);
+  const pageSize = Math.min(200, Math.max(1, query.pageSize ?? 50));
+  return withScope(db, { ...scopeOf(actor), readOnly: true }, async (tx) => {
+    let q = tx
+      .selectFrom('inspections.certificates as c')
+      .innerJoin('core.sites as s', 's.id', 'c.site_id')
+      .innerJoin('register.items as i', 'i.id', 'c.item_id')
+      .innerJoin('register.kinds as k', 'k.id', 'i.kind_id')
+      .where('c.replaced_by_id', 'is', null)
+      .where('i.status', '<>', 'retired')
+      .where(
+        sql<boolean>`c.expires_on < (${sql.lit(now.toISOString())}::timestamptz AT TIME ZONE s.time_zone)::date`,
+      );
+    if (query.siteIds)
+      q = q.where(
+        'c.site_id',
+        'in',
+        query.siteIds.length ? [...query.siteIds] : ['00000000-0000-0000-0000-000000000000'],
+      );
+    const total = await q.select(sql<number>`count(*)::int`.as('n')).executeTakeFirstOrThrow();
+    const rows = await q
+      .select([
+        'c.id',
+        'c.item_id as itemId',
+        'i.asset_number as assetNumber',
+        'k.name as kindName',
+        's.code as siteCode',
+        'i.status as itemStatus',
+        'c.title',
+        'c.issuer',
+        sql<string>`to_char(c.issued_on, 'YYYY-MM-DD')`.as('issuedOn'),
+        sql<string>`to_char(c.expires_on, 'YYYY-MM-DD')`.as('expiresOn'),
+        sql<number>`((${sql.lit(now.toISOString())}::timestamptz AT TIME ZONE s.time_zone)::date - c.expires_on)::int`.as(
+          'daysExpired',
+        ),
+        'c.content_type as contentType',
+      ])
+      .orderBy('c.expires_on')
+      .orderBy('i.asset_number')
+      .limit(pageSize)
+      .offset((page - 1) * pageSize)
+      .execute();
+    return { rows, total: total.n, page, pageSize };
+  });
 }
 
 // ---------------------------------------------------------------- settings

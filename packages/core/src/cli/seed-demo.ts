@@ -16,6 +16,7 @@ import {
 import { filesDir, writeStored } from '../files/storage';
 import { seedDemoHistory } from '../dev/demo-history';
 import { seedDemoInspections } from '../dev/demo-inspections';
+import { seedDemoFaults } from '../dev/demo-faults';
 import { demoPhotoId, demoPhotoPng } from '../dev/demo-photos';
 import { makeThumbnail } from '../media/thumbnail';
 import { fail, say } from './output';
@@ -196,6 +197,11 @@ try {
   const inspections = await seedDemoInspections({ pool, items, itemIds });
   say(
     `inspection history: ${inspections.records} records, ${inspections.overdue} overdue, ${inspections.quarantined} quarantined, ${inspections.certificates} certificates kept`,
+  );
+
+  const faults = await seedDemoFaults({ pool, items, itemIds });
+  say(
+    `fault reports: ${faults.reports} reports (${faults.open} open, ${faults.quarantined} quarantined, ${faults.noFault} no fault found, ${faults.linked} linked), ${faults.views} saved views, ${faults.figureDays} days of figures`,
   );
 
   const vans = DEMO_LOCATIONS.filter((l) => l.kind === 'van').length;

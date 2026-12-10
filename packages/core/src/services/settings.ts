@@ -44,6 +44,24 @@ export const SETTING_DEFINITIONS = {
       'Refuse a check-out while the item’s current certificate has expired (a person still records the new one)',
     schema: z.boolean(),
   },
+  'retention.fault_photo_days': {
+    label: 'Days a fault report’s photo is kept before the worker removes it (0 keeps photos)',
+    schema: z
+      .number()
+      .int()
+      .min(0, 'Use 0 to keep photos, or a number of days.')
+      .max(3650, 'Use 3,650 days or fewer.'),
+  },
+  'retention.audit_days': {
+    label:
+      'Days of audit log kept: whole months older than this are dropped (0 keeps everything; at least 30)',
+    schema: z
+      .number()
+      .int()
+      .min(0, 'Use 0 to keep everything, or 30 days or more.')
+      .max(36500, 'Use 36,500 days or fewer.')
+      .refine((n) => n === 0 || n >= 30, 'Use 0 to keep everything, or 30 days or more.'),
+  },
   'session.timeout_warning_minutes': {
     label: 'Minutes of warning before an idle session ends',
     schema: z.number().int().min(1, 'Use 1 minute or more.').max(30, 'Use 30 minutes or fewer.'),

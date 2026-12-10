@@ -5,6 +5,8 @@ import {
   rollAuditPartitions,
   runItemImports,
   sendDailyReminders,
+  applyRetention,
+  snapshotDailyFigures,
 } from '@northkit/core';
 import { PgBoss } from 'pg-boss';
 import { log } from './log';
@@ -28,6 +30,17 @@ const JOBS = [
     name: 'reminders-daily',
     cron: '0 7 * * *',
     run: () => sendDailyReminders(db, optionalEnv('NORTHKIT_PUBLIC_URL') ?? null),
+  },
+  // S5-1: the day's Overview figures for every depot, for the "vs same day last week" chips.
+  { name: 'figures-daily', cron: '30 23 * * *', run: () => snapshotDailyFigures(db) },
+  // S5-3: retention: fault-report photos past their period, and whole audit months past theirs.
+  {
+    name: 'retention-daily',
+    cron: '0 2 * * *',
+    run: async () => {
+      const r = await applyRetention(db);
+      return r.photosRemoved + r.auditMonthsDropped;
+    },
   },
 ] as const;
 

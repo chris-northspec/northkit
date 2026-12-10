@@ -65,6 +65,8 @@ export const siteInputSchema = z.object({
   email: optionalEmail,
   managerUserId: z.string().uuid().nullable().default(null),
   notes: optional(2000),
+  /** Whether a label scanned by anyone opens the no-login fault report form (S5-4). */
+  publicReportingEnabled: z.boolean().default(true),
 });
 export type SiteInput = z.input<typeof siteInputSchema>;
 
@@ -82,6 +84,7 @@ function toRow(values: z.output<typeof siteInputSchema>) {
     email: values.email,
     manager_user_id: values.managerUserId,
     notes: values.notes,
+    public_reporting_enabled: values.publicReportingEnabled,
   };
 }
 

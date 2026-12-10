@@ -13,7 +13,7 @@ export function filesDir(): string {
 }
 
 const KEY =
-  /^(items\/[0-9a-f-]{36}\/[0-9a-f-]{36}(\.thumb)?\.(jpg|png|webp)|certificates\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(pdf|jpg|png|webp)|imports\/[0-9a-f-]{36}\.(csv|xlsx))$/;
+  /^(items\/[0-9a-f-]{36}\/[0-9a-f-]{36}(\.thumb)?\.(jpg|png|webp)|certificates\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(pdf|jpg|png|webp)|imports\/[0-9a-f-]{36}\.(csv|xlsx)|faults\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|png))$/;
 
 export function filePath(key: string): string {
   if (!KEY.test(key)) throw new RangeError('Not a stored file name.');
