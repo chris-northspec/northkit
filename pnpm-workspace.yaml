@@ -10,12 +10,8 @@ onlyBuiltDependencies:
 ignoredOptionalDependencies:
   - sharp
 
-# Dependency audit allow-list (K-decision K18, Chris, 17 Nov 2026). Narrow: one advisory ID,
-# nothing else. picomatch ReDoS: dev tooling only (ESLint and typescript-eslint), not shipped,
-# no patched version available. REVIEW BY 17 Dec 2026: remove this entry once a patch exists.
-auditConfig:
-  ignoreGhsas:
-    - GHSA-fc5q-39xc-vjpf
+# Dependency audit allow-list: empty. K18 (picomatch, GHSA-fc5q-39xc-vjpf) was removed on 10 Dec
+# 2026 after GitHub withdrew the advisory on 18 Nov 2026 (K64). Any new entry needs a K-decision.
 
 # graceful-fs 4.2.12 and later moved to BlueOak-1.0.0, which we allow for build tools only,
 # and it ships here (read-excel-file -> unzipper-esm). 4.2.11 is the same code under ISC.
