@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { createSite, setSiteArchived, updateSite, type SiteInput } from '@northkit/core';
 import type { FormState } from '@/lib/form-state';
-import { formAction, text } from '@/lib/server/actions';
+import { checked, formAction, text } from '@/lib/server/actions';
 import { db } from '@/lib/server/db';
 import { requireSession } from '@/lib/server/session';
 
@@ -26,6 +26,7 @@ function siteInput(form: FormData): SiteInput {
     email: text(form, 'email'),
     managerUserId: text(form, 'managerUserId') || null,
     notes: text(form, 'notes'),
+    publicReportingEnabled: checked(form, 'publicReportingEnabled'),
   };
 }
 

@@ -1,5 +1,5 @@
 import type { Site } from '@northkit/db';
-import { Field, SelectField } from '@/components/form/action-form';
+import { CheckField, Field, SelectField } from '@/components/form/action-form';
 import { timeZoneOptions } from '@/lib/time-zones';
 
 /** The depot form's fields, shared by the new and edit pages. */
@@ -95,6 +95,12 @@ export function SiteFields({
         hint="Access, parking, key holders. No personal health details."
         defaultValue={site?.notes ?? ''}
         maxLength={2000}
+      />
+      <CheckField
+        name="publicReportingEnabled"
+        label="Anyone who scans a label can report a fault"
+        hint="Without signing in, the label shows only the kind and asset number and a short form. Reports are limited per label and per address, and every attempt is logged. Turn it off and a scanned label shows the kind and asset number only."
+        defaultChecked={site ? site.public_reporting_enabled : true}
       />
     </>
   );

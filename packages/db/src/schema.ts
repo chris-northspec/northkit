@@ -60,6 +60,7 @@ export interface SitesTable extends StandardColumns, Archivable {
   email: string | null;
   manager_user_id: string | null;
   notes: string | null;
+  public_reporting_enabled: Defaulted<boolean>;
 }
 
 export const LOCATION_KINDS = ['site', 'van', 'store', 'yard'] as const;
@@ -336,6 +337,71 @@ export interface StocktakeLinesTable extends StandardColumns {
   reason: Defaulted<string | null>;
 }
 
+// ---------------------------------------------------------------- Sprint 5
+export type Theme = 'system' | 'light' | 'dark';
+export type Density = 'comfortable' | 'compact';
+export interface UserPreferencesTable extends StandardColumns {
+  user_id: string;
+  theme: Defaulted<Theme>;
+  density: Defaulted<Density>;
+}
+
+export interface SavedViewsTable extends StandardColumns {
+  owner_user_id: string | null;
+  role_id: string | null;
+  list_path: string;
+  name: string;
+  query: string;
+}
+
+export interface DailyFiguresTable extends StandardColumns {
+  site_id: string;
+  day: ColumnType<string, string, string>;
+  items_out: number;
+  overdue_returns: number;
+  due_30: number;
+  quarantined: number;
+  missing: number;
+  reconstructed: Defaulted<boolean>;
+}
+
+export const FAULT_PROBLEMS = [
+  'damaged',
+  'not_working',
+  'missing_parts',
+  'unsafe',
+  'label_or_cert',
+  'other',
+] as const;
+export type FaultProblem = (typeof FAULT_PROBLEMS)[number];
+export const FAULT_STATUSES = ['open', 'quarantined', 'no_fault_found', 'linked'] as const;
+export type FaultStatus = (typeof FAULT_STATUSES)[number];
+export type FaultSource = 'public' | 'staff';
+export type FaultPhotoType = 'image/jpeg' | 'image/png';
+
+export interface FaultReportsTable extends StandardColumns {
+  site_id: string;
+  item_id: string;
+  number: Generated<number>;
+  source: FaultSource;
+  problem: FaultProblem;
+  details: string | null;
+  reporter_name: Defaulted<string | null>;
+  reporter_phone: Defaulted<string | null>;
+  reporter_user_id: Defaulted<string | null>;
+  photo_key: Defaulted<string | null>;
+  photo_content_type: Defaulted<FaultPhotoType | null>;
+  photo_byte_size: Defaulted<number | null>;
+  photo_sha256: Defaulted<string | null>;
+  photo_removed_at: Defaulted<Date | null>;
+  status: Defaulted<FaultStatus>;
+  decision_note: Defaulted<string | null>;
+  decision_record_id: Defaulted<string | null>;
+  decided_at: Defaulted<Date | null>;
+  decided_by: Defaulted<string | null>;
+  reported_at: Defaulted<Date>;
+}
+
 export interface Database {
   'register.kinds': KindsTable;
   'register.kind_rules': KindRulesTable;
@@ -352,6 +418,10 @@ export interface Database {
   'inspections.quarantines': QuarantinesTable;
   'inspections.certificates': CertificatesTable;
   'inspections.reminders': RemindersTable;
+  'core.user_preferences': UserPreferencesTable;
+  'core.saved_views': SavedViewsTable;
+  'core.daily_figures': DailyFiguresTable;
+  'faults.reports': FaultReportsTable;
   'core.users': UsersTable;
   'core.organisations': OrganisationsTable;
   'core.sites': SitesTable;

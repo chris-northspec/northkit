@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { headers } from 'next/headers';
 import {
+  AlertTriangle,
   History,
   LogIn,
   LogOut,
@@ -21,6 +22,7 @@ import {
   getKind,
   getItem,
   intervalText,
+  itemFaults,
   itemHistory,
   itemLabelCode,
   itemLabelUrl,
@@ -33,6 +35,7 @@ import {
 } from '@northkit/core';
 import { ActionForm, SelectField } from '@/components/form/action-form';
 import { ItemStatusPill, StatusPill } from '@/components/badges';
+import { FaultStatusPill } from '@/components/fault-status-pill';
 import { RecordHeader } from '@/components/record-header';
 import { SafeToUse } from '@/components/safe-to-use';
 import { StageRail } from '@/components/stage-rail';
@@ -90,28 +93,30 @@ export default async function ItemPage({ params }: { params: Promise<{ itemId: s
   const canMove = can(session.actor, 'checkouts.create') && !retired;
   const canSend = can(session.actor, 'checkouts.edit') && !retired;
   const canRecord = can(session.actor, 'inspections.edit');
-  const [kind, history, movements, kits, incoming, depots, choices, safety] = await Promise.all([
-    getKind(db(), session.actor, item.kind_id),
-    itemHistory(db(), session.actor, item.id, 20),
-    can(session.actor, 'checkouts.view')
-      ? itemMovements(db(), session.actor, item.id, 30)
-      : Promise.resolve([]),
-    edit && !item.is_kit && !item.parent_id
-      ? listKits(db(), session.actor, item.site_id)
-      : Promise.resolve([]),
-    item.status === 'in_transit'
-      ? incomingTransferFor(db(), session.actor, item.id)
-      : Promise.resolve(null),
-    canSend && item.status === 'available'
-      ? transferDestinations(db(), session.actor)
-      : Promise.resolve([]),
-    canSend && (item.status === 'missing' || item.status === 'in_transit')
-      ? movementChoices(db(), session.actor)
-      : Promise.resolve(null),
-    can(session.actor, 'inspections.view')
-      ? itemSafety(db(), session.actor, item.id, new Date())
-      : Promise.resolve(null),
-  ]);
+  const [kind, history, movements, kits, incoming, depots, choices, safety, faults] =
+    await Promise.all([
+      getKind(db(), session.actor, item.kind_id),
+      itemHistory(db(), session.actor, item.id, 20),
+      can(session.actor, 'checkouts.view')
+        ? itemMovements(db(), session.actor, item.id, 30)
+        : Promise.resolve([]),
+      edit && !item.is_kit && !item.parent_id
+        ? listKits(db(), session.actor, item.site_id)
+        : Promise.resolve([]),
+      item.status === 'in_transit'
+        ? incomingTransferFor(db(), session.actor, item.id)
+        : Promise.resolve(null),
+      canSend && item.status === 'available'
+        ? transferDestinations(db(), session.actor)
+        : Promise.resolve([]),
+      canSend && (item.status === 'missing' || item.status === 'in_transit')
+        ? movementChoices(db(), session.actor)
+        : Promise.resolve(null),
+      can(session.actor, 'inspections.view')
+        ? itemSafety(db(), session.actor, item.id, new Date())
+        : Promise.resolve(null),
+      itemFaults(db(), session.actor, item.id, 5),
+    ]);
   const places = (choices?.places ?? []).filter((x) => x.siteId === item.site_id);
   const now = new Date();
   const overdue = item.status === 'out' && Boolean(item.overdue_at && item.overdue_at <= now);
@@ -167,6 +172,12 @@ export default async function ItemPage({ params }: { params: Promise<{ itemId: s
                 Report missing
               </Link>
             ) : null}
+            {can(session.actor, 'inspections.create') && !retired ? (
+              <Link className="button" href={`/faults/new?item=${item.id}`}>
+                <AlertTriangle size={16} className="icon" aria-hidden="true" />
+                Report a fault
+              </Link>
+            ) : null}
             <a className="button" href={`/items/labels?ids=${item.id}&layout=single`}>
               Print label
             </a>
@@ -204,6 +215,36 @@ export default async function ItemPage({ params }: { params: Promise<{ itemId: s
           { label: 'Kind', value: <Link href={`/kinds/${item.kind_id}`}>{detail.kindName}</Link> },
         ]}
       />
+
+      {faults.length ? (
+        <section className="card" aria-labelledby="faults-heading">
+          <CardHead
+            icon={AlertTriangle}
+            title="Fault reports"
+            headingId="faults-heading"
+            meta="What people reported about this item. A report never changes its status; a Kit Manager decides."
+          />
+          <ul className="plain faults-on-item">
+            {faults.map((f) => (
+              <li key={f.id}>
+                <Link href={`/faults/${f.id}`} className="code">
+                  {f.reference}
+                </Link>{' '}
+                <FaultStatusPill status={f.status} /> · {f.details ?? f.problem.replace('_', ' ')}
+                <span className="muted small">
+                  {' '}
+                  · reported {ukMoment(f.reportedAt)}
+                  {f.reporterName
+                    ? ` by ${f.reporterName}`
+                    : f.source === 'public'
+                      ? ' from a scanned label'
+                      : ''}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <section className="card" aria-labelledby="where-heading">
         <CardHead

@@ -2152,3 +2152,570 @@ legend {
 .table td .hint.block {
   margin-top: var(--space-0-5);
 }
+
+/* ================================================================ Sprint 5 (S5-1, S5-2, S5-4, S5-0b) */
+/* Pill filters (11.2, freshness revision): a row of pills on the teal tint, the current one
+   filled teal with Paper text. A form per pill so each is a plain submit without script. */
+.pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-5);
+  padding: 0;
+  border: 0;
+}
+.pill-form {
+  display: contents;
+}
+.pill-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--target-min);
+  padding: 0 var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: var(--interactive-weak);
+  color: var(--interactive-text);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  cursor: pointer;
+}
+.pill-filter:hover {
+  border-color: var(--interactive);
+}
+.pill-filter[aria-current='true'] {
+  background: var(--interactive);
+  color: var(--colour-on-interactive);
+}
+.pill-filter .code {
+  font-size: var(--text-xs);
+}
+.pill-choice:focus-within {
+  outline: 2px solid var(--colour-focus);
+  outline-offset: 2px;
+}
+
+/* The KPI band (12.2): up to five figures on one surface, divided by hairlines, each a link,
+   with a delta chip only where there is history, and a sparkline under it. */
+.dash-figures {
+  display: grid;
+  gap: var(--space-5);
+  margin-bottom: var(--space-5);
+}
+.kpi-band {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kpi-tile {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border-left: 1px solid var(--colour-border);
+}
+.kpi-tile:first-child {
+  border-left: 0;
+  padding-left: 0;
+}
+.kpi-tile-link {
+  display: grid;
+  gap: var(--space-0-5);
+  color: var(--colour-text);
+  text-decoration: none;
+}
+.kpi-tile-link:hover .kpi-tile-label {
+  text-decoration: underline;
+}
+.kpi-tile-label {
+  color: var(--colour-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+.kpi-tile-figure {
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+}
+.kpi-tile-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: var(--space-6);
+}
+.spark {
+  display: block;
+  flex: 0 0 auto;
+  color: var(--chart-1);
+}
+/* The delta chip (12.2): the word and the period, the colour pair for the direction. */
+.delta {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+}
+.delta-word {
+  font-weight: var(--weight-semibold);
+}
+.delta-period {
+  color: var(--colour-text-muted);
+}
+.delta-same {
+  background: var(--surface-sunken);
+  color: var(--colour-text);
+}
+.delta-worse {
+  background: var(--status-attention-bg);
+  color: var(--status-attention-text);
+}
+.delta-better {
+  background: var(--status-good-bg);
+  color: var(--status-good-text);
+}
+.dash-viz {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--colour-border);
+}
+.dash-viz-part {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+}
+.dash-viz-part h3 {
+  margin: 0;
+  font-size: var(--text-base);
+}
+
+/* The chart (12.5): lines on a light grid, the previous period dashed and grey, the figures
+   as a table under a disclosure. */
+.chart {
+  margin: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+.chart-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.chart-grid {
+  stroke: var(--chart-grid);
+  stroke-width: 1;
+}
+.chart-tick {
+  fill: var(--colour-text-muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+}
+.chart-line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.chart-line-1 {
+  stroke: var(--chart-1);
+}
+.chart-line-2 {
+  stroke: var(--chart-2);
+}
+.chart-line-previous {
+  stroke: var(--chart-previous);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  color: var(--colour-text);
+  font-size: var(--text-xs);
+}
+.chart-key {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.chart-key::before {
+  content: '';
+  width: 14px;
+  height: 0;
+  border-top: 2px solid var(--chart-1);
+}
+.chart-key-2::before {
+  border-top-color: var(--chart-2);
+}
+.chart-key-previous::before {
+  border-top: 2px dashed var(--chart-previous);
+}
+.chart-table summary {
+  cursor: pointer;
+  color: var(--interactive-text);
+  font-size: var(--text-sm);
+}
+.chart-empty {
+  margin: 0;
+  padding: var(--space-5);
+  border: 1px dashed var(--colour-border);
+  border-radius: var(--radius-md);
+  text-align: center;
+}
+
+/* Needs action now, in order (S5-1): the tone word on the row, and what to do under it. */
+.metrics-ordered {
+  counter-reset: needs;
+}
+.metrics-ordered > .metric {
+  counter-increment: needs;
+}
+.metrics-ordered > .metric > .metric-link::before {
+  content: counter(needs);
+  display: inline-grid;
+  place-items: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  margin-right: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunken);
+  color: var(--colour-text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+.metric-word {
+  margin-left: var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.metric-action .metric-word {
+  color: var(--status-problem-text);
+}
+.metric-attention .metric-word {
+  color: var(--status-attention-text);
+}
+.metric-todo {
+  display: block;
+  margin: var(--space-0-5) 0 0;
+  color: var(--colour-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* The reports index (S5-2): sections on one surface, each report a two-line link. */
+.reports-index {
+  display: grid;
+  gap: var(--space-5);
+}
+.reports-section + .reports-section {
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--colour-border);
+}
+.reports-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+}
+.reports-link {
+  display: grid;
+  gap: var(--space-0-5);
+  min-height: var(--target-min);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-md);
+  color: var(--colour-text);
+  text-decoration: none;
+}
+.reports-link:hover {
+  border-color: var(--interactive);
+}
+.reports-link:hover .reports-title {
+  text-decoration: underline;
+}
+.reports-title {
+  font-weight: var(--weight-semibold);
+}
+.reports-about {
+  color: var(--colour-text-muted);
+  font-size: var(--text-sm);
+}
+.report-table td {
+  vertical-align: top;
+}
+.field-submit {
+  align-self: end;
+}
+
+/* Saved views on the server (S5-2, K54): pills with a remove button, and Save view. */
+.saved-views {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
+}
+.saved-views-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+}
+.saved-view {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-0-5);
+}
+.saved-view-shared {
+  color: inherit; /* no opacity: it would fail contrast on the current (teal) pill */
+  font-weight: var(--weight-regular);
+}
+.saved-view-remove {
+  display: inline-flex;
+}
+.saved-view-save summary {
+  list-style: none;
+  cursor: pointer;
+}
+.saved-view-save summary::-webkit-details-marker {
+  display: none;
+}
+.saved-view-form {
+  margin-top: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--colour-border);
+  border-radius: var(--radius-md);
+  background: var(--colour-card);
+}
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: var(--target-min);
+  height: var(--target-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--colour-text-muted);
+  cursor: pointer;
+}
+.icon-button:hover {
+  background: var(--surface-sunken);
+  color: var(--colour-text);
+}
+
+/* Notices (S5-0): the bell in the top bar, and the list. */
+.notices-bell {
+  position: relative;
+  text-decoration: none;
+}
+.notices-count {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+  min-width: var(--space-4);
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--colour-warning);
+  color: var(--colour-on-accent);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  line-height: 1.4;
+  text-align: center;
+}
+.notices-bell-urgent .notices-count {
+  background: var(--colour-danger);
+  color: var(--colour-on-interactive);
+}
+.notices {
+  margin: var(--space-3) 0 0;
+  padding: 0;
+}
+.notice-row + .notice-row {
+  border-top: 1px solid var(--colour-border);
+}
+.notice-row-link {
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+  gap: var(--space-3);
+  align-items: baseline;
+  min-height: var(--row-h);
+  padding: var(--space-3) 0;
+  color: var(--colour-text);
+  text-decoration: none;
+}
+.notice-row-link:hover span:last-child {
+  text-decoration: underline;
+}
+.notice-row-word {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--colour-text-muted);
+}
+.notice-row-action .notice-row-word {
+  color: var(--status-problem-text);
+}
+.notice-row-attention .notice-row-word {
+  color: var(--status-attention-text);
+}
+@container (max-width: 480px) {
+  .notice-row-link {
+    grid-template-columns: 1fr;
+    gap: var(--space-0-5);
+  }
+}
+
+/* Fault reports (S5-4). */
+.fault-details {
+  white-space: pre-wrap;
+}
+.fault-photo {
+  margin: var(--space-3) 0;
+}
+.fault-photo img {
+  display: block;
+  max-width: 100%;
+  max-height: 24rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--colour-border);
+}
+.faults-on-item {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+}
+.record-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: var(--space-5);
+}
+.form-panel {
+  max-width: 44rem;
+}
+.field-invalid input,
+.field-invalid textarea,
+.field-invalid select {
+  border-color: var(--colour-danger);
+}
+
+/* The appearance preview (S5-0b). */
+.preview {
+  display: grid;
+  gap: var(--space-4);
+}
+/* Grid children keep min-width: auto, so a wide sample (a table, a pill row) would push the page
+   sideways on a phone; let them shrink and scroll inside instead. */
+.preview > *,
+.preview .stack > *,
+.preview-grid > * {
+  min-width: 0;
+}
+.preview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--space-5);
+}
+.preview-h1 {
+  margin: var(--space-2) 0;
+}
+.preview-big {
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: var(--weight-semibold);
+  margin: 0;
+}
+.preview-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.try-row {
+  display: grid;
+  gap: var(--space-3);
+}
+.token-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+}
+/* token-swatch, not .swatch: app.css already uses .swatch for a tiny colour dot. */
+.token-swatch {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+}
+.token-swatch-colour {
+  flex: 0 0 auto;
+  width: var(--space-10);
+  height: var(--space-10);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--colour-border);
+}
+.token-swatch-text {
+  display: grid;
+  gap: var(--space-0-5);
+  font-size: var(--text-sm);
+  min-width: 0;
+}
+.token-swatch-text .code {
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+}
+
+/* Print (S5-2): the heading, the filters in words and the table; nothing to click. */
+@media print {
+  .print-hide,
+  .sidebar,
+  .topbar,
+  .skip-link,
+  .table-toolbar,
+  .pager,
+  .density-toggle,
+  .row-menu-cell {
+    display: none !important;
+  }
+  .main {
+    padding: 0;
+  }
+  .table-card,
+  .panel,
+  .card {
+    border: 0;
+    box-shadow: none;
+  }
+  .table-wrap {
+    overflow: visible;
+  }
+  .table th,
+  .table td {
+    border-bottom: 1px solid var(--colour-border);
+    padding: var(--space-1) var(--space-2);
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+}

@@ -1,8 +1,11 @@
 import Link from 'next/link';
 import { headers } from 'next/headers';
 import {
+  AlertTriangle,
   ArrowLeftRight,
+  BarChart3,
   Boxes,
+  Download,
   ClipboardCheck,
   ClipboardList,
   FileUp,
@@ -30,6 +33,7 @@ import { ProductMark } from '@/components/product-mark';
 import { SectionTitle } from '@/components/section-title';
 import { SignOutButton } from '@/components/sign-out-button';
 import { SiteFilterShow } from '@/components/site-filter-show';
+import { NoticesBell } from '@/components/notices-bell';
 import { db } from '@/lib/server/db';
 import { currentSession, siteSelection, type SiteSelection } from '@/lib/server/session';
 import { chooseSiteAction } from './site-actions';
@@ -47,6 +51,8 @@ interface NavItem {
   label: string;
   icon: LucideIcon;
   needs?: Permission | Permission[];
+  /** Administrators only, whatever their permissions say. */
+  adminOnly?: boolean;
 }
 const NAV: { heading?: string; items: NavItem[] }[] = [
   {
@@ -65,6 +71,13 @@ const NAV: { heading?: string; items: NavItem[] }[] = [
       },
       { href: '/who-has-what', label: 'Who has what', icon: Users, needs: 'checkouts.view' },
       { href: '/my-kit', label: 'My kit', icon: Hand, needs: 'checkouts.view' },
+    ],
+  },
+  {
+    heading: 'Reports',
+    items: [
+      { href: '/reports', label: 'Reports', icon: BarChart3, needs: 'reports.view' },
+      { href: '/faults', label: 'Fault reports', icon: AlertTriangle, needs: 'inspections.view' },
     ],
   },
   {
@@ -90,6 +103,12 @@ const NAV: { heading?: string; items: NavItem[] }[] = [
       { href: '/roles', label: 'Roles and access', icon: ShieldCheck, needs: 'users.view' },
       { href: '/audit', label: 'Audit log', icon: ScrollText, needs: 'users.view' },
       { href: '/settings', label: 'Settings', icon: Settings, needs: 'settings.view' },
+      {
+        href: '/settings/exports',
+        label: 'Exports and people’s data',
+        icon: Download,
+        adminOnly: true,
+      },
     ],
   },
 ];
@@ -113,7 +132,9 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   // again on the server.
   const groups = NAV.map((group) => ({
     ...group,
-    items: group.items.filter((item) => visible(item.needs)),
+    items: group.items.filter(
+      (item) => visible(item.needs) && (!item.adminOnly || session.actor.administrator),
+    ),
   })).filter((group) => group.items.length > 0);
   const sections = [
     ...groups.flatMap((g) => g.items.map(({ href, label }) => ({ href, label }))),
@@ -174,6 +195,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
             {restricted ? null : (
               <>
                 <SiteFilter selection={selection} />
+                <NoticesBell actor={session.actor} />
               </>
             )}
             {nav ? <MenuButton /> : null}

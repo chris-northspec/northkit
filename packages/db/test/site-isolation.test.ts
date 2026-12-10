@@ -173,6 +173,23 @@ const FIXTURES: Record<string, Fixture> = {
     ],
     touch: null,
   },
+  'core.daily_figures': {
+    // Written only by the owner functions (the worker and the seed): the app may read.
+    insert: (s, _sh, n) => [
+      `INSERT INTO core.daily_figures (site_id, day, items_out, overdue_returns, due_30, quarantined, missing)
+       VALUES ($1, current_date - $2::int, 0, 0, 0, 0, 0) RETURNING id`,
+      [s.siteId, n],
+    ],
+    touch: null,
+  },
+  'faults.reports': {
+    insert: (s) => [
+      `INSERT INTO faults.reports (site_id, item_id, source, problem, details)
+       VALUES ($1, $2, 'public', 'damaged', 'Isolation probe') RETURNING id`,
+      [s.siteId, s.itemId],
+    ],
+    touch: 'decision_note = decision_note',
+  },
   'audit.audit_events': {
     insert: (s) => [
       `INSERT INTO audit.audit_events (action, entity_type, site_id)
@@ -403,10 +420,32 @@ describe('reporting role (DB-10)', () => {
     }
   });
 
-  it('the app role cannot read the views (they would step round its row-level security)', async () => {
-    await expect(
-      asApp([siteA.siteId], (c) => c.query('SELECT * FROM reporting.locations LIMIT 1')),
-    ).rejects.toMatchObject({ code: '42501' });
+  it('every reporting view with a depot keeps the app to its own depots (K55)', async () => {
+    const views = await admin.query<{ name: string }>(
+      `SELECT format('%I.%I', v.schemaname, v.viewname) AS name FROM pg_views v
+        WHERE v.schemaname = 'reporting'
+          AND EXISTS (SELECT 1 FROM information_schema.columns c
+                       WHERE c.table_schema = v.schemaname AND c.table_name = v.viewname AND c.column_name = 'site_code')`,
+    );
+    expect(views.rows.length).toBeGreaterThanOrEqual(10);
+    for (const { name } of views.rows) {
+      const leaked = await asApp([siteA.siteId], (c) =>
+        c.query<{ n: string }>(`SELECT count(*) AS n FROM ${name} WHERE site_code = $1`, [`B${t}`]),
+      );
+      expect(Number(leaked.rows[0]!.n), name).toBe(0);
+    }
+  });
+
+  it('the app role reads the views within its own site scope only (K55)', async () => {
+    const codes = await asApp([siteA.siteId], async (c) =>
+      (
+        await c.query<{ site_code: string }>(
+          'SELECT DISTINCT site_code FROM reporting.locations WHERE site_code = ANY($1)',
+          [[`A${t}`, `B${t}`]],
+        )
+      ).rows.map((r) => r.site_code),
+    );
+    expect(codes).toEqual([`A${t}`]);
   });
 });
 

@@ -22,6 +22,8 @@ export const E2E = {
   /** Supervisor at E2E-A who must change their password at next sign-in. */
   mustChange: (project: string) =>
     `e2e.mustchange.${project.replace(/[^a-z0-9]/g, '')}@northkit.test`,
+  /** Administrator whose appearance choice the Sprint 5 test saves and resets (nobody else's screens change). */
+  looksAdmin: (project: string) => `e2e.looks.${project.replace(/[^a-z0-9]/g, '')}@northkit.test`,
   /** Holds the e2e_viewer role the roles test switches on and off. */
   viewer: (project: string) => `e2e.viewer.${project.replace(/[^a-z0-9]/g, '')}@northkit.test`,
   viewerRole: (project: string) => `e2e_viewer_${project.replace(/[^a-z0-9]/g, '')}`,
@@ -40,7 +42,9 @@ export default async function globalSetup(): Promise<void> {
     const one = async (sql: string, params: unknown[]) =>
       (await pool.query<{ id: string }>(sql, params)).rows[0]!.id;
     await pool.query(
-      `INSERT INTO core.organisations (name) VALUES ('Example Building Services Ltd (fictional)')`,
+      // Loopback is a trusted proxy here, so a test can present its own address in X-Forwarded-For
+      // (the no-login fault report's per-address limit, Sprint 5). Nothing else sends the header.
+      `INSERT INTO core.organisations (name, trusted_proxies) VALUES ('Example Building Services Ltd (fictional)', '{127.0.0.1/32,::1/128}')`,
     );
     const siteA = await one(
       `INSERT INTO core.sites (code, name, town) VALUES ('E2E-A', 'Alderbank depot', 'Alderbank') RETURNING id`,
@@ -96,6 +100,10 @@ export default async function globalSetup(): Promise<void> {
         mfaSecret: secret,
       });
       await user(E2E.newAdmin(project), `New admin ${project}`, 'admin', { allSites: true });
+      await user(E2E.looksAdmin(project), `Looks admin ${project}`, 'admin', {
+        allSites: true,
+        mfaSecret: secret,
+      });
       const mustChange = await user(
         E2E.mustChange(project),
         `Must change ${project}`,

@@ -15,6 +15,9 @@ import { chromium } from '@playwright/test';
 const url = process.env.SCREENS_URL ?? 'http://localhost:3205';
 const email = process.env.SCREENS_EMAIL ?? 'demo.kitmanager@northkit.test';
 const operative = process.env.SCREENS_OPERATIVE ?? 'demo.operative1@northkit.test';
+const admin = process.env.SCREENS_ADMIN ?? 'demo.admin@northkit.test';
+// A signed label code of a demo item (Sprint 5): the no-login fault report form is shot for it.
+const labelCode = process.env.SCREENS_LABEL_CODE;
 const password = process.env.SCREENS_PASSWORD;
 const set = process.env.SHOTS_SET ?? 'after';
 // SHOTS_DIR names the set's folder under docs/screens (default visual-v2): industrial/pr-a and so on.
@@ -100,6 +103,11 @@ try {
       await a.goto(`${url}/i/not-a-real-label`);
       await settled(a);
       await shot(a, `${prefix}-scan-page`);
+      if (labelCode) {
+        await a.goto(`${url}/i/${labelCode}`);
+        await settled(a);
+        await shot(a, `${prefix}-report-a-fault`);
+      }
       await anon.close();
 
       // Signed in as the Kit Manager: the shell and every screen the uplift touched.
@@ -118,6 +126,13 @@ try {
         ['/inspections', 'inspections'],
         ['/inspections?tab=overdue', 'inspections-overdue'],
         ['/inspections?tab=quarantined', 'inspections-quarantined'],
+        ['/inspections?tab=certificates', 'inspections-certificates'],
+        ['/reports', 'reports'],
+        ['/reports/kit-register', 'report-kit-register'],
+        ['/reports/quarantined', 'report-quarantined'],
+        ['/reports/utilisation', 'report-utilisation'],
+        ['/faults', 'fault-reports'],
+        ['/notices', 'notices'],
       ]) {
         if (await open(page, pathname)) await shot(page, `${prefix}-${name}`);
       }
@@ -144,6 +159,16 @@ try {
             await shot(page, `${prefix}-record-inspection`);
         }
       }
+      // A fault report waiting for a decision (Sprint 5).
+      if (await open(page, '/faults')) {
+        const first = page.locator('table tbody tr a').first();
+        if ((await first.count()) > 0) {
+          await first.click();
+          await page.waitForURL(/\/faults\/[0-9a-f-]{36}$/);
+          await settled(page);
+          await shot(page, `${prefix}-fault-report`);
+        }
+      }
       // A kind with its rules and the pre-use checklist.
       if (await open(page, '/kinds')) {
         const first = page.locator('main a[href^="/kinds/"]:not([href="/kinds/new"])').first();
@@ -165,6 +190,18 @@ try {
         }
       }
       await context.close();
+
+      // Signed in as the Administrator: the screens only they see (Sprint 5).
+      const adminContext = await browser.newContext(options);
+      const ad = await adminContext.newPage();
+      await signIn(ad, admin);
+      for (const [pathname, name] of [
+        ['/settings/appearance/preview', 'appearance-preview'],
+        ['/settings/exports', 'exports'],
+      ]) {
+        if (await open(ad, pathname)) await shot(ad, `${prefix}-${name}`);
+      }
+      await adminContext.close();
 
       // Signed in as an operative: My kit and the check-out flow, as a phone would show them.
       const op = await browser.newContext(options);

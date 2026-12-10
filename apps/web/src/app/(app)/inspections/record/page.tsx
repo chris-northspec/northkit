@@ -37,7 +37,7 @@ export default async function RecordInspectionPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const session = await requirePermission('inspections.edit');
-  const { item: itemId, schedule: scheduleId } = firstValues(await searchParams);
+  const { item: itemId, schedule: scheduleId, corrects } = firstValues(await searchParams);
   if (!itemId || !isUuid(itemId))
     return (
       <>
@@ -57,6 +57,7 @@ export default async function RecordInspectionPage({
   ]);
   const { item } = detail;
   const schedule = scheduleId ? safety.schedules.find((s) => s.id === scheduleId) : undefined;
+  const corrected = corrects ? safety.records.find((r) => r.id === corrects) : undefined;
   const zone = 'Europe/London';
   const todayHere = today(new Date(), zone);
 
@@ -92,6 +93,15 @@ export default async function RecordInspectionPage({
       >
         <input type="hidden" name="itemId" value={item.id} />
         {schedule ? <input type="hidden" name="scheduleId" value={schedule.id} /> : null}
+        {corrected ? <input type="hidden" name="correctsRecordId" value={corrected.id} /> : null}
+        {corrected ? (
+          <p className="notice notice-info">
+            <strong>Correcting the record of {ukDay(corrected.inspectedOn)}</strong> (
+            {corrected.title}, {corrected.result}). The first record stays as it was; this one is
+            linked to it as the correction, and the item’s status and due dates follow the new
+            result.
+          </p>
+        ) : null}
 
         <Described
           headingId="what-heading"

@@ -4,6 +4,27 @@
 
 The organisation, sites, locations, users, roles, sessions, settings and the licence.
 
+## `core.daily_figures`
+
+The Overview's history (S5-1): for each depot and day, the five KPI figures as they stood at the end of that day. The worker writes today's row each evening (core.snapshot_figures); the demo seed reconstructs past days from the movement record. A delta chip compares today's live figure with the row from seven days ago; with no row there is no chip (standard 16, 12.1). _(row-level security)_
+
+| Column | Type | Null | Default | References | Description |
+| --- | --- | --- | --- | --- | --- |
+| `id` | uuid | no | `uuid_v7()` |  | Row id, a UUIDv7. |
+| `site_id` | uuid | no |  | `core.sites` | The depot (row-level security key, DB-06). |
+| `day` | date | no |  |  | The day, in the depot's calendar. |
+| `items_out` | integer | no |  |  | Items out (checked out to a person or place) at the end of the day. |
+| `overdue_returns` | integer | no |  |  | Items out and past their due-back date at the end of the day. |
+| `due_30` | integer | no |  |  | Scheduled inspections due within the next 30 days from that day. |
+| `quarantined` | integer | no |  |  | Items quarantined at the end of the day. |
+| `missing` | integer | no |  |  | Items reported missing and not yet found at the end of the day. |
+| `reconstructed` | boolean | no | `false` |  | True when worked out later from the movement record (the demo seed), false when recorded on the day by the worker. |
+| `created_at` | timestamp with time zone | no | `now()` |  | When written (UTC). |
+| `created_by` | uuid | yes |  | `core.users` | Null: written by the worker or the seed. |
+| `updated_at` | timestamp with time zone | no | `now()` |  | When last refreshed (UTC). |
+| `updated_by` | uuid | yes |  | `core.users` | Null: refreshed by the worker. |
+| `row_version` | integer | no | `1` |  | Optimistic lock, +1 on every refresh. |
+
 ## `core.licences`
 
 Licence files installed by an administrator, newest first; the newest one that verifies is in force. Rows are never changed or deleted: a renewal is a new row.
@@ -101,6 +122,24 @@ Named sets of on/off permissions (area x View/Create/Edit/Approve) with a site s
 | `row_version` | integer | no | `1` |  | Starts at 1 and goes up by one on every update. Office edits send it back for optimistic locking. |
 | `archived_at` | timestamp with time zone | yes |  |  | When the row was archived (UTC). Master data is archived, never deleted (DB-04). Null means current. |
 
+## `core.saved_views`
+
+A report's filters kept under a name (S5-2, K54): for the person who saved it (owner_user_id) or for everyone holding a role (role_id). A view is the report's address; it is never edited, only saved again or removed. Row-level security shows a person their own and their roles' views. _(row-level security)_
+
+| Column | Type | Null | Default | References | Description |
+| --- | --- | --- | --- | --- | --- |
+| `id` | uuid | no | `uuid_v7()` |  | View id, a UUIDv7. |
+| `owner_user_id` | uuid | yes |  | `core.users` | The person it belongs to; null when shared to a role. |
+| `role_id` | uuid | yes |  | `core.roles` | The role it is shared to; null when personal. |
+| `list_path` | text | no |  |  | The report it belongs to, as its path (/reports/kit-register). |
+| `name` | text | no |  |  | What the person called it, up to 40 characters. |
+| `query` | text | no |  |  | The filters, as the query part of the report's address. |
+| `created_at` | timestamp with time zone | no | `now()` |  | When saved (UTC). |
+| `created_by` | uuid | yes |  | `core.users` | Who saved it. |
+| `updated_at` | timestamp with time zone | no | `now()` |  | Same as created_at: a view is never edited. |
+| `updated_by` | uuid | yes |  | `core.users` | Same as created_by. |
+| `row_version` | integer | no | `1` |  | Always 1: a view is never edited. |
+
 ## `core.sessions`
 
 Signed-in browser sessions. The cookie holds a random token; only its SHA-256 hash is stored. Old rows are deleted by the worker.
@@ -163,6 +202,23 @@ Depots, branches and yards the organisation runs kit from. The isolation root: r
 | `updated_by` | uuid | yes |  | `core.users` | User who last changed the row; null for system jobs. Set by trigger. |
 | `row_version` | integer | no | `1` |  | Starts at 1 and goes up by one on every update. Office edits send it back for optimistic locking. |
 | `archived_at` | timestamp with time zone | yes |  |  | When the row was archived (UTC). Master data is archived, never deleted (DB-04). Null means current. |
+| `public_reporting_enabled` | boolean | no | `true` |  | True if the no-login label page accepts fault reports for this depot's items (S5-4). Off: the page says reporting is switched off and every attempt is refused and logged. |
+
+## `core.user_preferences`
+
+A person's own appearance choice (S5-0b): the theme and density NorthKit uses for them on every device. One row a person, made when they first choose and removed by Reset to defaults. Row-level security lets only that person read or change it. _(row-level security)_
+
+| Column | Type | Null | Default | References | Description |
+| --- | --- | --- | --- | --- | --- |
+| `id` | uuid | no | `uuid_v7()` |  | Row id, a UUIDv7. |
+| `user_id` | uuid | no |  | `core.users` | The person the choice belongs to. |
+| `theme` | text | no | `'system'::text` |  | system (follow the device), light or dark. |
+| `density` | text | no | `'comfortable'::text` |  | comfortable (52 px rows) or compact (40 px rows). |
+| `created_at` | timestamp with time zone | no | `now()` |  | When first chosen (UTC). |
+| `created_by` | uuid | yes |  | `core.users` | Who chose: the person themselves. |
+| `updated_at` | timestamp with time zone | no | `now()` |  | When last changed (UTC). |
+| `updated_by` | uuid | yes |  | `core.users` | Who last changed it. |
+| `row_version` | integer | no | `1` |  | Optimistic lock, +1 on every update. |
 
 ## `core.user_roles`
 

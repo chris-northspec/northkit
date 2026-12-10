@@ -28,8 +28,9 @@ async function demoBrowser(playwright: PlaywrightWorkerArgs['playwright']) {
 
 test('signs in through the demo address and keeps the session', async ({ playwright }, info) => {
   test.skip(info.project.name !== 'desktop', 'One browser is enough for the address.');
-  // The development server compiles each page on its first visit.
-  test.setTimeout(180_000);
+  // The development server compiles each page on its first visit; the Overview (the dashboard's
+  // queries and charts since Sprint 5) is the heaviest, and two workers share the machine.
+  test.setTimeout(300_000);
   const port = new URL(DEMO_ORIGIN).port;
   const browser = await demoBrowser(playwright);
   try {
@@ -40,7 +41,7 @@ test('signs in through the demo address and keeps the session', async ({ playwri
     const page = await context.newPage();
     const before = new Date();
     await signIn(page, E2E.operative);
-    await expect(page).toHaveURL(`http://${DEMO_HOST}:${port}/`, { timeout: 90_000 });
+    await expect(page).toHaveURL(`http://${DEMO_HOST}:${port}/`, { timeout: 180_000 });
     await expect(page.getByRole('note')).toHaveText('Demo, fictional data', { timeout: 30_000 });
     // The session holds across pages and a reload.
     await page.goto('/sites');

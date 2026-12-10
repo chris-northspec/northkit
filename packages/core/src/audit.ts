@@ -53,11 +53,13 @@ export async function recordPublicEvent(
     action:
       | 'public.report.accepted'
       | 'public.report.refused'
+      | 'public.fault.accepted'
+      | 'public.fault.refused'
       | `public.contractor_link.${'opened' | 'accepted' | 'updated' | 'photos' | 'completed' | 'refused'}`;
     siteId: string | null;
     /** The poster's location, or the label's asset when entityType says so. */
     locationId: string | null;
-    entityType?: 'core.locations' | 'assets.assets' | 'contractors.job_links';
+    entityType?: 'core.locations' | 'assets.assets' | 'contractors.job_links' | 'register.items';
     ipAddress: string | null;
     details: Record<string, unknown>;
   },

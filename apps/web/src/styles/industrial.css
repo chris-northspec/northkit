@@ -106,7 +106,7 @@
   --font-sans: 'Figtree', 'Inter', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
   --font-heading: var(--font-sans);
   --text-body: 16px;  --text-form: 16px;  --lh-body: 1.5;  --text-ui: 15px;  --text-small: 13px;
-  --text-label: 14px;  --text-table: 15px;  --text-table-head: 12.5px;
+  --text-label: 14px;  --text-table: 15px;  --text-table-head: 13px;
   --text-title: 28px;  --text-section: 18px;
   --text-eyebrow: 13px;  --tracking-eyebrow: 0.06em;
   --text-figure: 32px;   --tracking-figure: -0.02em;

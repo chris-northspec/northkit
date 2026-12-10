@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ClipboardCheck, Download, Search, ShieldAlert } from 'lucide-react';
+import { ClipboardCheck, Download, FileCheck2, Search, ShieldAlert } from 'lucide-react';
 import {
   can,
   inspectionFigures,
   listDue,
+  listExpiredCertificates,
   listQuarantined,
+  type ExpiredCertificateRow,
   RULE_LABELS,
   RULE_TYPES,
   type DueRow,
@@ -65,10 +67,20 @@ export default async function InspectionsPage({
   const now = new Date();
   const canRecord = can(session.actor, 'inspections.edit');
   const query = { ...dueQueryFrom(params), siteIds };
-  const [figures, due, quarantined] = await Promise.all([
+  const [figures, due, quarantined, expired] = await Promise.all([
     inspectionFigures(db(), session.actor, siteIds, now),
-    tab === 'quarantined' ? null : listDue(db(), session.actor, query, now),
+    tab === 'quarantined' || tab === 'certificates'
+      ? null
+      : listDue(db(), session.actor, query, now),
     tab === 'quarantined' ? listQuarantined(db(), session.actor, { siteIds }) : null,
+    tab === 'certificates'
+      ? listExpiredCertificates(
+          db(),
+          session.actor,
+          { siteIds, page: Math.max(1, Number(params.page) || 1) },
+          now,
+        )
+      : null,
   ]);
   const chips = inspectionChips(params, TYPE_LABELS);
   const here = (changes: Record<string, string | undefined>) =>
@@ -78,8 +90,9 @@ export default async function InspectionsPage({
     overdue: figures?.overdue,
     soon: figures?.dueSoon,
     quarantined: figures?.quarantined,
+    certificates: figures?.certificatesExpired,
   };
-  const total = due ? due.total : (quarantined?.length ?? 0);
+  const total = due ? due.total : expired ? expired.total : (quarantined?.length ?? 0);
 
   return (
     <>
@@ -89,7 +102,7 @@ export default async function InspectionsPage({
           <h1>Inspections</h1>
         </div>
         <div className="page-head-actions">
-          {tab !== 'quarantined' ? (
+          {tab !== 'quarantined' && tab !== 'certificates' ? (
             <a
               className="button"
               href={here({ page: undefined }).replace('/inspections', '/inspections/export')}
@@ -125,6 +138,7 @@ export default async function InspectionsPage({
             label: 'Certificates expired',
             figure: n(figures?.certificatesExpired ?? 0),
             attention: figures?.certificatesExpired ? 'Out of date' : undefined,
+            href: here({ tab: 'certificates', page: undefined }),
           },
         ]}
       />
@@ -136,11 +150,12 @@ export default async function InspectionsPage({
           label: TAB_LABELS[t],
           current: t === tab,
           count: counts[t],
-          attention: (t === 'overdue' || t === 'quarantined') && Boolean(counts[t]),
+          attention:
+            (t === 'overdue' || t === 'quarantined' || t === 'certificates') && Boolean(counts[t]),
         }))}
       />
 
-      {tab !== 'quarantined' ? (
+      {tab !== 'quarantined' && tab !== 'certificates' ? (
         <form className="filter-bar" action="/inspections" method="get" role="search">
           <input type="hidden" name="tab" value={tab} />
           <div className="field">
@@ -166,7 +181,15 @@ export default async function InspectionsPage({
       ) : null}
       <FilterTokens chips={chips} count={`${n(total)} ${total === 1 ? 'row' : 'rows'}`} />
 
-      {tab === 'quarantined' ? (
+      {tab === 'certificates' ? (
+        <CertificatesTable
+          rows={expired?.rows ?? []}
+          total={expired?.total ?? 0}
+          page={expired?.page ?? 1}
+          pageSize={expired?.pageSize ?? 50}
+          here={here}
+        />
+      ) : tab === 'quarantined' ? (
         <QuarantinedTable rows={quarantined ?? []} now={now} canRecord={canRecord} />
       ) : (
         <DueTable
@@ -296,6 +319,118 @@ function DueTable({
                         Open item
                       </Link>
                     )}
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {pages > 1 ? (
+        <nav className="pager" aria-label="Pages">
+          {page > 1 ? (
+            <Link className="button" href={here({ page: String(page - 1) })}>
+              Previous
+            </Link>
+          ) : null}
+          <span className="muted">
+            Page {n(page)} of {n(pages)}
+          </span>
+          {page < pages ? (
+            <Link className="button" href={here({ page: String(page + 1) })}>
+              Next
+            </Link>
+          ) : null}
+        </nav>
+      ) : null}
+    </section>
+  );
+}
+
+/** Current certificates that have run out (S5-0): the certificate, its item, and the download. */
+function CertificatesTable({
+  rows,
+  total,
+  page,
+  pageSize,
+  here,
+}: {
+  rows: ExpiredCertificateRow[];
+  total: number;
+  page: number;
+  pageSize: number;
+  here: (changes: Record<string, string | undefined>) => string;
+}) {
+  if (rows.length === 0)
+    return (
+      <EmptyState title="No current certificate has run out" picture="all-clear">
+        <p>
+          When a certificate on a live item passes its expiry date, it is listed here with its
+          download. Record the new one on the item to replace it.
+        </p>
+      </EmptyState>
+    );
+  const pages = Math.max(1, Math.ceil(total / pageSize));
+  return (
+    <section className="table-card" id="certs-card" aria-labelledby="certs-heading">
+      <div className="table-toolbar">
+        <CardHead
+          icon={FileCheck2}
+          headingId="certs-heading"
+          title="Certificates expired"
+          meta={`${plural(total, 'certificate')}, longest expired first`}
+        />
+        <span className="grow" />
+        <DensityToggle targetId="certs-card" />
+      </div>
+      <div className="table-wrap" role="region" aria-label="Certificates expired" tabIndex={0}>
+        <table className="table table-cards">
+          <thead>
+            <tr>
+              <th scope="col">Item</th>
+              <th scope="col">Certificate</th>
+              <th scope="col">Expired</th>
+              <th scope="col">Item status</th>
+              <th scope="col">
+                <span className="visually-hidden">Actions</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.id}>
+                <td className="cell-first">
+                  <div className="cell-identity">
+                    <KindChip kindName={r.kindName} />
+                    <span className="cell-text">
+                      <Link className="cell-main code" href={`/items/${r.itemId}`}>
+                        {r.assetNumber}
+                      </Link>
+                      <span className="cell-sub">
+                        {r.kindName} · {r.siteCode}
+                      </span>
+                    </span>
+                  </div>
+                </td>
+                <td data-label="Certificate">
+                  {r.title}
+                  {r.issuer ? <span className="cell-sub">{r.issuer}</span> : null}
+                  <span className="cell-sub">issued {ukDay(r.issuedOn)}</span>
+                </td>
+                <td data-label="Expired">
+                  <span className="num">{ukDay(r.expiresOn)}</span>{' '}
+                  <StatusPill label="Expired" tone="danger" />
+                  <span className="cell-sub">{plural(r.daysExpired, 'day')} ago</span>
+                </td>
+                <td data-label="Item status">
+                  <ItemStatusPill status={r.itemStatus} />
+                </td>
+                <td data-label="Actions" className="row-menu-cell">
+                  <div className="row-actions">
+                    <a className="button" href={`/certificates/${r.id}`}>
+                      <Download size={16} className="icon" aria-hidden="true" />
+                      Download
+                    </a>
                   </div>
                 </td>
               </tr>
