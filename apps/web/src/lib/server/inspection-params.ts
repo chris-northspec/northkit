@@ -5,7 +5,7 @@ import { hrefWith } from '@/lib/list-filters';
 // The inspections list's address (S4, IN-4): which tab, which kind of inspection, which
 // search. Shared by the page and its CSV, so the download is exactly what the screen shows.
 
-export const TABS = ['month', 'overdue', 'soon', 'quarantined', 'all'] as const;
+export const TABS = ['month', 'overdue', 'soon', 'quarantined', 'certificates', 'all'] as const;
 export type InspectionsTab = (typeof TABS)[number];
 
 export const TAB_LABELS: Record<InspectionsTab, string> = {
@@ -13,6 +13,7 @@ export const TAB_LABELS: Record<InspectionsTab, string> = {
   overdue: 'Overdue',
   soon: 'Due in 30 days',
   quarantined: 'Quarantined',
+  certificates: 'Certificates expired',
   all: 'All scheduled',
 };
 
@@ -22,7 +23,7 @@ export function tabFrom(value: string | undefined): InspectionsTab {
 
 export function dueQueryFrom(params: Params): Omit<DueQuery, 'siteIds'> {
   const tab = tabFrom(params.tab);
-  const window: DueWindow = tab === 'quarantined' ? 'all' : tab;
+  const window: DueWindow = tab === 'quarantined' || tab === 'certificates' ? 'all' : tab;
   const type = (RULE_TYPES as readonly string[]).includes(params.type ?? '')
     ? (params.type as RuleType)
     : null;

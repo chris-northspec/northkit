@@ -289,6 +289,14 @@ export function SafeToUse({
                   </>
                 ) : null}
                 {r.correctsRecordId ? ' · corrects an earlier record' : null}
+                {canRecord ? (
+                  <>
+                    {' · '}
+                    <Link href={`/inspections/record?item=${itemId}&corrects=${r.id}`}>
+                      Correct this record
+                    </Link>
+                  </>
+                ) : null}
                 {r.defectNotes ? (
                   <span className="timeline-note">Defect: {r.defectNotes}</span>
                 ) : null}

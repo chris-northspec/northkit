@@ -652,6 +652,7 @@ a.card-link:hover,
 }
 .scan-item {
   display: flex;
+  flex-wrap: wrap; /* a long row (pills, Overdue, Check in) wraps on a phone instead of pushing the page sideways */
   align-items: center;
   gap: var(--space-3);
   min-height: 56px;
@@ -672,7 +673,7 @@ a.card-link:hover,
   gap: var(--space-3);
 }
 .scan-item .grow {
-  flex: 1 1 auto;
+  flex: 1 1 10rem;
   min-width: 0;
 }
 .scan-item .remove {

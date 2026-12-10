@@ -47,6 +47,7 @@ export async function recordInspectionAction(_s: FormState, form: FormData): Pro
           : { kind: 'me' },
       notes: optionalText(form, 'notes'),
       defectNotes: optionalText(form, 'defectNotes'),
+      correctsRecordId: optionalText(form, 'correctsRecordId'),
     };
     const upload = await fileBytes(form, 'certificate');
     const certTitle = optionalText(form, 'certificateTitle');

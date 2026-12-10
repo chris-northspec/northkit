@@ -95,7 +95,7 @@ test('scanning with no login shows only the kind and asset number, and the same 
   await expect(visitor.getByRole('heading', { level: 1 })).toHaveText(asset);
   const text = (await visitor.locator('main').innerText()).replace(/\s+/g, ' ');
   expect(text).toContain('Ladder');
-  expect(text).toContain('Report a fault: coming soon');
+  expect(text).toContain('Report a fault');
   // Nothing else about the item.
   for (const secret of ['Secretmake', 'E2E-A', 'Alderbank', 'Van', 'Store', 'Available', 'serial'])
     expect(text).not.toContain(secret);

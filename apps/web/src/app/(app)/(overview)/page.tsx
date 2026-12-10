@@ -1,12 +1,15 @@
 import type { Metadata } from 'next';
-import { Building2 } from 'lucide-react';
-import { can, overview, type DepotRow } from '@northkit/core';
+import { Building2, ArrowLeftRight, Boxes } from 'lucide-react';
+import { can, dashboard, type DepotRow } from '@northkit/core';
 import { CardHead } from '@/components/ui/primitives';
 import { DensityToggle } from '@/components/ui/density-toggle';
+import { KpiBand } from '@/components/overview/kpi-band';
+import { OutInChart } from '@/components/overview/out-in-chart';
+import { ShareBar } from '@/components/overview/share-bar';
 import { OverviewBody } from '@/components/overview/needs-action-now';
 import { EmptyState } from '@/components/states';
 import { db } from '@/lib/server/db';
-import { requireSession, siteSelection } from '@/lib/server/session';
+import { requireSession, siteSelection, type SiteSelection } from '@/lib/server/session';
 import { ukMoment, n } from '@/lib/format';
 import { chooseSiteAction } from '../site-actions';
 
@@ -15,9 +18,11 @@ export const metadata: Metadata = { title: 'Overview' };
 const shortWhen = (d: Date) => ukMoment(d);
 
 /**
- * The Overview (S1-9; standard 16, 10.5): one focal point, Needs action now, then every other
- * figure as a row in its area, then the depots table (choosing one sets the site filter), for
- * the sites in the site filter. Every figure comes from the database.
+ * The Overview (S1-9, S5-1; standard 16, 10.5 and 12): depot pills, then one focal point,
+ * Needs action now, in a fixed order with what to do; a calm KPI band with a delta chip
+ * against the same day last week only where the history exists; the kit by state; check-outs
+ * against check-ins by week; then every other figure as a row in its area and the depots
+ * table. Every figure comes from the database for the depots in the site filter.
  */
 export default async function OverviewPage() {
   const session = await requireSession();
@@ -39,7 +44,7 @@ export default async function OverviewPage() {
   }
 
   const now = new Date();
-  const o = await overview(db(), session.actor, current ? [current.id] : null, now);
+  const o = await dashboard(db(), session.actor, current ? [current.id] : null, now);
 
   return (
     <>
@@ -50,9 +55,74 @@ export default async function OverviewPage() {
         </div>
       </div>
 
+      {selection.sites.length > 1 ? <DepotPills selection={selection} /> : null}
+
       <OverviewBody o={o} now={now} />
+
+      {o.kpis ? (
+        <section className="panel dash-figures" aria-labelledby="figures-heading">
+          <h2 id="figures-heading" className="visually-hidden">
+            Key figures
+          </h2>
+          <KpiBand kpis={o.kpis} />
+          <div className="dash-viz">
+            <section className="dash-viz-part" aria-labelledby="share-heading">
+              <CardHead
+                icon={Boxes}
+                title="Kit by state"
+                headingId="share-heading"
+                meta="Every item on the register, by where it stands"
+              />
+              {o.share ? <ShareBar parts={o.share} label="Kit by state" /> : null}
+            </section>
+            <section className="dash-viz-part" aria-labelledby="chart-heading">
+              <CardHead
+                icon={ArrowLeftRight}
+                title="Out against in"
+                headingId="chart-heading"
+                meta="Check-outs and check-ins each week, the last 12 weeks"
+              />
+              {o.chart ? <OutInChart weeks={o.chart.weeks} previous={o.chart.previous} /> : null}
+            </section>
+          </div>
+        </section>
+      ) : null}
+
       <DepotsPanel depots={o.depots} />
     </>
+  );
+}
+
+/** The depot pills (standard 16, 11.2): one per depot and "My depots", the current one filled. */
+function DepotPills({ selection }: { selection: SiteSelection }) {
+  const all = selection.allLabel.startsWith('All my') ? 'My depots' : 'All depots';
+  return (
+    <nav className="pill-row" aria-label="Filter by depot">
+      <form action={chooseSiteAction} className="pill-form">
+        <button
+          type="submit"
+          name="siteId"
+          value="all"
+          className="pill-filter"
+          aria-current={selection.current ? undefined : 'true'}
+        >
+          {all}
+        </button>
+      </form>
+      {selection.sites.map((s) => (
+        <form key={s.id} action={chooseSiteAction} className="pill-form">
+          <button
+            type="submit"
+            name="siteId"
+            value={s.id}
+            className="pill-filter"
+            aria-current={selection.current?.id === s.id ? 'true' : undefined}
+          >
+            <span className="code">{s.code}</span> {s.name}
+          </button>
+        </form>
+      ))}
+    </nav>
   );
 }
 

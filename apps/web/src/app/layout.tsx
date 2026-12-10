@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
+import { getAppearance, PRODUCT_NAME } from '@northkit/core';
 import { Hydrated } from '@/components/hydrated';
-import { PRODUCT_NAME } from '@northkit/core';
+import { db } from '@/lib/server/db';
+import { currentSession } from '@/lib/server/session';
 // Figtree and Space Grotesk, self-hosted: the font files are built into the app and served from
 // this server, never fetched from a font service (OFL-1.1, font files only; see LICENCES).
 // Figtree for everything you read, headings included (standard 16, freshness revision, K39).
@@ -44,9 +46,22 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+/**
+ * The saved appearance (S5-0b, K56) is applied here as attributes on <html>, the same ones the
+ * preview sets when trying a look, so a person's choice is in place before the first paint
+ * after sign-in. Nobody signed in, or no choice saved: the browser's own setting applies.
+ */
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const session = await currentSession().catch(() => null);
+  const appearance = session ? await getAppearance(db(), session.actor).catch(() => null) : null;
   return (
-    <html lang="en-GB">
+    <html
+      lang="en-GB"
+      data-theme={appearance && appearance.theme !== 'system' ? appearance.theme : undefined}
+      data-density={
+        appearance && appearance.density !== 'comfortable' ? appearance.density : undefined
+      }
+    >
       <body>
         {children}
         <Hydrated />

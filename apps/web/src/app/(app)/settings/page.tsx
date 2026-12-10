@@ -56,6 +56,16 @@ export default async function SettingsPage() {
           <Link className="button" href="/settings/reporting">
             Reporting login for Power BI or Excel
           </Link>
+          {session.actor.administrator ? (
+            <>
+              <Link className="button" href="/settings/appearance/preview">
+                Appearance
+              </Link>
+              <Link className="button" href="/settings/exports">
+                Exports and people’s data
+              </Link>
+            </>
+          ) : null}
         </div>
       </div>
       <Described

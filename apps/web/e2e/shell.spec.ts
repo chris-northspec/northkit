@@ -41,7 +41,8 @@ test('the overview shows what needs action now, the figures and the depots table
   await expect(now).toBeVisible();
   // The one copper spine on the screen is the focal point's.
   await expect(page.locator('main .card-hero')).toHaveCount(1);
-  await expect(now.getByRole('heading', { name: 'Needs attention' })).toBeVisible();
+  // Sprint 5: one ordered list, urgency first, no area headings inside the focal point.
+  await expect(now.getByRole('list', { name: 'In order of urgency' })).toBeVisible();
   await expect(
     now.getByRole('link', { name: /^Depots with no locations yet\s*\d+/ }),
   ).toBeVisible();
@@ -54,7 +55,7 @@ test('the overview shows what needs action now, the figures and the depots table
   await expect(areas.getByRole('link', { name: /^In transit between depots\s*\d+/ })).toBeVisible();
   // A figure that needs action isn't shown twice.
   await expect(areas.getByRole('link', { name: /^Depots with no locations yet/ })).toHaveCount(0);
-  await expect(page.locator('.table-wrap')).toContainText('E2E-C');
+  await expect(page.locator('#depots-card')).toContainText('E2E-C');
   await expectAccessible(page);
 });
 

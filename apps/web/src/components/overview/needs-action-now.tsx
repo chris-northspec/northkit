@@ -1,14 +1,15 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import type { Overview } from '@northkit/core';
+import type { Dashboard } from '@northkit/core';
 import { daysBetween, n, plural, relativeDays, ukDay, ukMoment } from '@/lib/format';
 
-// The Overview's body (standard 16, 10.5; NorthFend's Sprint 14 PR C, adapted): one focal
-// point, Needs action now, with the screen's one copper spine. It lists only what is late or
-// waiting, under Needs action (a date has passed) and Needs attention (someone should look),
-// each figure a link to the list behind it and the oldest records named under it, or says All
-// clear. Below it, every other figure is a row in its area, on one quiet surface: no grid of
-// identical cards, no KPI band, and a figure shown in Needs action now isn't repeated.
+// The Overview's body (standard 16, 10.5; NorthFend's Sprint 14 PR C, adapted; S5-1): one
+// focal point, Needs action now, with the screen's one copper spine. It lists only what is late
+// or waiting, in the order Chris set (quarantined kit, overdue inspections, overdue returns,
+// missing kit, transfers not received, fault reports, then the rest), each figure a link to the
+// list behind it with what to do and the oldest records named under it, or says All clear.
+// Below it, every other figure is a row in its area, on one quiet surface: no grid of identical
+// cards, and a figure shown in Needs action now isn't repeated.
 
 type Tone = 'action' | 'attention';
 const WORD: Record<Tone, string> = { action: 'Needs action', attention: 'Needs attention' };
@@ -27,6 +28,8 @@ interface Metric {
   value: number;
   href: string;
   tone?: Tone;
+  /** What to do about it, in one short sentence (shown in Needs action now). */
+  todo?: string;
   /** The oldest records behind the figure, each a link (up to 5). */
   named?: Named[];
   detail?: string;
@@ -37,7 +40,7 @@ interface Area {
   metrics: Metric[];
 }
 
-function areas(o: Overview, now: Date): Area[] {
+function areas(o: Dashboard, now: Date): Area[] {
   const a = o.needsAction;
   const k = o.kit;
   const out: Area[] = [];
@@ -54,6 +57,7 @@ function areas(o: Overview, now: Date): Area[] {
           value: k.overdue,
           href: '/who-has-what?overdue=1',
           tone: 'action',
+          todo: 'Ask the holder to check it in, or extend the due date on the item.',
           detail:
             k.overdue > 0
               ? k.overdueNew7 > 0
@@ -83,6 +87,7 @@ function areas(o: Overview, now: Date): Area[] {
           value: k.missing,
           href: '/items?status=missing',
           tone: 'action',
+          todo: 'Search the last known place; record Found when it turns up.',
           detail:
             k.missing > 0
               ? k.missingNew7 > 0
@@ -115,6 +120,7 @@ function areas(o: Overview, now: Date): Area[] {
           value: k.transitLate,
           href: '/transfers',
           tone: 'attention',
+          todo: 'Ask the receiving depot to receive it, or the carrier where it is.',
           named: a.lateTransfers.map((t) => ({
             key: t.id,
             href: '/transfers',
@@ -138,6 +144,7 @@ function areas(o: Overview, now: Date): Area[] {
           value: s.overdue,
           href: '/inspections?tab=overdue',
           tone: 'action',
+          todo: 'Book the inspection; record the result when the competent person has it.',
           named: s.overdueNamed.map((r) => ({
             key: r.scheduleId,
             href: `/items/${r.itemId}`,
@@ -152,6 +159,7 @@ function areas(o: Overview, now: Date): Area[] {
           value: s.quarantined,
           href: '/inspections?tab=quarantined',
           tone: 'action',
+          todo: 'Get it repaired or inspected; only a passed inspection recorded by a person clears it.',
           named: s.quarantinedNamed.map((r) => ({
             key: r.itemId,
             href: `/items/${r.itemId}`,
@@ -176,8 +184,32 @@ function areas(o: Overview, now: Date): Area[] {
           key: 'certs',
           label: 'Certificates expired',
           value: s.certificatesExpired,
-          href: '/inspections',
+          href: '/inspections?tab=certificates',
           tone: 'attention',
+          todo: 'Chase the new certificate and record it on the item.',
+        },
+      ],
+    });
+  }
+  if (o.faults.total > 0 || o.inspections) {
+    out.push({
+      key: 'faults',
+      title: 'Fault reports',
+      metrics: [
+        {
+          key: 'faults',
+          label: 'Fault reports waiting for a decision',
+          value: o.faults.total,
+          href: '/faults?status=open',
+          tone: 'attention',
+          todo: 'Open each report and decide: quarantine, no fault found, or link to an inspection.',
+          named: o.faults.rows.map((r) => ({
+            key: r.id,
+            href: `/faults/${r.id}`,
+            code: r.assetNumber,
+            label: `${r.reference}: ${r.details ?? r.problem.replace('_', ' ')}`,
+            context: `reported ${relativeDays(r.reportedAt, now)}${r.reporterName ? ` by ${r.reporterName}` : ''}`,
+          })),
         },
       ],
     });
@@ -192,6 +224,7 @@ function areas(o: Overview, now: Date): Area[] {
         value: a.recount.length,
         href: '/stocktake',
         tone: 'attention',
+        todo: 'Start a count there from Stocktake.',
         named: a.recount.map((l) => ({
           key: l.id,
           href: '/stocktake',
@@ -218,6 +251,7 @@ function areas(o: Overview, now: Date): Area[] {
         value: a.emptyDepots.length,
         href: '/sites',
         tone: 'attention',
+        todo: 'Add its stores, vans and yards so kit can be placed.',
         named: a.emptyDepots.map((d) => ({
           key: d.siteId,
           href: `/sites/${d.siteId}/locations`,
@@ -234,6 +268,7 @@ function areas(o: Overview, now: Date): Area[] {
               value: a.lockedAccounts,
               href: '/users',
               tone: 'attention' as const,
+              todo: 'Unlock the account from its user page once you know who tried.',
             },
           ]
         : []),
@@ -253,8 +288,10 @@ function MetricRow({ m, now }: { m: Metric; now: boolean }) {
       <Link className="metric-link" href={m.href}>
         <span className="metric-label">{m.label}</span>{' '}
         <span className="metric-figure num">{n(m.value)}</span>
+        {now && tone ? <span className="metric-word">{WORD[tone]}</span> : null}
       </Link>
       {m.detail ? <span className="metric-detail">{m.detail}</span> : null}
+      {now && m.todo ? <span className="metric-todo">{m.todo}</span> : null}
       {now && m.named?.length ? (
         <ul className="plain metric-named" aria-label={`The oldest: ${m.label.toLowerCase()}`}>
           {m.named.map((r) => (
@@ -287,34 +324,31 @@ function MetricRow({ m, now }: { m: Metric; now: boolean }) {
   );
 }
 
+/** The order Needs action now lists things in (S5-1): the rest follow in area order. */
+const ORDER = ['quarantined', 'insp-overdue', 'overdue', 'missing', 'late', 'faults'];
+const rank = (m: Metric) => {
+  const i = ORDER.indexOf(m.key);
+  return i < 0 ? ORDER.length : i;
+};
+
 /** Needs action now, then every area's other figures. */
-export function OverviewBody({ o, now }: { o: Overview; now: Date }) {
+export function OverviewBody({ o, now }: { o: Dashboard; now: Date }) {
   const all = areas(o, now);
-  const urgentRows = all.flatMap((a) => a.metrics.filter(urgent));
+  const urgentRows = all.flatMap((a) => a.metrics.filter(urgent)).sort((x, y) => rank(x) - rank(y));
   return (
     <>
       <section className="panel card-hero needs-now" aria-labelledby="needs-now-heading">
         <h2 id="needs-now-heading">Needs action now</h2>
         {urgentRows.length ? (
-          (['action', 'attention'] as const).map((tone) => {
-            const rows = urgentRows.filter((m) => m.tone === tone);
-            return rows.length ? (
-              <div key={tone} className={`metric-group metric-${tone}`}>
-                <h3 className="metric-group-title" id={`needs-${tone}`}>
-                  {WORD[tone]}
-                </h3>
-                <ul className="plain metrics" aria-labelledby={`needs-${tone}`}>
-                  {rows.map((m) => (
-                    <MetricRow key={m.key} m={m} now />
-                  ))}
-                </ul>
-              </div>
-            ) : null;
-          })
+          <ol className="plain metrics metrics-ordered" aria-label="In order of urgency">
+            {urgentRows.map((m) => (
+              <MetricRow key={m.key} m={m} now />
+            ))}
+          </ol>
         ) : (
           <p className="all-clear" role="status">
-            All clear: nothing is overdue, missing, quarantined or late, every location has been
-            counted lately, and nobody is locked out.
+            All clear: nothing is quarantined, overdue, missing or late, no fault report is waiting,
+            every location has been counted lately, and nobody is locked out.
           </p>
         )}
       </section>

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { can, getUser, listRoles, siteChoices } from '@northkit/core';
+import { can, getUser, listRoles, personFigures, siteChoices } from '@northkit/core';
+import { PersonFiguresBand } from '@/components/overview/person-figures';
 import { ActionForm, Field } from '@/components/form/action-form';
 import { db } from '@/lib/server/db';
 import { orNotFound, routeId } from '@/lib/server/load';
@@ -38,6 +39,10 @@ export default async function UserPage({
   ]);
   const edit = can(session.actor, 'users.edit');
   const self = user.id === session.user.id;
+  const figures =
+    can(session.actor, 'checkouts.edit') || self
+      ? await personFigures(db(), session.actor, user.id).catch(() => null)
+      : null;
 
   return (
     <>
@@ -72,6 +77,13 @@ export default async function UserPage({
         <dt>Last sign-in</dt>
         <dd>{user.last_login_at ? ukDateTime.format(user.last_login_at) : 'Never'}</dd>
       </dl>
+
+      {figures ? (
+        <PersonFiguresBand
+          figures={figures}
+          kitHref={`/who-has-what?q=${encodeURIComponent(user.display_name)}`}
+        />
+      ) : null}
 
       {edit && !user.archived_at ? (
         <>

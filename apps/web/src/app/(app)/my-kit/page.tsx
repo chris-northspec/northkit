@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Hand, LogIn } from 'lucide-react';
-import { can, myKit } from '@northkit/core';
+import { can, myKit, personFigures } from '@northkit/core';
 import { ItemStatusPill } from '@/components/badges';
 import { EmptyState } from '@/components/states';
 import { SummaryStrip } from '@/components/summary-strip';
 import { OfflineReadyNote } from '@/components/offline/offline-ready-note';
+import { PersonFiguresBand } from '@/components/overview/person-figures';
 import { CardHead } from '@/components/ui/primitives';
 import { KindChip } from '@/components/ui/kind-icon';
 import { n, plural, ukDay } from '@/lib/format';
@@ -20,7 +21,10 @@ export const metadata: Metadata = { title: 'My kit' };
  */
 export default async function MyKitPage() {
   const session = await requirePermission('checkouts.view');
-  const items = await myKit(db(), session.actor);
+  const [items, figures] = await Promise.all([
+    myKit(db(), session.actor),
+    personFigures(db(), session.actor, session.actor.userId),
+  ]);
   const overdue = items.filter((i) => i.overdue).length;
   const canMove = can(session.actor, 'checkouts.create');
 
@@ -51,6 +55,8 @@ export default async function MyKitPage() {
           { label: 'Overdue', figure: n(overdue) },
         ]}
       />
+
+      <PersonFiguresBand figures={figures} kitHref="#mine-h" />
 
       {items.length === 0 ? (
         <EmptyState title="You aren’t holding any kit" picture="all-clear">
