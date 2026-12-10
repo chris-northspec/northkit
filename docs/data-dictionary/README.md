@@ -7,9 +7,10 @@ Every table and column, from the `COMMENT`s in the migrations (DB-14). Columns w
 | Schema | Purpose | Tables |
 | --- | --- | --- |
 | [`public`](public.md) | standard public schema | 1 |
-| [`core`](core.md) | The organisation, sites, locations, users, roles, sessions, settings and the licence. | 11 |
+| [`core`](core.md) | The organisation, sites, locations, users, roles, sessions, settings and the licence. | 14 |
 | [`register`](register.md) | The item register: kinds and their inspection rules, items, kit sets, photos, asset-number counters and spreadsheet imports (Sprint 2). | 6 |
 | [`movements`](movements.md) | Where kit is and who has it: the append-only movement record, transfers between depots and stocktakes (Sprint 3). | 4 |
 | [`inspections`](inspections.md) | Whether kit is safe and in date: inspection schedules, the append-only inspection record, quarantines, certificates and reminders sent (Sprint 4). | 5 |
+| [`faults`](faults.md) | Fault reports (S5-4): what someone said is wrong with an item, from the no-login label page or from a signed-in person, and what the Kit Manager decided. A report never changes an item's status by itself. | 1 |
 | [`audit`](audit.md) | Append-only audit trail of every create, change and delete, partitioned by month (DB-08). | 1 |
-| [`reporting`](reporting.md) | Documented read-only views for Power BI and Excel (DB-10). | 11 |
+| [`reporting`](reporting.md) | Documented read-only views for Power BI and Excel (DB-10). | 17 |

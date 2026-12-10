@@ -4,6 +4,21 @@
 
 Documented read-only views for Power BI and Excel (DB-10).
 
+## `reporting.audit_events`
+
+The audit log without the before and after images: who did what to which record and when, for the Audit report, Power BI and Excel. The images stay on the Audit log screen. _(view)_
+
+| Column | Type | Null | Default | References | Description |
+| --- | --- | --- | --- | --- | --- |
+| `event_id` | uuid | yes |  |  | Event id (audit.audit_events.id). |
+| `created_at` | timestamp with time zone | yes |  |  | When it happened (UTC). |
+| `action` | text | yes |  |  | What happened, dotted lower case. |
+| `entity_type` | text | yes |  |  | Kind of record affected. |
+| `entity_id` | uuid | yes |  |  | Id of the record affected. |
+| `site_code` | text | yes |  |  | The depot, or null for an organisation-level event. |
+| `actor_user_id` | uuid | yes |  |  | [personal] Who did it (a user id); null for system jobs and public visitors. |
+| `actor_name` | text | yes |  |  | [personal] Their name now (an anonymised person reads "Former user N"). |
+
 ## `reporting.certificates`
 
 Certificates and reports kept against items, with their dates, for Power BI and Excel. _(view)_
@@ -19,6 +34,45 @@ Certificates and reports kept against items, with their dates, for Power BI and 
 | `issued_on` | date | yes |  |  | The date on the certificate. |
 | `expires_on` | date | yes |  |  | When it runs out, if it does. |
 | `current` | boolean | yes |  |  | True unless a newer certificate replaced it. |
+
+## `reporting.daily_figures`
+
+The Overview's KPI figures for each depot and day, for trend reports in Power BI and Excel. _(view)_
+
+| Column | Type | Null | Default | References | Description |
+| --- | --- | --- | --- | --- | --- |
+| `site_code` | text | yes |  |  | The depot. |
+| `day` | date | yes |  |  | The day, in the depot's calendar. |
+| `items_out` | integer | yes |  |  | Items out at the end of the day. |
+| `overdue_returns` | integer | yes |  |  | Items overdue at the end of the day. |
+| `due_30` | integer | yes |  |  | Inspections due within 30 days from that day. |
+| `quarantined` | integer | yes |  |  | Items quarantined at the end of the day. |
+| `missing` | integer | yes |  |  | Items missing at the end of the day. |
+| `reconstructed` | boolean | yes |  |  | True when worked out later from the movement record. |
+
+## `reporting.fault_reports`
+
+Every fault report, what was reported and what was decided, for the Fault reports screen, Power BI and Excel. _(view)_
+
+| Column | Type | Null | Default | References | Description |
+| --- | --- | --- | --- | --- | --- |
+| `report_id` | uuid | yes |  |  | Report id (faults.reports.id). |
+| `reference` | text | yes |  |  | The report number as shown, FR-000123. |
+| `site_code` | text | yes |  |  | The item's depot. |
+| `asset_number` | text | yes |  |  | The item's asset number. |
+| `kind_name` | text | yes |  |  | The item's kind. |
+| `source` | text | yes |  |  | public or staff. |
+| `problem` | text | yes |  |  | damaged, not_working, missing_parts, unsafe, label_or_cert or other. |
+| `details` | text | yes |  |  | What is wrong, in the reporter's words. |
+| `reporter_name` | text | yes |  |  | [personal] The reporter's name, if given. |
+| `has_photo` | boolean | yes |  |  | True while a photo is kept with the report. |
+| `status` | text | yes |  |  | open, quarantined, no_fault_found or linked. |
+| `decision_note` | text | yes |  |  | The Kit Manager's note. |
+| `decision_record_id` | uuid | yes |  |  | The inspection record the decision made or pointed at. |
+| `reported_at` | timestamp with time zone | yes |  |  | When reported (UTC). |
+| `decided_at` | timestamp with time zone | yes |  |  | When decided (UTC); null while open. |
+| `decided_by` | uuid | yes |  |  | [personal] Who decided (a user id). |
+| `item_id` | uuid | yes |  |  | The item (register.items.id). |
 
 ## `reporting.inspection_schedules`
 
@@ -62,6 +116,20 @@ Every inspection, examination, test and pre-use check recorded, with its result 
 | `recorded_at` | timestamp with time zone | yes |  |  | When it was recorded (UTC). |
 | `recorded_by` | uuid | yes |  |  | [personal] Who recorded it (a user id). |
 
+## `reporting.item_days_out`
+
+Utilisation: each spell an item was out, from the movement that put it out to the next movement (or still out when out_until is null). Sum the overlap with a period for days out, for the Utilisation report, Power BI and Excel. _(view)_
+
+| Column | Type | Null | Default | References | Description |
+| --- | --- | --- | --- | --- | --- |
+| `site_code` | text | yes |  |  | The depot the movement happened at. |
+| `asset_number` | text | yes |  |  | The item's asset number. |
+| `kind_name` | text | yes |  |  | The item's kind. |
+| `out_from` | timestamp with time zone | yes |  |  | When the item went out, or was moved while out (UTC). |
+| `out_until` | timestamp with time zone | yes |  |  | When the next movement happened (UTC); null if that spell is still running. |
+| `to_user_id` | uuid | yes |  |  | [personal] The person it went to (a user id), if a person. |
+| `to_location_code` | text | yes |  |  | The van or site it went to, if a place. |
+
 ## `reporting.items`
 
 One row per item with its depot, kind, location and kit, for Power BI and Excel. _(view)_
@@ -99,6 +167,20 @@ Each kind with its inspection rules (one row per rule), for Power BI and Excel. 
 | `interval_value` | integer | yes |  |  | Days or months between occurrences. |
 | `interval_unit` | text | yes |  |  | days or months. |
 | `required` | boolean | yes |  |  | True if the customer treats the rule as required. |
+
+## `reporting.location_counts`
+
+Each live location with when it was last counted and how many items are there now, for the Last counted report, Power BI and Excel. _(view)_
+
+| Column | Type | Null | Default | References | Description |
+| --- | --- | --- | --- | --- | --- |
+| `location_id` | uuid | yes |  |  | Location id (core.locations.id). |
+| `site_code` | text | yes |  |  | The depot. |
+| `location_code` | text | yes |  |  | The location's code. |
+| `location_name` | text | yes |  |  | The location's name. |
+| `kind` | text | yes |  |  | site, van, store or yard. |
+| `last_counted_at` | timestamp with time zone | yes |  |  | When a stocktake of it was last closed (UTC); null if never. |
+| `items_here` | integer | yes |  |  | Items whose position is this location now. |
 
 ## `reporting.locations`
 
@@ -162,6 +244,27 @@ One row per site (depot or branch), for Power BI and Excel. _(view)_
 | `country_code` | character(2) | yes |  |  | ISO 3166-1 alpha-2 country code. |
 | `time_zone` | text | yes |  |  | IANA time zone of the site. |
 | `archived` | boolean | yes |  |  | True if the site is archived. |
+
+## `reporting.stocktake_lines`
+
+Every line of every stocktake: what was expected, what was found, and what was decided about each difference, for the Stocktake differences report, Power BI and Excel. _(view)_
+
+| Column | Type | Null | Default | References | Description |
+| --- | --- | --- | --- | --- | --- |
+| `line_id` | uuid | yes |  |  | Line id (movements.stocktake_lines.id). |
+| `stocktake_id` | uuid | yes |  |  | The stocktake (movements.stocktakes.id). |
+| `site_code` | text | yes |  |  | The depot. |
+| `location_code` | text | yes |  |  | The location counted. |
+| `asset_number` | text | yes |  |  | The item's asset number. |
+| `kind_name` | text | yes |  |  | The item's kind. |
+| `expected` | boolean | yes |  |  | True if the item was expected at the location. |
+| `outcome` | text | yes |  |  | found, not_found or unexpected. |
+| `decision` | text | yes |  |  | missing, ignored, moved_here or note_only, for a difference. |
+| `reason` | text | yes |  |  | The note recorded with the decision. |
+| `scanned_at` | timestamp with time zone | yes |  |  | When the item was scanned (UTC), if it was. |
+| `started_at` | timestamp with time zone | yes |  |  | When the stocktake began (UTC). |
+| `closed_at` | timestamp with time zone | yes |  |  | When the stocktake was closed (UTC). |
+| `stocktake_status` | text | yes |  |  | counting or closed. |
 
 ## `reporting.stocktakes`
 
