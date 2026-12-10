@@ -7,7 +7,7 @@
   },
   {
     "type": "person-view",
-    "path": "/users/01a25fd6-ee56-70e3-ae98-746497760fc5",
+    "path": "/users/01a25fdd-6989-7ba9-a425-79dfa5130466",
     "checks": 61,
     "problems": []
   },
@@ -31,19 +31,19 @@
   },
   {
     "type": "fault-record",
-    "path": "/faults/01a25fd7-c860-7261-96dd-3b2f91d4b889",
+    "path": "/faults/01a25fde-4285-7343-8e44-aea61d3180f7",
     "checks": 61,
     "problems": []
   },
   {
     "type": "fault-form",
-    "path": "/faults/new?item=01a25fd7-eb87-73ec-8013-8f1a1f087b0b",
+    "path": "/faults/new?item=01a25fde-6640-7132-8bc6-17ef023eb523",
     "checks": 61,
     "problems": []
   },
   {
     "type": "public-fault-form",
-    "path": "/i/0iqaiZ5G_1S3TfE7ie0ce6u-UtQkIssR3Dy3Dj5FHb3J_i7WPdOzB13ySJ4OAQ",
+    "path": "/i/uWE8xLjAZcOyb7k2vDPP8ve55NS11daQXXL1-FjzKByNrY4V6saY1cEXFRIuuA",
     "checks": 61,
     "problems": []
   },
