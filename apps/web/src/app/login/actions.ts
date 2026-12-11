@@ -2,7 +2,14 @@
 
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { completeMfa, getSession, signIn, signOut, type SignInResult } from '@northkit/core';
+import {
+  completeMfa,
+  getSession,
+  SECRET_KEY_MISMATCH_MESSAGE,
+  signIn,
+  signOut,
+  type SignInResult,
+} from '@northkit/core';
 import { z } from 'zod';
 import { db } from '@/lib/server/db';
 import {
@@ -75,6 +82,8 @@ export async function codeAction(_previous: SignInState, form: FormData): Promis
     case 'locked':
       (await cookies()).delete(MFA_COOKIE);
       return { step: 'password', error: lockedMessage(result.until) };
+    case 'key_mismatch':
+      return { step: 'code', error: SECRET_KEY_MISMATCH_MESSAGE };
     default:
       return { step: 'code', error: 'That code didn’t work. Check your app and try again.' };
   }

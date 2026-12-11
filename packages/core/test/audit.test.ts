@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { listAuditEvents } from '../src/audit';
+import { listAuditEntityTypes, listAuditEvents } from '../src/audit';
 import type { ActorContext } from '../src/context';
 import { createLocation, updateLocation } from '../src/services/locations';
 import { createSite } from '../src/services/sites';
@@ -231,6 +231,10 @@ describe('the audit log screen’s filters (S7-7)', () => {
       true,
     );
     expect(mine.every((e) => e.site_id === siteId)).toBe(true);
+    // The record types for the filter, found by one index probe a type.
+    const types = await listAuditEntityTypes(f.db, admin);
+    expect(types).toContain('core.locations');
+    expect(new Set(types).size).toBe(types.length);
     const tomorrow = new Date(Date.parse(`${today}T12:00:00Z`) + 86_400_000)
       .toISOString()
       .slice(0, 10);

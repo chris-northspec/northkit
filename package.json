@@ -1,7 +1,7 @@
 {
   "name": "northkit",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0-rc1",
   "description": "NorthKit: self-hosted facilities, maintenance and compliance for multi-site warehouse operators",
   "license": "UNLICENSED",
   "type": "module",
@@ -27,10 +27,16 @@
     "admin:reset-mfa": "pnpm --filter @northkit/core reset-mfa",
     "licence:install": "pnpm --filter @northkit/core licence-install",
     "licences:check": "node scripts/check-licences.mjs",
+    "licences:write": "node scripts/write-licences.mjs",
     "check:ignored-source": "node scripts/check-ignored-source.mjs",
     "check:tokens": "node scripts/check-tokens.mjs",
     "demo": "node scripts/demo.mjs",
-    "demo:docker": "node scripts/demo.mjs --docker"
+    "demo:docker": "node scripts/demo.mjs --docker",
+    "brochure:build": "pnpm --filter @northkit/web exec node scripts/brochure-build.mjs",
+    "release:build": "node scripts/release.mjs",
+    "db:seed-volume": "pnpm --filter @northkit/core seed-volume",
+    "perf:jobs": "pnpm --filter @northkit/core perf-jobs",
+    "perf:measure": "pnpm --filter @northkit/web exec playwright test --config playwright.perf.config.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

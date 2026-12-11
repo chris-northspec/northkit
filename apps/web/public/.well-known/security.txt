@@ -1,0 +1,5 @@
+# NorthKit by NorthSpec. Report a security problem in the product itself to NorthSpec.
+# For a problem with this server or its data, contact the organisation that runs it.
+Contact: mailto:security@northspec.co.uk
+Expires: 2027-12-10T00:00:00Z
+Preferred-Languages: en

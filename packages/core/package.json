@@ -1,6 +1,6 @@
 {
   "name": "@northkit/core",
-  "version": "0.1.0",
+  "version": "1.0.0-rc1",
   "private": true,
   "license": "UNLICENSED",
   "type": "module",
@@ -17,7 +17,9 @@
     "create-admin": "tsx src/cli/create-admin.ts",
     "reset-mfa": "tsx src/cli/reset-mfa.ts",
     "licence-install": "tsx src/cli/licence-install.ts",
-    "seed-demo": "tsx src/cli/seed-demo.ts"
+    "seed-demo": "tsx src/cli/seed-demo.ts",
+    "seed-volume": "tsx src/cli/seed-volume.ts",
+    "perf-jobs": "tsx src/cli/perf-jobs.ts"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.2.2",

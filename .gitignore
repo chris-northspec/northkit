@@ -57,6 +57,7 @@ desktop.ini
 /test-results/
 /apps/web/playwright-report/
 /apps/web/test-results/
+/apps/web/test-results-release/
 /apps/web/next-env.d.ts
 /apps/web/e2e/.auth/
 

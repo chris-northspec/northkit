@@ -1,7 +1,7 @@
 import type { Db } from '@northkit/db';
 import { can, type ActorContext } from '../context';
 import { openFaults } from './faults';
-import { inspectionFigures } from './inspections';
+import { inspectionCounts } from './inspections';
 import { myKit, overdueItems } from './movements';
 
 // In-app notices (S5-0, K52 follow-up): the same things the reminder emails say, for the
@@ -47,8 +47,9 @@ export async function myNotices(db: Db, actor: ActorContext, now = new Date()): 
       });
   }
   if (can(actor, 'inspections.edit')) {
-    const figures = await inspectionFigures(db, actor, null, now);
-    if (figures) {
+    // Counts only: the bell runs on every page (S6-3).
+    const figures = await inspectionCounts(db, actor, null, now);
+    {
       if (figures.overdue)
         out.push({
           key: 'insp-overdue',

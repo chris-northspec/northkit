@@ -55,6 +55,12 @@ export interface ReportFilters {
 
 export const REPORT_PAGE_SIZE = 50;
 export const REPORT_EXPORT_LIMIT = 100_000;
+/**
+ * The most rows a report counts for its total. Past this the screen says "10,000+ rows" and
+ * the pager stops there; the export still takes up to REPORT_EXPORT_LIMIT. Counting a whole
+ * audit log of millions of rows for a heading is what the cap avoids (S6-3).
+ */
+export const REPORT_COUNT_CAP = 10_000;
 
 type Row = Record<string, unknown>;
 
@@ -71,10 +77,17 @@ const site = (f: ReportFilters, col = 'site_code') =>
     : sql`true`;
 const kind = (f: ReportFilters, col = 'kind_name') =>
   f.kind ? sql`${sql.ref(col)} = ${f.kind}` : sql`true`;
-const between = (f: ReportFilters, col: string) => {
+/**
+ * The report's date window on a column of the view. `col` is one of this file's own
+ * expressions, never input. A moment column (timestamptz) gets timestamptz bounds: compared
+ * with a date, Postgres cannot estimate the rows and plans the audit report as if one row
+ * matched (S6-3: 13 s on 1.3 million events; under a millisecond with typed bounds).
+ */
+const between = (f: ReportFilters, col: string, kind: 'date' | 'moment' = 'date') => {
   const parts = [sql`true`];
-  if (f.from) parts.push(sql`${sql.ref(col)} >= ${f.from}::date`);
-  if (f.to) parts.push(sql`${sql.ref(col)} < (${f.to}::date + 1)`);
+  const cast = kind === 'moment' ? sql`::timestamptz` : sql``;
+  if (f.from) parts.push(sql`${sql.raw(col)} >= ${f.from}::date${cast}`);
+  if (f.to) parts.push(sql`${sql.raw(col)} < (${f.to}::date + 1)${cast}`);
   return sql.join(parts, sql` AND `);
 };
 
@@ -83,6 +96,11 @@ interface Query {
   body: ReturnType<typeof sql>;
   select: ReturnType<typeof sql>;
   orderBy: ReturnType<typeof sql>;
+  /**
+   * The body ends in GROUP BY, so every row costs the whole pass anyway: the total is read
+   * off the same pass (count(*) OVER ()) instead of a second one (S6-3, utilisation).
+   */
+  grouped?: boolean;
 }
 
 const PERIOD_DAYS = (f: ReportFilters) => {
@@ -179,6 +197,7 @@ const ALL_REPORTS: Report[] = [
                   WHERE out_from < ${end} AND coalesce(out_until, now()) > ${start} AND ${site(f)} AND ${kind(f)}
                   GROUP BY ${byKind ? sql`kind_name, site_code` : sql`asset_number, kind_name, site_code`}`,
         orderBy: sql`days_out DESC, ${byKind ? sql`kind_name` : sql`asset_number`}`,
+        grouped: true,
       };
     },
   },
@@ -204,7 +223,8 @@ const ALL_REPORTS: Report[] = [
     ],
     query: (f) => {
       const g = f.group ?? 'person';
-      // The latest check-out of each item that is still out, with who or where it went to.
+      // Each item that is out, with its latest movement (the check-out that put it out) found
+      // through the item index: never a sort of every movement (S6-3, 17 s at 500,000 rows).
       const holder = g === 'person' ? sql`u.display_name` : sql`m.to_location_code`;
       const where =
         g === 'person'
@@ -215,11 +235,12 @@ const ALL_REPORTS: Report[] = [
       return {
         select: sql`${holder} AS holder, m.asset_number, i.kind_name, m.site_code, m.occurred_at AS checked_out, m.due_back_on,
                     CASE WHEN m.due_back_on < current_date THEN 'overdue' ELSE '' END AS overdue`,
-        body: sql`FROM (SELECT DISTINCT ON (mm.asset_number) mm.* FROM reporting.movements mm ORDER BY mm.asset_number, mm.occurred_at DESC) m
-                  JOIN reporting.items i ON i.asset_number = m.asset_number AND i.site_code = m.site_code AND i.status = 'out'
+        body: sql`FROM reporting.items i
+                  JOIN LATERAL (SELECT mm.* FROM reporting.movements mm WHERE mm.item_id = i.item_id
+                                 ORDER BY mm.occurred_at DESC LIMIT 1) m ON true
                   LEFT JOIN core.users u ON u.id = m.to_user_id
                   LEFT JOIN reporting.locations l ON l.location_code = m.to_location_code AND l.site_code = m.site_code
-                  WHERE m.movement_type = 'check_out' AND ${where} AND ${site(f, 'm.site_code')} AND ${kind(f, 'i.kind_name')}`,
+                  WHERE i.status = 'out' AND m.movement_type = 'check_out' AND ${where} AND ${site(f, 'i.site_code')} AND ${kind(f, 'i.kind_name')}`,
         orderBy: sql`(m.due_back_on < current_date) DESC, holder, m.asset_number`,
       };
     },
@@ -245,7 +266,7 @@ const ALL_REPORTS: Report[] = [
       body: sql`FROM reporting.movements m
                 JOIN reporting.items i ON i.asset_number = m.asset_number AND i.site_code = m.site_code
                 LEFT JOIN core.users u ON u.id = m.recorded_by
-                WHERE m.movement_type IN ('missing', 'found') AND ${site(f, 'm.site_code')} AND ${kind(f, 'i.kind_name')} AND ${between(f, 'm.occurred_at')}`,
+                WHERE m.movement_type IN ('missing', 'found') AND ${site(f, 'm.site_code')} AND ${kind(f, 'i.kind_name')} AND ${between(f, 'm.occurred_at', 'moment')}`,
       orderBy: sql`m.occurred_at DESC`,
     }),
   },
@@ -276,7 +297,7 @@ const ALL_REPORTS: Report[] = [
       select: sql`sent_at, asset_number, kind_name, from_site_code, to_site_code, carrier, expected_on, status, closed_at`,
       body: sql`FROM reporting.transfers
                 WHERE ${f.siteCodes ? sql`(from_site_code = ANY (${[...f.siteCodes]}) OR to_site_code = ANY (${[...f.siteCodes]}))` : sql`true`}
-                  AND ${f.status ? sql`status = ${f.status}` : sql`true`} AND ${between(f, 'sent_at')}`,
+                  AND ${f.status ? sql`status = ${f.status}` : sql`true`} AND ${between(f, 'sent_at', 'moment')}`,
       orderBy: sql`sent_at DESC`,
     }),
   },
@@ -393,7 +414,7 @@ const ALL_REPORTS: Report[] = [
     query: (f) => ({
       select: sql`closed_at, location_code, site_code, asset_number, kind_name, outcome, decision, reason`,
       body: sql`FROM reporting.stocktake_lines
-                WHERE outcome IN ('not_found', 'unexpected') AND ${site(f)} AND ${kind(f)} AND ${between(f, 'coalesce(closed_at, started_at)')}`,
+                WHERE outcome IN ('not_found', 'unexpected') AND ${site(f)} AND ${kind(f)} AND ${between(f, 'coalesce(closed_at, started_at)', 'moment')}`,
       orderBy: sql`closed_at DESC NULLS FIRST, location_code, asset_number`,
     }),
   },
@@ -435,7 +456,7 @@ const ALL_REPORTS: Report[] = [
     ],
     query: (f) => ({
       select: sql`created_at, actor_name, action, entity_type, entity_id, site_code`,
-      body: sql`FROM reporting.audit_events WHERE ${f.siteCodes ? sql`(site_code IS NULL OR site_code = ANY (${[...f.siteCodes]}))` : sql`true`} AND ${between(f, 'created_at')}`,
+      body: sql`FROM reporting.audit_events WHERE ${f.siteCodes ? sql`(site_code IS NULL OR site_code = ANY (${[...f.siteCodes]}))` : sql`true`} AND ${between(f, 'created_at', 'moment')}`,
       orderBy: sql`created_at DESC`,
     }),
   },
@@ -466,6 +487,8 @@ export interface ReportPage {
   definition: ReportDefinition;
   rows: Row[];
   total: number;
+  /** More than REPORT_COUNT_CAP rows: total is the cap, not the count. */
+  capped: boolean;
   page: number;
   pageSize: number;
   /** Server time for the two queries, in milliseconds, for the timings note. */
@@ -486,16 +509,39 @@ export async function runReport(
   checkFilters(filters);
   const q = r.query(filters);
   const started = performance.now();
-  const { rows, total } = await withScope(db, { ...scopeOf(actor), readOnly: true }, async (tx) => {
-    const count = await sql<{
-      n: number;
-    }>`SELECT count(*)::int AS n FROM (SELECT 1 ${q.body}) c`.execute(tx);
-    const data =
-      await sql<Row>`SELECT ${q.select} ${q.body} ORDER BY ${q.orderBy} LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}`.execute(
-        tx,
-      );
-    return { rows: data.rows, total: count.rows[0]?.n ?? 0 };
-  });
+  const { rows, total, capped } = await withScope(
+    db,
+    { ...scopeOf(actor), readOnly: true },
+    async (tx) => {
+      // The page first. A grouped report carries its total on the same pass; a report whose
+      // first page is short needs no count at all; the rest count up to the cap.
+      const withTotal = q.grouped ? sql`, count(*) OVER ()::int AS __total` : sql``;
+      const data =
+        await sql<Row>`SELECT ${q.select}${withTotal} ${q.body} ORDER BY ${q.orderBy} LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}`.execute(
+          tx,
+        );
+      let n: number | null = null;
+      if (q.grouped && data.rows.length) {
+        n = Number(data.rows[0]!.__total);
+        for (const row of data.rows) delete row.__total;
+      } else if (page === 1 && data.rows.length < pageSize) {
+        n = data.rows.length;
+      }
+      if (n === null) {
+        const count = await sql<{
+          n: number;
+        }>`SELECT count(*)::int AS n FROM (SELECT 1 ${q.body} LIMIT ${REPORT_COUNT_CAP + 1}) c`.execute(
+          tx,
+        );
+        n = count.rows[0]?.n ?? 0;
+      }
+      return {
+        rows: data.rows,
+        total: Math.min(n, REPORT_COUNT_CAP),
+        capped: n > REPORT_COUNT_CAP,
+      };
+    },
+  );
   const definition: ReportDefinition = {
     slug: r.slug,
     title: r.title,
@@ -507,7 +553,15 @@ export async function runReport(
     columns: r.columns,
     dateField: r.dateField,
   };
-  return { definition, rows, total, page, pageSize, ms: Math.round(performance.now() - started) };
+  return {
+    definition,
+    rows,
+    total,
+    capped,
+    page,
+    pageSize,
+    ms: Math.round(performance.now() - started),
+  };
 }
 
 function cell(v: unknown): string {

@@ -4,7 +4,12 @@ import { z } from 'zod';
 import { recordAuthEvent } from '../audit';
 import type { Permission } from '../auth/permissions';
 import { hashPassword, passwordProblem, verifyPassword } from '../auth/password';
-import { openSecret, sealSecret } from '../auth/secret-box';
+import {
+  openSecret,
+  sealSecret,
+  SECRET_KEY_MISMATCH_MESSAGE,
+  SecretKeyMismatchError,
+} from '../auth/secret-box';
 import { registerFailure, revokeUserSessions, type RequestInfo } from '../auth/sessions';
 import { generateTotpSecret, otpauthUri, verifyTotp } from '../auth/totp';
 import { requirePermission, scopeOf, type ActorContext } from '../context';
@@ -535,6 +540,17 @@ interface CheckFailure {
  * A wrong password or code on a security screen counts like a failed sign-in: the
  * fifth in a row locks the account and ends every session.
  */
+/** The person's sealed secret, or a clear refusal when this server's key cannot open it. */
+function openSealed(sealed: string): string {
+  try {
+    return openSecret(sealed);
+  } catch (error) {
+    if (error instanceof SecretKeyMismatchError)
+      throw new ConflictError(SECRET_KEY_MISMATCH_MESSAGE);
+    throw error;
+  }
+}
+
 async function failCheck(
   tx: Tx,
   user: OwnRow,
@@ -662,7 +678,14 @@ export async function getMfaStatus(db: Db, userId: string): Promise<MfaStatus> {
     return { enabled: true, enabledAt: user.mfa_enabled_at, required, pending: null };
   if (!user.mfa_secret_encrypted)
     return { enabled: false, enabledAt: null, required, pending: null };
-  const secret = openSecret(user.mfa_secret_encrypted);
+  let secret: string;
+  try {
+    secret = openSecret(user.mfa_secret_encrypted);
+  } catch (error) {
+    if (!(error instanceof SecretKeyMismatchError)) throw error;
+    // Sealed under another key: set-up starts again from a fresh secret.
+    return { enabled: false, enabledAt: null, required, pending: null };
+  }
   return {
     enabled: false,
     enabledAt: null,
@@ -702,7 +725,7 @@ export async function confirmMfa(
   await ownChange(db, userId, async (tx, user) => {
     if (!user.mfa_secret_encrypted || user.mfa_enabled_at)
       throw new ConflictError('Start two-factor set-up first.');
-    const step = verifyTotp(openSecret(user.mfa_secret_encrypted), code, null);
+    const step = verifyTotp(openSealed(user.mfa_secret_encrypted), code, null);
     if (step === null)
       return failCheck(
         tx,
@@ -747,7 +770,7 @@ export async function disableMfa(
       });
     }
     const lastStep = user.mfa_last_used_step === null ? null : Number(user.mfa_last_used_step);
-    const step = verifyTotp(openSecret(user.mfa_secret_encrypted), code, lastStep);
+    const step = verifyTotp(openSealed(user.mfa_secret_encrypted), code, lastStep);
     if (step === null) {
       return failCheck(tx, user, 'That code didn’t work. Use a new code from your app.', {
         code: 'Not right.',

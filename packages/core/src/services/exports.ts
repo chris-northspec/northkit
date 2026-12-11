@@ -95,18 +95,24 @@ async function* tableCsv(
     sql`, `,
   );
   const from = sql`${sql.ref(table.schema)}.${sql.ref(table.name)}`;
-  // Every table has a UUIDv7 id (or, for audit events, id and created_at), so id order is time order.
-  const order = table.columns.includes('created_at') ? sql`created_at, id` : sql`id`;
-  for (let offset = 0; ; offset += PAGE) {
+  // Every table has a UUIDv7 id, so id order is time order. Pages follow the id (keyset):
+  // each page is one index range however deep into the table, where OFFSET paging re-read
+  // everything before it (S6-3: 8 minutes for 1.3 million audit events).
+  let last: string | null = null;
+  for (;;) {
+    const after = last === null ? null : sql`id > ${last}`;
+    const conditions = [where, after].filter(
+      (x): x is NonNullable<typeof x> => x !== null && x !== undefined,
+    );
+    const filter = conditions.length ? sql`WHERE ${sql.join(conditions, sql` AND `)}` : sql``;
     const { rows } = await withScope(db, { ...scopeOf(actor), readOnly: true }, (tx) =>
       sql<
         Record<string, unknown>
-      >`SELECT ${cols} FROM ${from} ${where ? sql`WHERE ${where}` : sql``} ORDER BY ${order} LIMIT ${PAGE} OFFSET ${offset}`.execute(
-        tx,
-      ),
+      >`SELECT ${cols}, id AS __id FROM ${from} ${filter} ORDER BY id LIMIT ${PAGE}`.execute(tx),
     );
     if (!rows.length) break;
     counter.rows += rows.length;
+    last = rows[rows.length - 1]!.__id as string;
     yield emit(toCsv(rows.map((r) => table.columns.map((c) => csvValue(r[c])))));
     if (rows.length < PAGE) break;
   }

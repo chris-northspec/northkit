@@ -1,5 +1,5 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { isAbsolute, join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { signItemCode } from '@northkit/core';
@@ -27,13 +27,17 @@ const SCHEMES = ['light', 'dark'] as const;
 const SHOOT = new Set(['1440-light', '1024-dark', '768-light', '360-dark']);
 const SHOTS = process.env.QBAR_SHOTS;
 const OUT = SHOTS
-  ? join(import.meta.dirname, '..', '..', '..', 'docs', 'screens', 'quality-bar', SHOTS)
+  ? isAbsolute(SHOTS)
+    ? SHOTS
+    : join(import.meta.dirname, '..', '..', '..', 'docs', 'screens', 'quality-bar', SHOTS)
   : null;
+/** QBAR_ALL=1 adds every other page, for the release audit (S6-6): one run over the whole app. */
+const ALL = process.env.QBAR_ALL === '1';
 
 type Who = 'admin' | 'operative' | 'none';
 interface Screen {
   type: string;
-  /** A path, `link:<list>|<pattern>` for the first matching link on a list, or `portal`. */
+  /** A path, `link:<list>|<pattern>[|<suffix>]` for the first matching link on a list, or `portal`. */
   path: string;
   who: Who;
   /** The widths the surface is made for: the scanner is a phone or a tablet. */
@@ -64,14 +68,56 @@ const SCREENS: Screen[] = [
   { type: 'sign-in', path: '/login', who: 'none' },
 ];
 
+/** The rest of the app, for the release audit. "link:<list>|<pattern>" opens the first match. */
+const EVERY_OTHER_PAGE: Screen[] = [
+  { type: 'kinds', path: '/kinds', who: 'admin' },
+  { type: 'kind', path: 'link:/kinds|^/kinds/[0-9a-f-]{36}$', who: 'admin' },
+  { type: 'kind-form', path: '/kinds/new', who: 'admin' },
+  { type: 'item-edit', path: 'record-edit', who: 'admin' },
+  { type: 'sites', path: '/sites', who: 'admin' },
+  { type: 'site', path: 'link:/sites|^/sites/[0-9a-f-]{36}$', who: 'admin' },
+  { type: 'site-form', path: '/sites/new', who: 'admin' },
+  { type: 'locations', path: 'link:/sites|^/sites/[0-9a-f-]{36}$|/locations', who: 'admin' },
+  { type: 'users', path: '/users', who: 'admin' },
+  { type: 'user-form', path: '/users/new', who: 'admin' },
+  { type: 'roles', path: '/roles', who: 'admin' },
+  { type: 'role', path: 'link:/roles|^/roles/[0-9a-f-]{36}$', who: 'admin' },
+  { type: 'role-form', path: '/roles/new', who: 'admin' },
+  { type: 'audit', path: '/audit', who: 'admin' },
+  { type: 'transfers', path: '/transfers', who: 'admin' },
+  { type: 'my-kit', path: '/my-kit', who: 'admin' },
+  { type: 'import', path: '/import', who: 'admin' },
+  { type: 'account', path: '/account', who: 'admin' },
+  { type: 'two-factor', path: '/account/two-factor', who: 'admin' },
+  { type: 'sync', path: '/sync', who: 'admin' },
+  { type: 'reporting-login', path: '/settings/reporting', who: 'admin' },
+  { type: 'not-found', path: '/no-such-page', who: 'admin' },
+  { type: 'check-in', path: '/move/in', who: 'operative', widths: [768, 360] },
+  { type: 'missing', path: '/move/missing', who: 'operative', widths: [768, 360] },
+];
+if (ALL) SCREENS.push(...EVERY_OTHER_PAGE);
+
 /** A fresh item of its own, so the record and the label page never depend on other tests. */
 async function freshItem() {
   const [item] = await makeItems(1, `QB${runTag()}`);
   return item!;
 }
 
-async function resolvePath(path: string): Promise<string> {
+async function resolvePath(path: string, page: Page): Promise<string> {
   if (path === 'record') return `/items/${(await freshItem()).id}`;
+  if (path === 'record-edit') return `/items/${(await freshItem()).id}/edit`;
+  if (path.startsWith('link:')) {
+    const [list, pattern, suffix = ''] = path.slice(5).split('|') as [string, string, string?];
+    await page.goto(list);
+    await page.waitForFunction(() => document.documentElement.dataset.hydrated === 'true');
+    const re = new RegExp(pattern);
+    const hrefs = await page
+      .locator('main a[href]')
+      .evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? ''));
+    const found = hrefs.find((h) => re.test(h));
+    if (!found) throw new Error(`No link matching ${pattern} on ${list}`);
+    return found + suffix;
+  }
   if (path === 'inspection-record') return `/inspections/record?item=${(await freshItem()).id}`;
   if (path === 'portal') return `/i/${signItemCode((await freshItem()).id, 1)}`;
   return path;
@@ -136,7 +182,7 @@ test('every screen type meets the quality bar (standard 16, section 17)', async 
     const page = pages.get(screen.who)!;
     await page.setViewportSize({ width: 1280, height: 860 });
     await page.emulateMedia({ colorScheme: 'light' });
-    const path = await resolvePath(screen.path);
+    const path = await resolvePath(screen.path, page);
     const result: Result = { type: screen.type, path, checks: 0, problems: [] };
     const fail = (where: string, what: string) => result.problems.push(`${where}: ${what}`);
 

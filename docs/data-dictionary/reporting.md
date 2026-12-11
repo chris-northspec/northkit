@@ -216,6 +216,7 @@ Every check-out, check-in, move, missing report, found and transfer step, for Po
 | `occurred_at` | timestamp with time zone | yes |  |  | When it happened (UTC). |
 | `recorded_at` | timestamp with time zone | yes |  |  | When it reached the server (UTC). |
 | `recorded_by` | uuid | yes |  |  | [personal] Who recorded it (a user id). |
+| `item_id` | uuid | yes |  |  | The item (register.items.id, reporting.items.item_id), for joins that follow one item's movements through its index. |
 
 ## `reporting.quarantines`
 

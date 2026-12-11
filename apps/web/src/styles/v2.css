@@ -538,9 +538,8 @@ a.card-link:hover,
   }
   .sidebar .nav-label,
   .sidebar .nav-heading,
-  .sidebar .brand-org,
-  .sidebar .sidebar-person .muted,
-  .sidebar .wordmark-kit {
+  .sidebar .brand-name,
+  .sidebar .sidebar-person .muted {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -550,6 +549,10 @@ a.card-link:hover,
   .sidebar .nav-list a {
     justify-content: center;
     padding-inline: 0;
+  }
+  /* The mark alone, centred: the name would be clipped to its first letter. */
+  .sidebar .brand {
+    justify-content: center;
   }
 }
 

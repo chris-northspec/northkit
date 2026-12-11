@@ -146,3 +146,13 @@
     --shadow-panel: 1px 0 0 var(--hairline), 12px 0 36px rgb(0 0 0 / 0.45);
   }
 }
+
+/* Reduced motion: the duration tokens themselves go to zero, so anything that reads one (a
+   transition, an animation, a script timing a panel) stops with the rest (standard 05). */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+}

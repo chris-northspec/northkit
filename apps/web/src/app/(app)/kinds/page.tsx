@@ -26,7 +26,11 @@ export default async function KindsPage() {
         </div>
         {canAdd ? (
           <div className="page-head-actions sticky-bottom">
-            <Link className="button button-primary" href="/kinds/new">
+            <Link
+              // The empty state below carries the primary action when there are no kinds yet.
+              className={kinds.length === 0 ? 'button' : 'button button-primary'}
+              href="/kinds/new"
+            >
               Add a kind
             </Link>
           </div>

@@ -1,0 +1,68 @@
+[
+  {
+    "type": "dashboard",
+    "path": "/",
+    "checks": 61,
+    "problems": []
+  },
+  {
+    "type": "person-view",
+    "path": "/users/01a2642b-2b4a-763e-9490-979bcdae5c6f",
+    "checks": 61,
+    "problems": []
+  },
+  {
+    "type": "reports-index",
+    "path": "/reports",
+    "checks": 61,
+    "problems": []
+  },
+  {
+    "type": "report-results",
+    "path": "/reports/kit-register",
+    "checks": 61,
+    "problems": []
+  },
+  {
+    "type": "fault-reports",
+    "path": "/faults",
+    "checks": 61,
+    "problems": []
+  },
+  {
+    "type": "fault-record",
+    "path": "/faults/01a2642c-390e-71f4-a15b-7a57bd4c4901",
+    "checks": 61,
+    "problems": []
+  },
+  {
+    "type": "fault-form",
+    "path": "/faults/new?item=01a2642c-646c-7487-aa3f-afc8e9df4662",
+    "checks": 61,
+    "problems": []
+  },
+  {
+    "type": "public-fault-form",
+    "path": "/i/C1UxsPUpt0Vqo6LwpFDSexVuEYNWjXpbuCfSPCI0LjkIlyu8o5n0emG2iC52Mw",
+    "checks": 61,
+    "problems": []
+  },
+  {
+    "type": "appearance-preview",
+    "path": "/settings/appearance/preview",
+    "checks": 61,
+    "problems": []
+  },
+  {
+    "type": "exports",
+    "path": "/settings/exports",
+    "checks": 61,
+    "problems": []
+  },
+  {
+    "type": "notices",
+    "path": "/notices",
+    "checks": 61,
+    "problems": []
+  }
+]

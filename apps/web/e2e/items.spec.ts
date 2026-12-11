@@ -113,9 +113,12 @@ test('scanning with no login shows only the kind and asset number, and the same 
   }
   expect(pages.size).toBe(1);
   expect([...pages][0]).toContain('Label not recognised');
-  // And the photo route is closed to anyone not signed in.
-  const photo = await visitor.request.get('/item-photos/01a2b3c4-d5e6-7f80-9a1b-000000000000');
-  expect(photo.status()).toBe(404);
+  // And the photo route is closed to anyone not signed in: the proxy sends them to sign in
+  // before the route runs (S6-2), and a signed-in stranger would get a 404.
+  const photo = await visitor.request.get('/item-photos/01a2b3c4-d5e6-7f80-9a1b-000000000000', {
+    maxRedirects: 0,
+  });
+  expect([307, 404]).toContain(photo.status());
   await anonymous.close();
 });
 

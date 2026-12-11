@@ -1,6 +1,7 @@
+import { randomBytes } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { hashPassword, passwordProblem, verifyPassword } from '../src/auth/password';
-import { openSecret, sealSecret } from '../src/auth/secret-box';
+import { openSecret, sealSecret, SecretKeyMismatchError } from '../src/auth/secret-box';
 import {
   completeMfa,
   getSession,
@@ -171,6 +172,36 @@ describe('two-factor sign-in (TOTP)', () => {
     expect(done.kind).toBe('signed_in');
     expect(tokenOf(done)).not.toBe(pending);
     expect(await getSession(f.db, tokenOf(done))).not.toBeNull();
+  });
+
+  it('says so, and blames nobody, when the secret was sealed under another key', async () => {
+    // A backup restored onto a server with its own NORTHKIT_SECRET_KEY (admin guide, section 8).
+    const user = await f.user({ roles: ['operative'] });
+    const { secret } = await enrol(user.id, user.email);
+    const pending = tokenOf(await signIn(f.db, { email: user.email, password: PASSWORD }));
+    const sealed = sealSecret('sealed under the right key');
+    const original = process.env.NORTHKIT_SECRET_KEY;
+    process.env.NORTHKIT_SECRET_KEY = randomBytes(32).toString('base64');
+    try {
+      expect(() => openSecret(sealed)).toThrow(SecretKeyMismatchError);
+      const refused = await completeMfa(f.db, pending, totpCode(secret, totpStep() + 1));
+      expect(refused.kind).toBe('key_mismatch');
+    } finally {
+      process.env.NORTHKIT_SECRET_KEY = original;
+    }
+    const { rows } = await f.admin.query(
+      'SELECT failed_login_count FROM core.users WHERE id = $1',
+      [user.id],
+    );
+    expect(rows[0].failed_login_count).toBe(0);
+    const events = await f.admin.query(
+      `SELECT after FROM audit.audit_events WHERE action = 'auth.mfa_failed' AND entity_id = $1`,
+      [user.id],
+    );
+    expect(events.rows.map((r) => r.after?.reason)).toContain('secret_key_mismatch');
+    // The pending step is still good once the right key is back.
+    const done = await completeMfa(f.db, pending, totpCode(secret, totpStep() + 1));
+    expect(done.kind).toBe('signed_in');
   });
 });
 

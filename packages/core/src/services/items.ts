@@ -377,16 +377,20 @@ export async function itemHistory(
   limit = 50,
 ): Promise<AuditEvent[]> {
   requirePermission(actor, 'items.view');
+  // Two indexable halves (the item's own events by id, its photos' by the item id they
+  // carry) rather than one OR that scans every item event (S6-3: 1.2 s at 500,000 items).
   return withScope(db, { ...scopeOf(actor), readOnly: true }, (tx) =>
     tx
       .selectFrom('audit.audit_events')
       .selectAll()
-      .where('entity_type', 'in', ['register.items', 'register.item_photos'])
-      .where((eb) =>
-        eb.or([
-          eb('entity_id', '=', id),
-          eb(sql<string>`coalesce(after ->> 'item_id', before ->> 'item_id')`, '=', id),
-        ]),
+      .where('entity_type', '=', 'register.items')
+      .where('entity_id', '=', id)
+      .unionAll(
+        tx
+          .selectFrom('audit.audit_events')
+          .selectAll()
+          .where('entity_type', '=', 'register.item_photos')
+          .where(sql<string>`coalesce(after ->> 'item_id', before ->> 'item_id')`, '=', id),
       )
       .orderBy('created_at', 'desc')
       .orderBy('id', 'desc')

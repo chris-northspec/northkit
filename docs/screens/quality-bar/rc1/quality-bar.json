@@ -1,0 +1,224 @@
+[
+  {
+    "type": "dashboard",
+    "path": "/",
+    "checks": 51,
+    "problems": []
+  },
+  {
+    "type": "work-list",
+    "path": "/items",
+    "checks": 51,
+    "problems": []
+  },
+  {
+    "type": "record",
+    "path": "/items/01a2642e-3c24-7bf5-8298-4477229e43e0",
+    "checks": 51,
+    "problems": []
+  },
+  {
+    "type": "who-has-what",
+    "path": "/who-has-what",
+    "checks": 51,
+    "problems": []
+  },
+  {
+    "type": "inspections",
+    "path": "/inspections",
+    "checks": 51,
+    "problems": []
+  },
+  {
+    "type": "inspection-form",
+    "path": "/inspections/record?item=01a2642e-ba49-71f0-9b20-cf3824a1ed18",
+    "checks": 51,
+    "problems": []
+  },
+  {
+    "type": "stocktake",
+    "path": "/stocktake",
+    "checks": 51,
+    "problems": []
+  },
+  {
+    "type": "settings",
+    "path": "/settings",
+    "checks": 51,
+    "problems": []
+  },
+  {
+    "type": "form",
+    "path": "/items/new",
+    "checks": 51,
+    "problems": []
+  },
+  {
+    "type": "floor-hub",
+    "path": "/move",
+    "checks": 21,
+    "problems": []
+  },
+  {
+    "type": "scanner",
+    "path": "/move/out",
+    "checks": 21,
+    "problems": []
+  },
+  {
+    "type": "portal",
+    "path": "/i/Utdkbfxzrgb8VEjlMmLQYIJknuQkDOiD0nEyukGnzSj-AITmOgwd8oiE5-_iIQ",
+    "checks": 51,
+    "problems": []
+  },
+  {
+    "type": "sign-in",
+    "path": "/login",
+    "checks": 51,
+    "problems": []
+  },
+  {
+    "type": "kinds",
+    "path": "/kinds",
+    "checks": 51,
+    "problems": []
+  },
+  {
+    "type": "kind",
+    "path": "/kinds/01a2642d-abce-7f66-aaaf-22b1cd137f84",
+    "checks": 51,
+    "problems": []
+  },
+  {
+    "type": "kind-form",
+    "path": "/kinds/new",
+    "checks": 51,
+    "problems": []
+  },
+  {
+    "type": "item-edit",
+    "path": "/items/01a26430-ab19-77b4-9f99-190ee813facc/edit",
+    "checks": 51,
+    "problems": []
+  },
+  {
+    "type": "sites",
+    "path": "/sites",
+    "checks": 51,
+    "problems": []
+  },
+  {
+    "type": "site",
+    "path": "/sites/01a2642d-b431-763e-8e09-0b66c4f1b7d0",
+    "checks": 51,
+    "problems": []
+  },
+  {
+    "type": "site-form",
+    "path": "/sites/new",
+    "checks": 51,
+    "problems": []
+  },
+  {
+    "type": "locations",
+    "path": "/sites/01a2642d-b431-763e-8e09-0b66c4f1b7d0/locations",
+    "checks": 51,
+    "problems": []
+  },
+  {
+    "type": "users",
+    "path": "/users",
+    "checks": 51,
+    "problems": []
+  },
+  {
+    "type": "user-form",
+    "path": "/users/new",
+    "checks": 51,
+    "problems": []
+  },
+  {
+    "type": "roles",
+    "path": "/roles",
+    "checks": 51,
+    "problems": []
+  },
+  {
+    "type": "role",
+    "path": "/roles/01a2642d-ab48-7581-a7b1-cd2da520f364",
+    "checks": 51,
+    "problems": []
+  },
+  {
+    "type": "role-form",
+    "path": "/roles/new",
+    "checks": 51,
+    "problems": []
+  },
+  {
+    "type": "audit",
+    "path": "/audit",
+    "checks": 51,
+    "problems": []
+  },
+  {
+    "type": "transfers",
+    "path": "/transfers",
+    "checks": 51,
+    "problems": []
+  },
+  {
+    "type": "my-kit",
+    "path": "/my-kit",
+    "checks": 51,
+    "problems": []
+  },
+  {
+    "type": "import",
+    "path": "/import",
+    "checks": 51,
+    "problems": []
+  },
+  {
+    "type": "account",
+    "path": "/account",
+    "checks": 51,
+    "problems": []
+  },
+  {
+    "type": "two-factor",
+    "path": "/account/two-factor",
+    "checks": 51,
+    "problems": []
+  },
+  {
+    "type": "sync",
+    "path": "/sync",
+    "checks": 51,
+    "problems": []
+  },
+  {
+    "type": "reporting-login",
+    "path": "/settings/reporting",
+    "checks": 51,
+    "problems": []
+  },
+  {
+    "type": "not-found",
+    "path": "/no-such-page",
+    "checks": 51,
+    "problems": []
+  },
+  {
+    "type": "check-in",
+    "path": "/move/in",
+    "checks": 21,
+    "problems": []
+  },
+  {
+    "type": "missing",
+    "path": "/move/missing",
+    "checks": 21,
+    "problems": []
+  }
+]

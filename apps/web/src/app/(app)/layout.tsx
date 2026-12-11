@@ -23,7 +23,14 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { can, isDemoHost, organisationName, type Permission } from '@northkit/core';
+import {
+  can,
+  isDemoHost,
+  organisationName,
+  PRODUCT_NAME,
+  PRODUCT_VERSION,
+  type Permission,
+} from '@northkit/core';
 import { MenuButton, MenuPanel, SkipToMenu } from '@/components/menu';
 import { OfflineSync } from '@/components/offline/offline-sync';
 import { OfflineUser } from '@/components/offline/offline-user';
@@ -230,7 +237,9 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           {children}
           <Toaster />
         </main>
-        <footer className="foot powered-by">Powered by NorthSpec</footer>
+        <footer className="foot powered-by">
+          {PRODUCT_NAME} {PRODUCT_VERSION} · Powered by NorthSpec
+        </footer>
       </div>
     </OfflineUser>
   );

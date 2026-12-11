@@ -137,13 +137,17 @@ export async function listAuditEvents(
 /** The record types in the log the actor can see, for the filter. */
 export async function listAuditEntityTypes(db: Db, actor: ActorContext): Promise<string[]> {
   requirePermission(actor, 'users.view');
+  // One index probe a type (a skip scan written out, since Postgres 16 has none) rather
+  // than a pass over the whole log (S6-3: 1.7 s at 1.3 million events).
   return withScope(db, { ...scopeOf(actor), readOnly: true }, async (tx) => {
-    const rows = await tx
-      .selectFrom('audit.audit_events')
-      .select('entity_type')
-      .distinct()
-      .orderBy('entity_type')
-      .execute();
+    const { rows } = await sql<{ entity_type: string }>`
+      WITH RECURSIVE types AS (
+        (SELECT entity_type FROM audit.audit_events ORDER BY entity_type LIMIT 1)
+        UNION ALL
+        SELECT (SELECT e.entity_type FROM audit.audit_events e
+                 WHERE e.entity_type > t.entity_type ORDER BY e.entity_type LIMIT 1)
+          FROM types t WHERE t.entity_type IS NOT NULL)
+      SELECT entity_type FROM types WHERE entity_type IS NOT NULL ORDER BY entity_type`.execute(tx);
     return rows.map((r) => r.entity_type);
   });
 }

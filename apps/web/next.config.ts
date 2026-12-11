@@ -49,22 +49,9 @@ const nextConfig = (phase: string): NextConfig => {
         {
           source: '/:path*',
           headers: [
-            // Next's own inline bootstrap scripts need 'unsafe-inline' without a nonce
-            // set-up; everything else is locked to this origin.
-            {
-              key: 'Content-Security-Policy',
-              value: [
-                "default-src 'self'",
-                `script-src 'self' 'unsafe-inline'${phase === PHASE_DEVELOPMENT_SERVER ? " 'unsafe-eval'" : ''}`,
-                "style-src 'self' 'unsafe-inline'",
-                "img-src 'self' data: blob:",
-                "connect-src 'self'",
-                "object-src 'none'",
-                "base-uri 'self'",
-                "form-action 'self'",
-                "frame-ancestors 'none'",
-              ].join('; '),
-            },
+            // The Content-Security-Policy is set per request, with a nonce, in src/proxy.ts.
+            // Staff-only system: never indexed (the pages also say so in their metadata).
+            { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
             { key: 'X-Content-Type-Options', value: 'nosniff' },
             { key: 'Referrer-Policy', value: 'same-origin' },
             { key: 'X-Frame-Options', value: 'DENY' },

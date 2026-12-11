@@ -51,7 +51,7 @@ docker compose -f deploy/docker-compose.yml run --rm migrate`}
         <p>
           The database listens on this server only (port 5450). Connect from another computer
           through an SSH tunnel, as the Power BI and Excel guide in NorthKit’s documentation (
-          <span className="mono">docs/admin/reporting.md</span>) explains.
+          <span className="mono">docs/admin-guide.md</span>) explains.
         </p>
       </section>
 

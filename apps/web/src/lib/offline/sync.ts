@@ -75,7 +75,10 @@ let running: Promise<FlushResult> | null = null;
 
 /** Sends what it can, in order. Only one replay runs at a time in a tab. */
 export function flush(userId: string): Promise<FlushResult> {
-  running ??= (async () => {
+  // A pass already under way began before anything queued since, so a caller that needs
+  // everything sent (Finish scanning) gets a fresh pass after it.
+  if (running) return running.then(() => flush(userId));
+  running = (async () => {
     let sent = 0;
     const blocked = new Set<string>();
     try {

@@ -1,0 +1,128 @@
+{
+  "measuredAt": "2026-12-10T20:29:25.315Z",
+  "jobs": [
+    {
+      "label": "figures-daily (10 depots)",
+      "ms": 43,
+      "result": 10,
+      "note": "10 depot rows written"
+    },
+    {
+      "label": "reminders-daily",
+      "ms": 81,
+      "result": 0,
+      "note": "0 emails queued to the outbox"
+    },
+    {
+      "label": "retention-daily (nothing to remove: periods are 0)",
+      "ms": 2,
+      "result": {
+        "photosRemoved": 0,
+        "auditMonthsDropped": 0
+      },
+      "note": "{\"photosRemoved\":0,\"auditMonthsDropped\":0}"
+    },
+    {
+      "label": "import of 2,000 rows (check)",
+      "ms": 92,
+      "note": "ready"
+    },
+    {
+      "label": "import of 2,000 rows (load)",
+      "ms": 3962,
+      "note": "loaded"
+    },
+    {
+      "label": "full export",
+      "ms": 68950,
+      "note": "138 MB written; process memory 124 MB before, peak 341 MB during"
+    }
+  ],
+  "isolation": [
+    {
+      "table": "audit.audit_events",
+      "visible": 393825,
+      "otherDepots": 0
+    },
+    {
+      "table": "core.daily_figures",
+      "visible": 731,
+      "otherDepots": 0
+    },
+    {
+      "table": "core.locations",
+      "visible": 7,
+      "otherDepots": 0
+    },
+    {
+      "table": "core.role_sites",
+      "visible": 0,
+      "otherDepots": 0
+    },
+    {
+      "table": "core.user_sites",
+      "visible": 11,
+      "otherDepots": 0
+    },
+    {
+      "table": "faults.reports",
+      "visible": 500,
+      "otherDepots": 0
+    },
+    {
+      "table": "inspections.certificates",
+      "visible": 0,
+      "otherDepots": 0
+    },
+    {
+      "table": "inspections.quarantines",
+      "visible": 209,
+      "otherDepots": 0
+    },
+    {
+      "table": "inspections.records",
+      "visible": 34825,
+      "otherDepots": 0
+    },
+    {
+      "table": "inspections.reminders",
+      "visible": 553,
+      "otherDepots": 0
+    },
+    {
+      "table": "inspections.schedules",
+      "visible": 9566,
+      "otherDepots": 0
+    },
+    {
+      "table": "movements.movements",
+      "visible": 152534,
+      "otherDepots": 0
+    },
+    {
+      "table": "movements.stocktake_lines",
+      "visible": 0,
+      "otherDepots": 0
+    },
+    {
+      "table": "movements.stocktakes",
+      "visible": 0,
+      "otherDepots": 0
+    },
+    {
+      "table": "movements.transfers",
+      "visible": 0,
+      "otherDepots": 0
+    },
+    {
+      "table": "register.item_photos",
+      "visible": 0,
+      "otherDepots": 0
+    },
+    {
+      "table": "register.items",
+      "visible": 7000,
+      "otherDepots": 0
+    }
+  ]
+}

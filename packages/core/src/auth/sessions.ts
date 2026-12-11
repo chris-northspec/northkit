@@ -5,7 +5,7 @@ import type { ActorContext } from '../context';
 import { currentLicence, type LicenceOptions, type LicenceView } from '../services/licence';
 import { PERMISSIONS, isPermission, withImpliedView, type Permission } from './permissions';
 import { verifyAgainstDummy, verifyPassword } from './password';
-import { openSecret } from './secret-box';
+import { openSecret, SecretKeyMismatchError } from './secret-box';
 import { verifyTotp } from './totp';
 
 // Copied from NorthCore WMS (14 Nov 2026) and adapted: site scope only, roles can
@@ -27,7 +27,9 @@ export type SignInResult =
   | { kind: 'signed_in'; token: string; expiresAt: Date }
   | { kind: 'mfa_required'; token: string; expiresAt: Date }
   | { kind: 'invalid' }
-  | { kind: 'locked'; until: Date };
+  | { kind: 'locked'; until: Date }
+  /** The two-factor secret was sealed under another NORTHKIT_SECRET_KEY (admin guide, section 8). */
+  | { kind: 'key_mismatch' };
 
 export interface RequestInfo {
   ipAddress?: string | null;
@@ -203,8 +205,23 @@ export async function completeMfa(
       await endPending();
       return { kind: 'locked' as const, until: user.locked_until };
     }
-    const step = verifyTotp(openSecret(user.mfa_secret_encrypted), code, user.mfa_last_used_step);
     const ipAddress = request.ipAddress ?? null;
+    let secret: string;
+    try {
+      secret = openSecret(user.mfa_secret_encrypted);
+    } catch (error) {
+      if (!(error instanceof SecretKeyMismatchError)) throw error;
+      // A restore onto a server with its own key, or a rotated key: not the person's doing, so
+      // no failed-attempt count and the pending step stays, but the refusal goes on record.
+      await recordAuthEvent(tx, {
+        action: 'auth.mfa_failed',
+        userId: user.id,
+        ipAddress,
+        details: { reason: 'secret_key_mismatch' },
+      });
+      return { kind: 'key_mismatch' as const };
+    }
+    const step = verifyTotp(secret, code, user.mfa_last_used_step);
     if (step === null) {
       const { lockedUntil } = await registerFailure(tx, user);
       await recordAuthEvent(tx, {

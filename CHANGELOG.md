@@ -1,6 +1,58 @@
 # Changelog
 
-## Unreleased
+## 1.0.0-rc1 (release candidate, 10 December 2026)
+
+The first release candidate of NorthKit: a self-hosted plant, tool and equipment register that records where each item is, who has it, and whether it is in date to use. This section is written for the people who install and run it; the development history by sprint follows it.
+
+### Added
+- The whole product as built in Sprints 1 to 5: the item register with kinds, labels and QR codes, photos and imports; check-out and check-in with pre-use checks, transfers, who has what, My kit, stocktakes and offline use on a phone; inspection schedules, results and certificates with quarantine enforced in the database and reminder emails through your own mail server; the Overview with Needs action now; thirteen reports with saved views; the full export and a per-person export; the no-login fault report from a label; appearance (theme and density) saved per person.
+- **Documents for the buyer:** a user guide by role (`docs/user-guide.md`), an administrator guide (`docs/admin-guide.md`: install, set-up, reverse proxy, settings, users and roles, mail, backups and restore, upgrades, the licence, the reporting login, export and retention, security updates, security.txt, a runbook), a compliance pack (`docs/compliance/`: data map, DPIA template, retention and deletion, security configuration checklist), the page on what NorthKit does and does not do, the accessibility statement, the security review, the performance report, `LICENCES.md` (every runtime dependency with its licence) and a handover checklist.
+- **The version** shown in the footer and under Settings → Licence (K66). `pnpm release:build` makes the release archive and its `SHA256SUMS` (K67); `docs/release/README.md` says how a version is tagged, packaged, checked and signed.
+- **Security headers (K65):** a Content-Security-Policy with a per-request nonce and strict-dynamic, Strict-Transport-Security when cookies are secure, X-Robots-Tag noindex, and `/.well-known/security.txt`. A page opened with no session cookie is a 307 to sign in before anything streams.
+- **Release checks that can run again:** `apps/web/e2e/a11y.spec.ts` (keyboard-only journeys, focus order and visibility, zoom and reflow, tablets, reduced motion, target size, screen-reader names), `apps/web/e2e/security.spec.ts` (headers, nonces, exposed files, refusals, another depot's records, the session cookie), the quality bar over every page (`QBAR_ALL=1`), `pnpm db:seed-volume` with `pnpm perf:measure` and `pnpm perf:jobs` (K69), `scripts/release/clean-install-check.sh` (two fresh Ubuntu machines: install, a customer's first journey, backup, restore) and the licence-lapse check in `apps/web/e2e/release/`.
+- **Sales kit** in `docs/sales/` and the eight-page brochure (`docs/product/NorthKit-brochure.pdf`, built by `pnpm brochure:build` with title-only metadata), also copied to BrandCentre and the website's downloads.
+
+### Changed
+
+- A report's row count stops at 10,000: the heading says "10,000+ rows" and points to the filters and the export (K72, S6-3).
+- Reduced motion now zeroes the duration tokens themselves, so nothing that reads a token keeps a delay.
+- Breadcrumb links meet the 44 px target size in width as well as height.
+- The token names in the appearance preview's colour list wrap, so the page never scrolls sideways at 320 px.
+- The settings page's reporting-login help links to the administrator guide.
+
+### Fixed
+
+- Performance at volume (S6-3, migration 0009). Row-level security read the depot scope once a row; every policy now reads it once a query, and `pnpm db:check-rls` fails on the old form. The reporting views test the scope the same way. "Out and overdue" takes each out item's latest movement through the item index instead of sorting every movement (17 s to under 100 ms at 500,000 movements). The audit log has indexes in the order it is read (3.7 s to 3 ms for the first page) and the report date windows are typed so the planner estimates them (the audit report: 13 s to milliseconds). The notices bell and the Overview count inspections in one statement instead of eight queries a page. An item's history reads two indexed halves instead of one scan of every item event.
+- "1 items stored." and "All 1 rows are fine." after an import of one row now read correctly.
+- Found by the whole-app quality bar (S6-6): the Items and Kinds lists showed two primary buttons when empty (the header's and the empty state's); the header's steps back then. On a narrow desktop (1024 to 1279 px) the icon rail clipped the wordmark to its first letter; the mark now stands alone, centred.
+- Found by the full browser runs: Finish scanning on a stocktake could open the result while a scan was still queued, because it reused a sync pass that had begun before the last scan. Finish now gets a fresh pass after any in-flight one, and if anything is still waiting it says so and keeps the count open instead of showing a result that misses it.
+- A backup restored onto a server with its own `NORTHKIT_SECRET_KEY` (found by the clean-install check, S6-4): the two-factor code step failed with a 500 and no explanation, because the secrets in the dump are sealed under the old server's key. Sign-in and the two-factor settings now say the key is not the one the codes were set up with, count it against nobody and record the refusal in the audit log. `deploy/backup.sh`, the README and the admin guide (sections 8 and 15) keep `deploy/.env` with the backups and put it on the new server before `install.sh`; the clean-install check does the same. The runbook's command for an Administrator locked out named the web container, which carries no tools: it is the worker container.
+
+### Security
+- See `docs/security-review.md`: no high or critical finding is open. The dependency audit allow-list is empty once PR #13 (K64) is merged; the K18 picomatch advisory was withdrawn by GitHub on 18 November 2026.
+
+### Upgrade notes
+- From a Sprint 4 or Sprint 5 build: `docker compose -f deploy/docker-compose.yml up -d --build --wait`; the migrate step applies anything not yet applied (migration 0008 from Sprint 5; nothing new in Sprint 6). Tested from `091d8f1` with the demo company: every count and sample identical afterwards (`docs/release/README.md`).
+- No setting changed its meaning. New settings since Sprint 4 (fault reporting, retention) default to off or keep.
+- The licence key list is still empty (K7): every install, including an upgraded one, runs the 30-day evaluation and then goes read-only until NorthSpec issues keys and a licence file.
+
+### Counts
+- Vitest: 38 files, 445 passed, 30 skipped (475 tests on PostgreSQL 16; 5 new for Sprint 6: the once-a-query policy form and the volume indexes, out-and-overdue from each item's latest movement, the audit type list, the two-factor key mismatch, the sync queue's fresh pass).
+- Playwright at 1280 and 390 × 844 with axe, light and dark: 146 passed, 12 skipped by design (158 tests; 46 new: the keyboard-only journeys and the other accessibility checks, the security spec, the whole-app quality bar), three clean full runs in a row.
+- The quality bar over the whole app: 37 screen types, 1,767 checks, no problems (`docs/screens/quality-bar/rc1/`).
+- Performance against the volume database (10 depots, 23,400 items, 501,182 movements, 116,415 inspection records, 1.3 million audit events): every signed-in page between 104 and 310 ms, the utilisation report the documented exception at under a second; the full export 69 s; the reminders job 60 ms (`docs/performance/README.md`).
+- Clean install from the README on a fresh Ubuntu 24.04 machine in 990 s; backup and restore onto a second fresh machine (healthy in 579 s, restore 23 s); upgrade from `091d8f1` with the sample and counts identical apart from the two audit events the migration itself adds; the licence lapse read-only as designed (`docs/release/README.md`).
+- RLS coverage, audit coverage, the data dictionary, the dependency audit (no high or critical), gitleaks over the whole history and the licence check (236 packages, 83 in production) all clean.
+
+### Sprint 6: the release candidate (branch `sprint-6/release`, on top of Sprint 5)
+- **S6-0:** K39 to K63 recorded as Approved (Chris, 10 Dec 2026). BrandCentre `northkit/screens/` holds the Sprint 5 demo-company shots and its README's colour table follows standard 16 (Hi-Vis Yellow identity only, teal interactive).
+- **S6-1 accessibility:** `a11y.spec.ts` and `docs/accessibility-statement.md` (K70). Four fixes: reduced-motion tokens, breadcrumb width, swatch wrapping, the import's plural.
+- **S6-2 security:** `security.spec.ts`, `docs/security-review.md`, the nonce CSP, HSTS, X-Robots-Tag, security.txt and the signed-out 307 (K65); the isolation suite's probe rerun at volume; gitleaks over the whole history; PR #13 for the audit allow-list (K64).
+- **S6-3 performance:** `seed-volume`, `perf:measure`, `perf:jobs` and `docs/performance/` (K69).
+- **S6-4:** the clean install, backup and restore on two fresh Ubuntu containers, the upgrade from `091d8f1`, and the licence lapse, all recorded in `docs/release/README.md`; `scripts/release/` and `apps/web/e2e/release/` make them repeatable.
+- **S6-5:** versions `1.0.0-rc1` everywhere, `release:build`, the documents set and the sales kit (K66, K67, K68, K71); `scripts/write-licences.mjs` keeps `LICENCES.md` current and `--check` runs in CI.
+- **S6-6:** the quality bar over every page in one run (`QBAR_ALL=1`), the rc1 screenshot set, every acceptance test recorded under Gate 2 in `docs/01-status-and-gates.md`.
+
 
 ### Sprint 5: dashboard, reports, exports, fault reports (branch `sprint-5/reports`, on top of Sprint 4)
 - **Sprint 4 follow-ups (S5-0; K49 to K53 accepted as built, Chris, 10 Dec 2026):** Correct this record on the item page opens the record form naming the record; the result is a new record linked to the first (`corrects_record_id`), never an edit. The bell in the top bar counts what needs the person (their kit overdue or due within 7 days; for Kit Managers what is overdue, quarantined, expiring or waiting for a decision) and `/notices` lists it. The Inspections list gains a Certificates expired tab with Download from the list; every certificate download is an audit event (K63).
