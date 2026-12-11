@@ -141,8 +141,23 @@ function Count({ snapshot, userId }: { snapshot: OfflineSnapshot; userId: string
             }
             setFinishing(true);
             void flush(userId)
-              .catch(() => undefined)
-              .then(() => router.push(`/stocktake/${id}`));
+              .then((sent) => {
+                // A scan still waiting would be missing from the result: say so instead.
+                if (sent.waiting) {
+                  setFinishing(false);
+                  setMessage(
+                    `Some scans could not be sent yet${sent.lastError ? ` (${sent.lastError})` : ''}. They are safe on this phone: try Finish again in a moment.`,
+                  );
+                  return;
+                }
+                router.push(`/stocktake/${id}`);
+              })
+              .catch(() => {
+                setFinishing(false);
+                setMessage(
+                  'Your scans could not be sent just now. They are safe on this phone: try Finish again in a moment.',
+                );
+              });
           }}
         >
           {finishing ? 'Sending your scans…' : 'Finish scanning: see the result'}

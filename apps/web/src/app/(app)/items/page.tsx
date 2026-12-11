@@ -74,7 +74,11 @@ export default async function ItemsPage({
         </div>
         <div className="page-head-actions sticky-bottom">
           {canAdd ? (
-            <Link className="button button-primary" href="/items/new">
+            // The empty states below carry their own primary action, so this one steps back then.
+            <Link
+              className={result.rows.length === 0 ? 'button' : 'button button-primary'}
+              href="/items/new"
+            >
               Add an item
             </Link>
           ) : null}
