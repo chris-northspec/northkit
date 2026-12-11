@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- **Decisions:** K64 to K72 recorded as Approved (Chris, 11 Dec 2026), so every decision from K39 on is approved as built (`docs/01-status-and-gates.md`).
+- **BrandCentre `northkit/`** (outside the repo) brought up to rc1: the brochure PDF, the sales-kit screens, the rc1 quality-bar set under `screens/rc1/` and the README (title, Standard 16 colour note, Screens, Brochure, To do).
+
+### Fixed
+- **Tests:** the address rate-limit test (A45) asks the database for an address no run has used in the last hour instead of picking one at random; the desktop and phone projects share one database in CI and collided once (PR #16).
+
 ## 1.0.0-rc1 (release candidate, 10 December 2026)
 
 The first release candidate of NorthKit: a self-hosted plant, tool and equipment register that records where each item is, who has it, and whether it is in date to use. This section is written for the people who install and run it; the development history by sprint follows it.

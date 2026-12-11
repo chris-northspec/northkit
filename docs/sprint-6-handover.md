@@ -4,7 +4,7 @@ Branch `sprint-6/release`, on top of Sprint 5 (PR #12). Written for whoever pick
 
 ## What was done
 
-**S6-0.** K39 to K63 recorded as Approved (Chris, 10 Dec 2026). BrandCentre `northkit/screens/` holds eleven Sprint 5 demo-company shots (Overview light, dark and phone; a report light and dark; the fault form at 1280 and on a phone; the appearance preview light and dark; an item page; the check-out scanner) with `SHA256SUMS`; the README's colour table follows standard 16 and gains Screens and Brochure sections.
+**S6-0.** K39 to K63 recorded as Approved (Chris, 10 Dec 2026). BrandCentre `northkit/screens/` holds eleven Sprint 5 demo-company shots (Overview light, dark and phone; a report light and dark; the fault form at 1280 and on a phone; the appearance preview light and dark; an item page; the check-out scanner) with `SHA256SUMS`; the README's colour table follows standard 16 and gains Screens and Brochure sections. **K64 to K72 recorded as Approved (Chris, 11 Dec 2026)**, so every decision from K39 on is approved as built; K32 to K38 (Sprint 3) are still Proposed. On 11 Dec BrandCentre `northkit/` was brought up to rc1: the brochure PDF, the thirteen sales-kit screens (seventeen curated PNGs in all), the whole rc1 quality-bar set under `screens/rc1/` (197 files) with one `SHA256SUMS` over everything, and the README's title, colour note, Screens, Brochure and To do sections.
 
 **S6-1 accessibility.** `apps/web/e2e/a11y.spec.ts`: ten keyboard-only journeys (sign-in with two-factor; check-out of two items with the pre-use check and a check-in; a transfer; a stocktake; an inspection with a certificate; a fault report from a label and the decision; a report, filter and saved view; an import; the full export and anonymising a leaver; settings and appearance), a Tab through every focusable element on 22 pages at both sizes (focus ring present, nothing obscured), 200% zoom, 320 px reflow, three tablet widths with axe, reduced motion, 44 and 56 px targets, screen-reader names. `docs/accessibility-statement.md` (K70) is written for the buyer to republish. Fixed on the way: reduced-motion left the duration tokens at their values; breadcrumb links could be narrower than 44 px; a token name in the appearance preview pushed a 320 px page sideways; "1 items stored".
 
@@ -37,7 +37,7 @@ K64 the empty audit allow-list (PR #13 waits for Chris); K65 the security header
 5. **Signing**: a release signing key and the detached signature over `SHA256SUMS` (`docs/release/README.md`).
 6. **K8**: buyer conversations, optional and not a blocker.
 7. **PR #13**: merge the allow-list removal (K64) when happy.
-8. **BrandCentre and the sales kit** outside the repo: the screens folder and README are done in the working copy; check them in to wherever BrandCentre lives.
+8. **BrandCentre and the sales kit** outside the repo: the brochure, screens, rc1 set and README are done in the BrandCentre working copy (11 Dec 2026); check them in to wherever BrandCentre lives. The sales kit's licence wording (K68) is in `docs/sales/`.
 
 ## What is not done, and why
 
