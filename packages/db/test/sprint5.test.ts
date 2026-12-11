@@ -683,6 +683,7 @@ describe('reporting views for the screens (S5-2, K13, K55)', () => {
     );
     expect(elsewhere.rows).toEqual([]);
     for (const view of [
+      'reporting.movements',
       'reporting.item_days_out',
       'reporting.stocktake_lines',
       'reporting.location_counts',
@@ -690,5 +691,23 @@ describe('reporting views for the screens (S5-2, K13, K55)', () => {
       'reporting.audit_events',
     ])
       await asApp([siteA], userA, (c) => c.query(`SELECT * FROM ${view} LIMIT 1`));
+  });
+
+  it('stays cheap at volume: the visibility function inlines, the movements view names the item, the log is indexed by time (S6-3)', async () => {
+    // A SQL function with a SET clause is never inlined; this one is called for every row of every view.
+    const fn = await admin.query<{ proconfig: string[] | null }>(
+      `SELECT proconfig FROM pg_proc WHERE oid = 'reporting.visible_site(uuid)'::regprocedure`,
+    );
+    expect(fn.rows[0]!.proconfig).toBeNull();
+    const idx = await admin.query<{ indexname: string }>(
+      `SELECT indexname FROM pg_indexes WHERE schemaname = 'audit' AND tablename = 'audit_events'`,
+    );
+    expect(idx.rows.map((r) => r.indexname)).toEqual(
+      expect.arrayContaining(['audit_events_time', 'audit_events_type_time']),
+    );
+    const cols = await admin.query<{ column_name: string }>(
+      `SELECT column_name FROM information_schema.columns WHERE table_schema = 'reporting' AND table_name = 'movements'`,
+    );
+    expect(cols.rows.map((r) => r.column_name)).toContain('item_id');
   });
 });

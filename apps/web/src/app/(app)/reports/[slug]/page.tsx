@@ -5,6 +5,7 @@ import { Download } from 'lucide-react';
 import {
   can,
   listSavedViews,
+  REPORT_EXPORT_LIMIT,
   reportDefinition,
   reportKinds,
   runReport,
@@ -259,7 +260,9 @@ export default async function ReportPage({
         <div className="table-toolbar print-hide">
           <h2 id="report-heading" className="table-title">
             {result
-              ? `${n(result.total)} ${result.total === 1 ? 'row' : 'rows'}`
+              ? result.capped
+                ? `${n(result.total)}+ rows: narrow the filters, or export up to ${n(REPORT_EXPORT_LIMIT)}`
+                : `${n(result.total)} ${result.total === 1 ? 'row' : 'rows'}`
               : 'Check the filters'}
           </h2>
           <span className="grow" />

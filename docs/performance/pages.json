@@ -1,0 +1,406 @@
+{
+  "measuredAt": "2026-12-10T20:12:51.479Z",
+  "budgetMs": 500,
+  "pages": [
+    {
+      "path": "/",
+      "label": "Overview, all depots",
+      "status": 200,
+      "fastestMs": 310,
+      "medianMs": 373,
+      "bytes": 162785
+    },
+    {
+      "path": "/?site=V01",
+      "label": "Overview, the largest depot",
+      "status": 200,
+      "fastestMs": 145,
+      "medianMs": 151,
+      "bytes": 135914
+    },
+    {
+      "path": "/items",
+      "label": "Items, first page",
+      "status": 200,
+      "fastestMs": 140,
+      "medianMs": 148,
+      "bytes": 174806
+    },
+    {
+      "path": "/items?q=V01-0001",
+      "label": "Items, search",
+      "status": 200,
+      "fastestMs": 157,
+      "medianMs": 160,
+      "bytes": 185847
+    },
+    {
+      "path": "/items?status=out",
+      "label": "Items, out only",
+      "status": 200,
+      "fastestMs": 162,
+      "medianMs": 172,
+      "bytes": 187969
+    },
+    {
+      "path": "/items?site=V01",
+      "label": "Items, one depot",
+      "status": 200,
+      "fastestMs": 155,
+      "medianMs": 161,
+      "bytes": 174793
+    },
+    {
+      "path": "/items/01a2613a-dbfd-7b87-98b7-a40cbf32b3d1",
+      "label": "Item record",
+      "status": 200,
+      "fastestMs": 142,
+      "medianMs": 155,
+      "bytes": 129981
+    },
+    {
+      "path": "/kinds",
+      "label": "Kinds",
+      "status": 200,
+      "fastestMs": 123,
+      "medianMs": 135,
+      "bytes": 74705
+    },
+    {
+      "path": "/who-has-what",
+      "label": "Who has what, by person",
+      "status": 200,
+      "fastestMs": 208,
+      "medianMs": 245,
+      "bytes": 2075409
+    },
+    {
+      "path": "/who-has-what?view=van",
+      "label": "Who has what, by van",
+      "status": 200,
+      "fastestMs": 150,
+      "medianMs": 167,
+      "bytes": 1075346
+    },
+    {
+      "path": "/who-has-what?overdue=1",
+      "label": "Who has what, overdue only",
+      "status": 200,
+      "fastestMs": 152,
+      "medianMs": 170,
+      "bytes": 1113342
+    },
+    {
+      "path": "/my-kit",
+      "label": "My kit",
+      "status": 200,
+      "fastestMs": 113,
+      "medianMs": 114,
+      "bytes": 63994
+    },
+    {
+      "path": "/inspections",
+      "label": "Inspections, due this month",
+      "status": 200,
+      "fastestMs": 150,
+      "medianMs": 152,
+      "bytes": 280057
+    },
+    {
+      "path": "/inspections?tab=overdue",
+      "label": "Inspections, overdue",
+      "status": 200,
+      "fastestMs": 160,
+      "medianMs": 171,
+      "bytes": 280128
+    },
+    {
+      "path": "/inspections?tab=all&q=V01-00",
+      "label": "Inspections, all with a search",
+      "status": 200,
+      "fastestMs": 174,
+      "medianMs": 200,
+      "bytes": 295572
+    },
+    {
+      "path": "/transfers",
+      "label": "Transfers",
+      "status": 200,
+      "fastestMs": 119,
+      "medianMs": 130,
+      "bytes": 62107
+    },
+    {
+      "path": "/stocktake",
+      "label": "Stocktake",
+      "status": 200,
+      "fastestMs": 114,
+      "medianMs": 123,
+      "bytes": 124751
+    },
+    {
+      "path": "/faults",
+      "label": "Fault reports, open",
+      "status": 200,
+      "fastestMs": 107,
+      "medianMs": 114,
+      "bytes": 194823
+    },
+    {
+      "path": "/faults?status=all",
+      "label": "Fault reports, all",
+      "status": 200,
+      "fastestMs": 121,
+      "medianMs": 123,
+      "bytes": 194790
+    },
+    {
+      "path": "/faults/01a26132-0fa3-7d1e-9356-6b3478e94bfa",
+      "label": "Fault record",
+      "status": 200,
+      "fastestMs": 108,
+      "medianMs": 112,
+      "bytes": 60836
+    },
+    {
+      "path": "/sites",
+      "label": "Depots",
+      "status": 200,
+      "fastestMs": 104,
+      "medianMs": 106,
+      "bytes": 62442
+    },
+    {
+      "path": "/users",
+      "label": "People",
+      "status": 200,
+      "fastestMs": 110,
+      "medianMs": 113,
+      "bytes": 182420
+    },
+    {
+      "path": "/users/01a26119-7806-76a7-8146-054f9087b2bc",
+      "label": "Person view",
+      "status": 200,
+      "fastestMs": 134,
+      "medianMs": 151,
+      "bytes": 58626
+    },
+    {
+      "path": "/roles",
+      "label": "Roles",
+      "status": 200,
+      "fastestMs": 125,
+      "medianMs": 133,
+      "bytes": 60152
+    },
+    {
+      "path": "/audit",
+      "label": "Audit log, first page",
+      "status": 200,
+      "fastestMs": 164,
+      "medianMs": 184,
+      "bytes": 1756013
+    },
+    {
+      "path": "/audit?type=movement&from=2026-11-10&to=2026-12-10",
+      "label": "Audit log, movements in 30 days",
+      "status": 200,
+      "fastestMs": 166,
+      "medianMs": 171,
+      "bytes": 1756130
+    },
+    {
+      "path": "/notices",
+      "label": "Notices",
+      "status": 200,
+      "fastestMs": 136,
+      "medianMs": 138,
+      "bytes": 56305
+    },
+    {
+      "path": "/reports",
+      "label": "Reports index",
+      "status": 200,
+      "fastestMs": 119,
+      "medianMs": 124,
+      "bytes": 67888
+    },
+    {
+      "path": "/settings",
+      "label": "Settings",
+      "status": 200,
+      "fastestMs": 124,
+      "medianMs": 127,
+      "bytes": 129966
+    },
+    {
+      "path": "/settings/exports",
+      "label": "Exports",
+      "status": 200,
+      "fastestMs": 110,
+      "medianMs": 112,
+      "bytes": 111033
+    },
+    {
+      "path": "/import",
+      "label": "Import",
+      "status": 200,
+      "fastestMs": 115,
+      "medianMs": 125,
+      "bytes": 63452
+    },
+    {
+      "path": "/reports/kit-register",
+      "label": "Report: kit register",
+      "status": 200,
+      "fastestMs": 117,
+      "medianMs": 117,
+      "bytes": 162130
+    },
+    {
+      "path": "/reports/kit-register?kind=Ladder&q=V01",
+      "label": "Report: kit register, filtered",
+      "status": 200,
+      "fastestMs": 112,
+      "medianMs": 113,
+      "bytes": 166627
+    },
+    {
+      "path": "/reports/hired-in",
+      "label": "Report: hired in",
+      "status": 200,
+      "fastestMs": 117,
+      "medianMs": 123,
+      "bytes": 145129
+    },
+    {
+      "path": "/reports/utilisation",
+      "label": "Report: utilisation",
+      "status": 200,
+      "fastestMs": 991,
+      "medianMs": 1158,
+      "bytes": 132844
+    },
+    {
+      "path": "/reports/utilisation?from=2025-12-10&to=2026-12-10",
+      "label": "Report: utilisation, one year",
+      "status": 200,
+      "fastestMs": 812,
+      "medianMs": 829,
+      "bytes": 147857
+    },
+    {
+      "path": "/reports/movements-out",
+      "label": "Report: movements out",
+      "status": 200,
+      "fastestMs": 115,
+      "medianMs": 119,
+      "bytes": 143784
+    },
+    {
+      "path": "/reports/movements-out?from=2026-09-11&to=2026-12-10&group=van",
+      "label": "Report: movements out, 90 days by van",
+      "status": 200,
+      "fastestMs": 130,
+      "medianMs": 136,
+      "bytes": 150408
+    },
+    {
+      "path": "/reports/missing-found",
+      "label": "Report: missing and found",
+      "status": 200,
+      "fastestMs": 117,
+      "medianMs": 120,
+      "bytes": 64331
+    },
+    {
+      "path": "/reports/transfers",
+      "label": "Report: transfers",
+      "status": 200,
+      "fastestMs": 113,
+      "medianMs": 115,
+      "bytes": 63529
+    },
+    {
+      "path": "/reports/inspections-due",
+      "label": "Report: inspections due",
+      "status": 200,
+      "fastestMs": 117,
+      "medianMs": 127,
+      "bytes": 154567
+    },
+    {
+      "path": "/reports/inspections-due?status=overdue",
+      "label": "Report: inspections overdue",
+      "status": 200,
+      "fastestMs": 124,
+      "medianMs": 130,
+      "bytes": 157850
+    },
+    {
+      "path": "/reports/quarantined",
+      "label": "Report: quarantined",
+      "status": 200,
+      "fastestMs": 115,
+      "medianMs": 119,
+      "bytes": 130161
+    },
+    {
+      "path": "/reports/certificates",
+      "label": "Report: certificates",
+      "status": 200,
+      "fastestMs": 118,
+      "medianMs": 124,
+      "bytes": 64537
+    },
+    {
+      "path": "/reports/pre-use-failures",
+      "label": "Report: pre-use failures",
+      "status": 200,
+      "fastestMs": 119,
+      "medianMs": 120,
+      "bytes": 64489
+    },
+    {
+      "path": "/reports/stocktake-differences",
+      "label": "Report: stocktake differences",
+      "status": 200,
+      "fastestMs": 113,
+      "medianMs": 120,
+      "bytes": 64437
+    },
+    {
+      "path": "/reports/last-counted",
+      "label": "Report: last counted",
+      "status": 200,
+      "fastestMs": 118,
+      "medianMs": 119,
+      "bytes": 128830
+    },
+    {
+      "path": "/reports/audit",
+      "label": "Report: audit",
+      "status": 200,
+      "fastestMs": 158,
+      "medianMs": 167,
+      "bytes": 136827
+    },
+    {
+      "path": "/reports/audit?from=2026-12-03&to=2026-12-10",
+      "label": "Report: audit, 7 days",
+      "status": 200,
+      "fastestMs": 162,
+      "medianMs": 171,
+      "bytes": 143585
+    }
+  ],
+  "sync": {
+    "changes": 200,
+    "totalMs": 5162,
+    "medianMs": 23,
+    "slowestMs": 96,
+    "kitCopyMs": 426,
+    "kitCopyItems": 1990
+  }
+}

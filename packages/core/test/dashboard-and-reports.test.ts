@@ -4,9 +4,10 @@ import { ForbiddenError, NotFoundError, ValidationError } from '../src/errors';
 import { dashboard, personFigures, weekStartOf } from '../src/services/dashboard';
 import { createItem } from '../src/services/items';
 import { listKinds } from '../src/services/kinds';
-import { checkOut } from '../src/services/movements';
+import { checkIn, checkOut } from '../src/services/movements';
 import {
   REPORTS,
+  REPORT_PAGE_SIZE,
   REPORT_SLUGS,
   emptyFilters,
   reportCsv,
@@ -188,6 +189,40 @@ describe('the reports area (A47, A48)', () => {
       NotFoundError,
     );
     expect(reportDefinition('utilisation')!.groups!.length).toBe(2);
+  });
+
+  it('lists what is out by person from each item’s latest check-out (S6-3)', async () => {
+    const a = await newItem();
+    await checkOut(f.db, operative, { itemId: a.id, destination: { kind: 'me' } });
+    const codes = await siteCodesFor(f.db, manager, [siteA]);
+    const page = await runReport(
+      f.db,
+      manager,
+      'movements-out',
+      { ...emptyFilters(), siteCodes: codes, group: 'person' },
+      1,
+      REPORT_PAGE_SIZE,
+    );
+    const row = page.rows.find((r) => r.asset_number === a.asset_number);
+    expect(row).toBeDefined();
+    const name = await f.admin.query<{ display_name: string }>(
+      'SELECT display_name FROM core.users WHERE id = $1',
+      [operative.userId],
+    );
+    expect(row!.holder).toBe(name.rows[0]!.display_name);
+    expect(row!.overdue).toBe('');
+    expect(page.rows.every((r) => typeof r.holder === 'string' && r.holder !== '')).toBe(true);
+    // Checked back in, it leaves the report.
+    await checkIn(f.db, operative, { itemId: a.id });
+    const after = await runReport(
+      f.db,
+      manager,
+      'movements-out',
+      { ...emptyFilters(), siteCodes: codes, group: 'person' },
+      1,
+      REPORT_PAGE_SIZE,
+    );
+    expect(after.rows.find((r) => r.asset_number === a.asset_number)).toBeUndefined();
     expect(await reportKinds(f.db, manager)).toContain('Power tool');
   });
 

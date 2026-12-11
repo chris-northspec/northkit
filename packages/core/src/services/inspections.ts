@@ -690,14 +690,16 @@ export async function listDue(
       q = q.where('sc.rule_type', '=', query.ruleType);
     if (query.kindId) q = q.where('i.kind_id', '=', query.kindId);
     if (query.q) q = q.where('i.asset_number', 'ilike', `%${query.q.replace(/[%_]/g, '')}%`);
-    const dueCol = sql<string>`to_char(sc.due_on, 'YYYY-MM-DD')`;
-    if (window === 'overdue') q = q.where(sql<boolean>`${dueCol} < ${todayExpr}`);
+    // Dates compared as dates (not as text), so the (site_id, due_on) index answers each
+    // depot's window: a depot at a time, its own "today" (S6-3).
+    const today = sql<string>`(${sql.lit(now.toISOString())}::timestamptz AT TIME ZONE s.time_zone)::date`;
+    if (window === 'overdue') q = q.where(sql<boolean>`sc.due_on < ${today}`);
     else if (window === 'month')
       q = q.where(
-        sql<boolean>`sc.due_on <= (date_trunc('month', ${todayExpr}::date) + interval '1 month' - interval '1 day')::date`,
+        sql<boolean>`sc.due_on <= (date_trunc('month', ${today}) + interval '1 month' - interval '1 day')::date`,
       );
     else if (window === 'soon')
-      q = q.where(sql<boolean>`sc.due_on <= ${todayExpr}::date + ${sql.lit(DUE_SOON_DAYS)}`);
+      q = q.where(sql<boolean>`sc.due_on <= ${today} + ${sql.lit(DUE_SOON_DAYS)}`);
     const total = await q.select(sql<number>`count(*)::int`.as('n')).executeTakeFirstOrThrow();
     const rows = await q
       .select([
@@ -822,6 +824,63 @@ export interface InspectionFigures {
 }
 
 /** The figures the overview and the inspections screen lead with. Null for a role that can't see inspections. */
+/** The five figures of the Inspections area, as counts only. */
+export interface InspectionCounts {
+  overdue: number;
+  dueThisMonth: number;
+  dueSoon: number;
+  quarantined: number;
+  certificatesExpired: number;
+}
+
+/**
+ * The counts behind the Overview's inspection figures and the notices bell, in one
+ * statement: schedules by each depot's own calendar through the (site_id, due_on) index,
+ * open quarantines, and certificates past their date. Nothing here decides anything about
+ * an item; it counts what people have recorded (S6-3: the bell runs on every page).
+ */
+export async function inspectionCounts(
+  db: Db,
+  actor: ActorContext,
+  siteIds: readonly string[] | null,
+  now = new Date(),
+): Promise<InspectionCounts> {
+  requirePermission(actor, 'inspections.view');
+  return withScope(db, { ...scopeOf(actor), readOnly: true }, async (tx) => {
+    const sites = siteIds?.length
+      ? sql`WHERE s.id IN (${sql.join(siteIds.map((id) => sql`${id}::uuid`))})`
+      : sql``;
+    const live = sql`JOIN register.items i ON i.id = sc.item_id AND i.status <> 'retired'`;
+    const { rows } = await sql<InspectionCounts & Record<string, number>>`
+      WITH today AS (
+        SELECT s.id AS site_id, (${now.toISOString()}::timestamptz AT TIME ZONE s.time_zone)::date AS d
+          FROM core.sites s ${sites})
+      SELECT
+        (SELECT count(*)::int FROM inspections.schedules sc JOIN today t ON t.site_id = sc.site_id ${live}
+          WHERE sc.active AND sc.due_on < t.d) AS overdue,
+        (SELECT count(*)::int FROM inspections.schedules sc JOIN today t ON t.site_id = sc.site_id ${live}
+          WHERE sc.active AND sc.due_on <= (date_trunc('month', t.d) + interval '1 month' - interval '1 day')::date) AS "dueThisMonth",
+        (SELECT count(*)::int FROM inspections.schedules sc JOIN today t ON t.site_id = sc.site_id ${live}
+          WHERE sc.active AND sc.due_on <= t.d + ${sql.lit(DUE_SOON_DAYS)}) AS "dueSoon",
+        (SELECT count(*)::int FROM inspections.quarantines q JOIN today t ON t.site_id = q.site_id
+          JOIN register.items i ON i.id = q.item_id AND i.status <> 'retired'
+          WHERE q.cleared_at IS NULL) AS quarantined,
+        (SELECT count(*)::int FROM inspections.certificates c JOIN today t ON t.site_id = c.site_id
+          JOIN register.items i ON i.id = c.item_id AND i.status <> 'retired'
+          WHERE c.replaced_by_id IS NULL AND c.expires_on < t.d) AS "certificatesExpired"`.execute(
+      tx,
+    );
+    const r = rows[0]!;
+    return {
+      overdue: r.overdue,
+      dueThisMonth: r.dueThisMonth,
+      dueSoon: r.dueSoon,
+      quarantined: r.quarantined,
+      certificatesExpired: r.certificatesExpired,
+    };
+  });
+}
+
 export async function inspectionFigures(
   db: Db,
   actor: ActorContext,
@@ -829,32 +888,17 @@ export async function inspectionFigures(
   now = new Date(),
 ): Promise<InspectionFigures | null> {
   if (!can(actor, 'inspections.view')) return null;
-  const [overdue, month, soon, quarantined] = await Promise.all([
+  const [counts, overdue, quarantined] = await Promise.all([
+    inspectionCounts(db, actor, siteIds, now),
     listDue(db, actor, { siteIds, window: 'overdue', pageSize: 5 }, now),
-    listDue(db, actor, { siteIds, window: 'month', pageSize: 1 }, now),
-    listDue(db, actor, { siteIds, window: 'soon', pageSize: 1 }, now),
     listQuarantined(db, actor, { siteIds, limit: 5 }),
   ]);
-  const expired = await withScope(db, { ...scopeOf(actor), readOnly: true }, async (tx) => {
-    let q = tx
-      .selectFrom('inspections.certificates as c')
-      .innerJoin('core.sites as s', 's.id', 'c.site_id')
-      .innerJoin('register.items as i', 'i.id', 'c.item_id')
-      .where('c.replaced_by_id', 'is', null)
-      .where('i.status', '<>', 'retired')
-      .where(
-        sql<boolean>`c.expires_on < (${sql.lit(now.toISOString())}::timestamptz AT TIME ZONE s.time_zone)::date`,
-      );
-    if (siteIds?.length) q = q.where('c.site_id', 'in', [...siteIds]);
-    return (await q.select(sql<number>`count(*)::int`.as('n')).executeTakeFirstOrThrow()).n;
-  });
-  const quarantinedAll = await listQuarantined(db, actor, { siteIds, limit: 10_000 });
   return {
-    overdue: overdue.total,
-    dueThisMonth: month.total,
-    dueSoon: soon.total,
-    quarantined: quarantinedAll.length,
-    certificatesExpired: expired,
+    overdue: counts.overdue,
+    dueThisMonth: counts.dueThisMonth,
+    dueSoon: counts.dueSoon,
+    quarantined: counts.quarantined,
+    certificatesExpired: counts.certificatesExpired,
     overdueNamed: overdue.rows,
     quarantinedNamed: quarantined,
   };

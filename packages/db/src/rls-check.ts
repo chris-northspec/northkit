@@ -11,9 +11,10 @@ export const SITE_ROOTS: Record<string, string> = { 'core.sites': 'id' };
 /**
  * Lists site-owned tables that are not protected (DB-06): any table or partition
  * with a site_id column (or a site root) must have RLS enabled and forced, a
- * site_isolation policy for northkit_app that uses public.current_site_ids(), and a
- * SELECT-only reporting_read policy for northkit_readonly. Also fails if any product
- * role could bypass RLS.
+ * site_isolation policy for northkit_app that uses public.current_site_ids() inside a
+ * sub-select (so the scope is read once a query, not once a row: S6-3), and a SELECT-only
+ * reporting_read policy for northkit_readonly. Also fails if any product role could
+ * bypass RLS.
  */
 export async function findRlsProblems(client: pg.Pool | pg.ClientBase): Promise<RlsProblem[]> {
   const { rows } = await client.query<{
@@ -21,6 +22,7 @@ export async function findRlsProblems(client: pg.Pool | pg.ClientBase): Promise<
     rls_enabled: boolean;
     rls_forced: boolean;
     policy_ok: boolean;
+    policy_per_row: boolean;
     reporting_ok: boolean;
     extra_policies: string[];
   }>(
@@ -36,6 +38,14 @@ export async function findRlsProblems(client: pg.Pool | pg.ClientBase): Promise<
                 AND pg_get_expr(p.polqual, p.polrelid) LIKE '%current_site_ids()%'
                 AND pg_get_expr(p.polwithcheck, p.polrelid) LIKE '%current_site_ids()%'
            ) AS policy_ok,
+           EXISTS (
+             SELECT FROM pg_policy p
+              WHERE p.polrelid = c.oid
+                AND p.polname = 'site_isolation'
+                -- pg_get_expr writes public. only when public is off the search path.
+                AND (pg_get_expr(p.polqual, p.polrelid) !~ 'SELECT (public\\.)?current_site_ids\\(\\)'
+                     OR pg_get_expr(p.polwithcheck, p.polrelid) !~ 'SELECT (public\\.)?current_site_ids\\(\\)')
+           ) AS policy_per_row,
            EXISTS (
              SELECT FROM pg_policy p
               WHERE p.polrelid = c.oid
@@ -67,6 +77,10 @@ export async function findRlsProblems(client: pg.Pool | pg.ClientBase): Promise<
     if (!row.rls_forced) found.push('row-level security is not forced');
     if (!row.policy_ok)
       found.push('no site_isolation policy for northkit_app on public.current_site_ids()');
+    else if (row.policy_per_row)
+      found.push(
+        'site_isolation policy reads the scope once a row: use (SELECT public.current_site_ids())',
+      );
     if (!row.reporting_ok) found.push('no SELECT-only reporting_read policy for northkit_readonly');
     if (row.extra_policies.length)
       found.push(`unexpected policies: ${row.extra_policies.join(', ')}`);
