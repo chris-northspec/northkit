@@ -1,0 +1,250 @@
+/* The NorthKit brochure: standard 16's documents surface. Always the light tokens on white,
+   charcoal text, teal for headings and rules, copper only for the cover rule; the Hi-Vis
+   Yellow mark as identity only; A4 with 15 mm margins; a 4.5:1 minimum and no meaning
+   carried by colour alone. The tokens are the app's own files, unchanged. */
+@import '../../../apps/web/src/styles/tokens.css';
+@import '../../../apps/web/src/styles/warm.css';
+@import '../../../apps/web/src/styles/industrial.css';
+
+@font-face {
+  font-family: 'Figtree';
+  font-weight: 400;
+  src: url('../../../apps/web/node_modules/@fontsource/figtree/files/figtree-latin-400-normal.woff2')
+    format('woff2');
+}
+@font-face {
+  font-family: 'Figtree';
+  font-weight: 500;
+  src: url('../../../apps/web/node_modules/@fontsource/figtree/files/figtree-latin-500-normal.woff2')
+    format('woff2');
+}
+@font-face {
+  font-family: 'Figtree';
+  font-weight: 600;
+  src: url('../../../apps/web/node_modules/@fontsource/figtree/files/figtree-latin-600-normal.woff2')
+    format('woff2');
+}
+@font-face {
+  font-family: 'Space Grotesk';
+  font-weight: 600;
+  src: url('../../../apps/web/node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-600-normal.woff2')
+    format('woff2');
+}
+
+@page {
+  size: A4;
+  margin: 15mm 15mm 18mm;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  background: var(--ind-white, #fff);
+  color: var(--ind-charcoal, #252d32);
+  font-family: 'Figtree', var(--font-sans, sans-serif);
+  font-size: 11pt;
+  line-height: 1.5;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 4mm;
+  height: 262mm;
+  overflow: hidden;
+  break-after: page;
+}
+
+.page--last {
+  break-after: auto;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.2;
+  font-weight: 600;
+}
+
+h1 {
+  font-family: 'Space Grotesk', var(--font-sans, sans-serif);
+  font-size: 30pt;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  font-family: 'Space Grotesk', var(--font-sans, sans-serif);
+  font-size: 20pt;
+  color: var(--ind-charcoal, #252d32);
+  padding-bottom: 2mm;
+  border-bottom: 1.5pt solid var(--ind-teal, #397c76);
+}
+
+h3 {
+  font-size: 12.5pt;
+  color: var(--interactive-text, #2f6660);
+  margin-top: 2mm;
+}
+
+p {
+  margin: 0;
+}
+
+.eyebrow {
+  color: var(--interactive-text, #2f6660);
+  font-size: 10pt;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.lead {
+  font-size: 13pt;
+  color: var(--colour-text-muted, #5a6568);
+}
+
+.points {
+  margin: 0;
+  padding-left: 5mm;
+}
+
+.points li + li {
+  margin-top: 1.5mm;
+}
+
+.points li::marker {
+  color: var(--ind-teal, #397c76);
+}
+
+.figure-big {
+  font-family: 'Space Grotesk', var(--font-sans, sans-serif);
+  font-size: 26pt;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ind-charcoal, #252d32);
+  line-height: 1;
+}
+
+.shot {
+  margin: 0;
+}
+
+.shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 0.75pt solid var(--panel-border, #e6e6e1);
+  border-radius: 3mm;
+}
+
+.shot figcaption {
+  margin-top: 1.5mm;
+  color: var(--colour-text-muted, #5a6568);
+  font-size: 9.5pt;
+}
+
+.shot--half img {
+  max-height: 62mm;
+  object-fit: cover;
+  object-position: top left;
+}
+
+.shot--wide img {
+  max-height: 88mm;
+  object-fit: cover;
+  object-position: top left;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 45mm;
+  gap: 6mm;
+  align-items: start;
+}
+
+.pair .shot img {
+  max-height: 112mm;
+  object-fit: cover;
+  object-position: top left;
+}
+
+.shot--phone img {
+  max-height: 112mm;
+  object-fit: cover;
+  object-position: top;
+}
+
+.why {
+  margin-top: auto;
+  padding: 5mm 6mm;
+  border: 0.75pt solid var(--highlight-border, #cfe3df);
+  border-radius: 3mm;
+  background: var(--highlight-bg, #eef6f4);
+}
+
+.why h3 {
+  margin: 0 0 1mm;
+  color: var(--highlight-title, #2f6660);
+}
+
+.boundary {
+  padding: 4mm 6mm;
+  border-left: 2pt solid var(--ind-copper, #c47c45);
+  color: var(--ind-charcoal, #252d32);
+}
+
+/* ---- The cover: the one place copper appears, as its rule ---- */
+
+.page--cover {
+  gap: 6mm;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 3mm;
+  font-family: 'Space Grotesk', var(--font-sans, sans-serif);
+  font-size: 18pt;
+  font-weight: 600;
+}
+
+.brand img {
+  width: 12mm;
+  height: 12mm;
+}
+
+.page--cover h1 {
+  padding-top: 6mm;
+  border-top: 2pt solid var(--ind-copper, #c47c45);
+}
+
+.shot--cover img {
+  max-height: 150mm;
+  object-fit: cover;
+  object-position: top left;
+}
+
+.cover-foot {
+  margin-top: auto;
+  color: var(--colour-text-muted, #5a6568);
+  font-size: 10pt;
+}
+
+.close {
+  font-family: 'Space Grotesk', var(--font-sans, sans-serif);
+  font-size: 14pt;
+  font-weight: 600;
+}
+
+.legal {
+  color: var(--colour-text-muted, #5a6568);
+  font-size: 9pt;
+}

@@ -83,7 +83,7 @@ sh deploy/backup.sh                                   # writes deploy/backups/no
 sh deploy/restore.sh deploy/backups/northkit-<time>.dump --yes
 ```
 
-Run the backup nightly from cron (the script's header has a line to copy) and copy the dumps off the server. Restore replaces the database, works on a fresh install of the same or a newer version, and upgrades the data on the way in. Backups hold personal data: keep them as safe as the server.
+Run the backup nightly from cron (the script's header has a line to copy) and copy the dumps off the server, with a copy of `deploy/.env`: a restore onto another server needs its `NORTHKIT_SECRET_KEY` (admin guide, section 8). Restore replaces the database, works on a fresh install of the same or a newer version, and upgrades the data on the way in. Backups hold personal data: keep them as safe as the server.
 
 ### Licence
 
@@ -142,3 +142,19 @@ Workspace: `apps/web` (Next.js), `apps/worker` (pg-boss jobs), `packages/db` (mi
 | `docs/research/` | Competitors, compliance sources, buyer guide, opportunity report |
 | `docs/dependencies.md` | Every dependency, its licence and why |
 | `prompts/` | The sprint prompts for Claude Code |
+
+## Documents
+
+For the buyer's IT person and staff (plain English, nothing of NorthSpec's inside):
+
+| Document | What it is |
+| --- | --- |
+| `docs/user-guide.md` | The user guide by role: Operative, Supervisor, Kit Manager, Administrator |
+| `docs/admin-guide.md` | Install, set-up, the reverse proxy, settings, users and roles, mail, backups, upgrades, the licence, the reporting login, export and retention, security updates, security.txt and the runbook |
+| `docs/compliance/` | The data map, a pre-filled DPIA template, the retention and deletion note and the security configuration checklist |
+| `docs/what-northkit-does-and-does-not-do.md` | NorthKit records inspections and certificates; it never performs, certifies or signs off a statutory examination |
+| `docs/handover-checklist.md` | What a buyer sets up and owns themselves |
+| `LICENCES.md` | Every package, font, icon set and image shipped, with its licence (`pnpm licences:write`) |
+| `docs/accessibility-statement.md` | What was tested for WCAG 2.2 AA, how, and known issues |
+| `docs/security-review.md` | The security review: what was checked, findings, fixes and residual risks |
+| `docs/performance/` | Timings at scale, with the machine they were measured on |
