@@ -9,6 +9,7 @@ export * from './auth/permissions';
 export * from './auth/password';
 export * from './auth/totp';
 export * from './auth/sessions';
+export { SECRET_KEY_MISMATCH_MESSAGE, SecretKeyMismatchError } from './auth/secret-box';
 export * from './services/validation';
 export * from './services/csv';
 export * from './services/organisation';

@@ -44,3 +44,4 @@ mv "$photos.partial" "$photos"
 echo "Photos and service reports written: $photos"
 
 find "$DIR" \( -name 'northkit-*.dump' -o -name 'northkit-*.files.tar.gz' \) -type f -mtime "+$KEEP" -print -delete | sed 's/^/Deleted old backup: /'
+echo "Keep a copy of deploy/.env with these backups: a restore onto another server needs its NORTHKIT_SECRET_KEY (admin guide, section 8)."
