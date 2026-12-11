@@ -234,8 +234,23 @@ test.describe('a no-login fault report', () => {
     browser,
   }, info) => {
     const tag = `${projectKey(info).slice(0, 2).toUpperCase()}${runTag()}`;
-    // An address of this test's own, presented through the trusted loopback proxy.
-    const octet = 10 + Math.floor(Math.random() * 200);
+    // An address of this test's own, presented through the trusted loopback proxy: one with no
+    // fault-report events in the last hour, so a run at the other size (or an earlier run on the
+    // same database) can never have used up its twenty first. A random pick collided once in CI.
+    const octet = await withDb(
+      async (pool) =>
+        (
+          await pool.query<{ g: number }>(
+            `SELECT g FROM generate_series(10, 209) g
+              WHERE NOT EXISTS (
+                SELECT 1 FROM audit.audit_events
+                 WHERE ip_address = ('203.0.113.' || g)::inet
+                   AND action LIKE 'public.fault.%'
+                   AND created_at > now() - interval '1 hour')
+              ORDER BY random() LIMIT 1`,
+          )
+        ).rows[0]!.g,
+    );
     const address = `203.0.113.${octet}`;
     const context = await browser.newContext({
       ...noLogin,
