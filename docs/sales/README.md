@@ -28,7 +28,7 @@ It renders `docs/product/brochure/brochure.html` with the Chromium that Playwrig
 
 ## The screenshots and their captions
 
-`screens/` holds copies of real NorthKit screens in the Industrial look (standard 16), taken 10 Dec 2026 from the Sprint 5 build on the fictional demo company, on `localhost`, so no demo banner shows. They are copies of `docs/screens/sprint-5/after/`: desktop at 1280 wide (saved at twice the size) and phone at 390 wide. The originals for the website are in BrandCentre `northkit\screens\` (with `SHA256SUMS`).
+`screens/` holds copies of real NorthKit screens in the Industrial look (standard 16), taken 10 Dec 2026 on the fictional demo company, on `localhost`, so no demo banner shows: desktop at 1280 wide (saved at twice the size) and phone at 390 wide. Seven are copies of `docs/screens/sprint-5/after/`; the other six (the inspections list, recording an inspection, a fault record, My kit, who has what and the pre-use check on a phone) were taken from the Sprint 6 build for the brochure. The copies for the website are in BrandCentre `northkit\screens\` (with `SHA256SUMS`), beside the rc1 quality-bar set under `screens\rc1\`.
 
 | File | Caption |
 | --- | --- |
