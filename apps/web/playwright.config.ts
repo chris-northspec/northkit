@@ -20,6 +20,8 @@ export const PROJECTS = ['desktop', 'phone-390x844'] as const;
 
 export default defineConfig({
   testDir: 'e2e',
+  // The performance measurement has a config of its own (playwright.perf.config.ts).
+  testIgnore: /[\\/](perf|release)[\\/]/, // either slash: Windows paths too
   globalSetup: './e2e/global-setup.ts',
   fullyParallel: false,
   workers: 1,
@@ -35,7 +37,8 @@ export default defineConfig({
     {
       name: 'desktop',
       dependencies: ['auth-desktop'],
-      testIgnore: /auth\.setup\.ts/,
+      // A project's own list replaces the top-level one, so the perf and release folders repeat here.
+      testIgnore: [/auth\.setup\.ts/, /[\\/](perf|release)[\\/]/],
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 1280, height: 800 },
@@ -46,7 +49,8 @@ export default defineConfig({
     {
       name: 'phone-390x844',
       dependencies: ['auth-phone-390x844'],
-      testIgnore: /auth\.setup\.ts/,
+      // A project's own list replaces the top-level one, so the perf and release folders repeat here.
+      testIgnore: [/auth\.setup\.ts/, /[\\/](perf|release)[\\/]/],
       use: {
         storageState: 'e2e/.auth/phone-390x844.json',
         ...devices['Desktop Chrome'],
