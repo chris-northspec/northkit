@@ -50,7 +50,10 @@ export default async function ImportDetailPage({
 
       {imp.status === 'loaded' ? (
         <p className="notice notice-success" role="status">
-          <strong>{imp.items_loaded.toLocaleString('en-GB')} items stored.</strong>{' '}
+          <strong>
+            {imp.items_loaded.toLocaleString('en-GB')} {imp.items_loaded === 1 ? 'item' : 'items'}{' '}
+            stored.
+          </strong>{' '}
           <Link href="/items">See the register</Link>.
         </p>
       ) : null}
@@ -66,8 +69,10 @@ export default async function ImportDetailPage({
         <section className="panel" aria-labelledby="ready-heading">
           <h2 id="ready-heading">No problems found</h2>
           <p>
-            All {parsed.rowCount.toLocaleString('en-GB')} rows are fine. Nothing has been stored
-            yet.
+            {parsed.rowCount === 1
+              ? 'The 1 row is fine.'
+              : `All ${parsed.rowCount.toLocaleString('en-GB')} rows are fine.`}{' '}
+            Nothing has been stored yet.
           </p>
           {canStore ? (
             <ActionForm

@@ -766,7 +766,9 @@ legend {
 .breadcrumbs a {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   min-height: var(--target-min);
+  min-width: var(--target-min);
 }
 
 .panel {

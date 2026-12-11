@@ -2676,12 +2676,18 @@ legend {
 }
 .token-swatch-text {
   display: grid;
+  /* One column that can shrink: an implicit auto column would take the longest line's width
+     and push the page sideways at 320 px. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-0-5);
   font-size: var(--text-sm);
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 .token-swatch-text .code {
   font-size: var(--text-xs);
+  /* .code keeps code on one line elsewhere; a token name and its value must wrap at 320 px. */
+  white-space: normal;
   overflow-wrap: anywhere;
 }
 
