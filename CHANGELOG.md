@@ -3,7 +3,7 @@
 ## Unreleased
 
 ### Changed
-- **Decisions:** K64 to K72 recorded as Approved (Chris, 11 Dec 2026), so every decision from K39 on is approved as built (`docs/01-status-and-gates.md`).
+- **Decisions:** K32 to K38 and K64 to K72 recorded as Approved (Chris, 11 Dec 2026), so every decision from K32 on is approved as built (`docs/01-status-and-gates.md`).
 - **BrandCentre `northkit/`** (outside the repo) brought up to rc1: the brochure PDF, the sales-kit screens, the rc1 quality-bar set under `screens/rc1/` and the README (title, Standard 16 colour note, Screens, Brochure, To do).
 
 ### Fixed
