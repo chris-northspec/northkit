@@ -4,6 +4,7 @@
 
 ### Changed
 - **Decisions:** K32 to K38 and K64 to K72 recorded as Approved (Chris, 11 Dec 2026) and K19 to K21 and K23 to K29 as Approved (Chris, 12 Dec 2026): every built decision is now approved as built (`docs/01-status-and-gates.md`).
+- **K7 and K30:** the licence key pair is now due before the first licence is sold, not before the release candidate (ADR 0005 amended); K30, the side-by-side check with NorthSlot, is closed as superseded by the Standard 16 quality bar passed at rc1 (Chris, 12 Dec 2026).
 - **BrandCentre `northkit/`** (outside the repo) brought up to rc1: the brochure PDF, the sales-kit screens, the rc1 quality-bar set under `screens/rc1/` and the README (title, Standard 16 colour note, Screens, Brochure, To do).
 
 ### Fixed

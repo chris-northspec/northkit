@@ -10,6 +10,8 @@
 
 ## `house-style-check/` (Sprint 2, S2-8)
 
+**Closed (K30, Chris, 12 Dec 2026).** The side-by-side check with NorthSlot was superseded by the Standard 16 quality bar, which passed on every screen type at 1.0.0-rc1 (`quality-bar/rc1/` below). The set and the script stay as a record of the Sprint 2 look; nobody needs to run the NorthSlot half.
+
 NorthKit's screens beside NorthSlot's, at **1280** wide and **390 × 844**, in **light and dark**, as the NorthSpec visual standard (section 6) asks. All from made-up data: the demo company (`pnpm db:seed-demo`), plus an empty database for the empty-register screen.
 
 | File (prefix is size and theme, for example `1280-light-`) | What it is |

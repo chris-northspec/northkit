@@ -10,5 +10,5 @@
 - **Depot limit:** an optional `maxSites` in the licence is checked when a depot is added.
 
 ## Consequences
-- Until the key exists no licence verifies and every install runs the evaluation, then read-only. Chris must make the key pair before the first release candidate.
+- Until the key exists no licence verifies and every install runs the evaluation, then read-only. Chris must make the key pair before the first licence is sold (the deadline was "before the first release candidate" until 12 Dec 2026; K7).
 - A licence problem can never brick a depot mid-shift or lose data.
